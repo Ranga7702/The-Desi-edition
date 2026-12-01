@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const topics = ['US Immigration','Local Community','Andhra & Telangana'];
-const te = {'Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','Morning, in five.':'ఐదు నిమిషాల్లో ఉదయ వార్తలు','Your morning news in English or Telugu.':'ఇంగ్లీష్ లేదా తెలుగులో మీ ఉదయ వార్తలు.','Play demo':'నమూనా వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు'};
+const te = {'Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','Morning, in five.':'ఐదు నిమిషాల్లో ఉదయ వార్తలు','Your morning news in English or Telugu.':'ఇంగ్లీష్ లేదా తెలుగులో మీ ఉదయ వార్తలు.','Play demo':'నమూనా వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు'};
 const stories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
  {id:'community-events',cat:1,img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
@@ -17,6 +17,7 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const visibleStories=()=>stories.filter(s=>s.cat!==1||prefs.metro==='Northern Virginia');
 function render(){
  document.documentElement.lang=prefs.lang;
+ $('account').href=prefs.lang==='te'?'/login?lang=te':'/login';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  $('metro').textContent=prefs.metro;
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';

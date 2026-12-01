@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{TITLE}} | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="mast wrap account-mast">
+    <div class="utility">
+      <a href="/">{{HOME}}</a>
+      <a href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
+    </div>
+    <a class="brand" href="/">The Desi Edition<span>.</span></a>
+  </header>
+  <main class="wrap account-main">
+    <div class="account-layout">
+      <div class="account-art" aria-hidden="true">
+        <div class="orbit"></div>
+        <div class="wave">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <section class="account-content" aria-labelledby="account-title">
+        <h1 id="account-title">{{TITLE}}</h1>
+        {{DETAILS}}
+        <a class="primary account-action" href="{{ACTION_HREF}}" target="_top">{{ACTION_LABEL}}</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

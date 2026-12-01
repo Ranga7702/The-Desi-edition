@@ -1,0 +1,29 @@
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { extname } from 'node:path';
+
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.jpg': 'image/jpeg',
+};
+
+const assets = Object.create(null);
+for (const name of (await readdir('public')).sort()) {
+  const extension = extname(name);
+  const contentType = contentTypes[extension];
+  if (!contentType) throw new Error(`Unsupported asset type: ${name}`);
+
+  const binary = extension === '.jpg';
+  const bytes = await readFile(`public/${name}`);
+  assets[`/${name}`] = { contentType, binary, content: bytes.toString(binary ? 'base64' : 'utf8') };
+}
+
+const accountPage = await readFile('worker/account.html', 'utf8');
+const worker = await readFile('worker/index.mjs', 'utf8');
+const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};`;
+await mkdir('dist/server', { recursive: true });
+await writeFile('dist/server/index.js', worker.replace(
+  "import { accountPage, assets } from './generated-assets.mjs';",
+  () => declarations,
+));
