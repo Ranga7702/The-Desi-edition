@@ -6,7 +6,7 @@ const script = byId('script');
 let factSequence = 0;
 let audioUrl;
 
-function addFact() {
+function addFact(entry = {}) {
   const id = ++factSequence;
   const row = document.createElement('fieldset');
   row.className = 'fact-row';
@@ -22,6 +22,8 @@ function addFact() {
     updateFactControls();
     byId('add-fact').focus();
   };
+  row.querySelector('[name=source]').value = entry.source ?? '';
+  row.querySelector('[name=fact]').value = entry.fact ?? '';
   facts.append(row);
   updateFactControls();
   return row;
@@ -61,6 +63,51 @@ function renderDraft(draft, evidence, language) {
   result.hidden = false;
 }
 
+function loadEvidence(evidence) {
+  if (byId('create-draft').disabled) return;
+  const hasEntries = [...facts.querySelectorAll('input, textarea')].some(field => field.value.trim());
+  if (hasEntries && !window.confirm('Replace the evidence in the draft form with this story’s sources?')) return;
+  facts.replaceChildren();
+  for (const entry of evidence) addFact(entry);
+  byId('draft-result').hidden = true;
+  byId('draft-status').textContent = 'Evidence loaded for this story.';
+  byId('language').focus();
+}
+
+async function showReviewBatch() {
+  const response = await fetch('/api/editorial/review-batch');
+  if (!response.ok) return;
+  const batch = await response.json();
+  if (!batch.stories.length) return;
+  const date = byId('review-batch-date');
+  date.dateTime = batch.checkedOn;
+  date.textContent = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
+    .format(new Date(batch.checkedOn));
+  for (const story of batch.stories) {
+    const item = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.append(node('span', story.category), node('strong', story.headline));
+    const evidence = document.createElement('ul');
+    for (const entry of story.evidence) {
+      const line = node('li', entry.fact + ' ');
+      const link = node('a', entry.label);
+      link.href = entry.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      line.append(link);
+      evidence.append(line);
+    }
+    const button = node('button', 'Load evidence into draft form');
+    button.type = 'button';
+    button.className = 'outline';
+    button.onclick = () => loadEvidence(story.evidence);
+    item.append(summary, node('p', story.summary), node('h3', 'Why it matters'), node('p', story.why),
+      node('h3', 'Source evidence'), evidence, button);
+    byId('review-batch-stories').append(item);
+  }
+  byId('review-batch').hidden = false;
+}
+
 async function requestModel(path, data) {
   const response = await fetch('/api/editorial/' + path, {
     method: 'POST',
@@ -89,6 +136,7 @@ if (initialLanguage === 'te') {
   script.lang = 'te';
 }
 addFact();
+showReviewBatch().catch(() => {});
 byId('add-fact').onclick = () => addFact().querySelector('input').focus();
 
 fetch('/api/editorial/status').then(async response => {

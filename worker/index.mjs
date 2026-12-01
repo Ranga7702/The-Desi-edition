@@ -1,4 +1,4 @@
-import { accountPage, assets } from './generated-assets.mjs';
+import { accountPage, assets, reviewBatch } from './generated-assets.mjs';
 
 const copy = {
   en: {
@@ -141,6 +141,7 @@ async function handleEditorial(request, url, env) {
   if (!signedIn(request)) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
 
   const path = url.pathname.slice('/api/editorial/'.length);
+  if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);
   const configured = sourceLink(env.DESI_MODEL_URL) && Boolean(env.DESI_MODEL_TOKEN)
     && !/[?#]/.test(env.DESI_MODEL_URL);
   if (path === 'status' && request.method === 'GET') return json({ configured });

@@ -55,3 +55,14 @@
 #draft-result p,#draft-result h3{overflow-wrap:anywhere}
 #preview{display:block;width:100%;margin:10px 0}
 @media(max-width:700px){.editorial-grid{grid-template-columns:1fr}}
+
+.review-batch{margin-bottom:20px}
+.review-batch h2{margin-bottom:6px}
+.review-batch>p{margin:0 0 12px;color:var(--muted)}
+.review-batch details{border-top:1px solid var(--line);padding:9px 0}
+.review-batch summary{cursor:pointer}
+.review-batch summary span{display:inline-block;margin:0 8px;color:var(--muted);font-size:.875rem}
+.review-batch summary strong{font-weight:700}
+.review-batch details h3{font:700 1rem/1.4 "DM Sans",sans-serif;margin:12px 0 0}
+.review-batch details p,.review-batch details ul{margin:5px 0 12px}
+.review-batch li+li{margin-top:6px}

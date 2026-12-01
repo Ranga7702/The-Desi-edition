@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>AI Editorial Desk | The Desi Edition</title>
   <link rel="stylesheet" href="/style.css">
-  <script defer src="/editorial.js"></script>
+  <script defer src="/editorial.js?v=review-batch"></script>
 </head>
 <body>
   <header class="mast wrap account-mast">
@@ -19,6 +19,11 @@
       <p>Draft from verified facts, then review the script and preview the narration.</p>
       <p id="model-status" role="status"></p>
     </header>
+    <section class="editorial-card review-batch" aria-labelledby="review-batch-title" id="review-batch" hidden>
+      <h2 id="review-batch-title">Stories for review</h2>
+      <p>Sources checked <time id="review-batch-date"></time>. Open a story to read the draft and its evidence.</p>
+      <div id="review-batch-stories"></div>
+    </section>
     <div class="editorial-grid">
       <section class="editorial-card" aria-labelledby="draft-title">
         <h2 id="draft-title">Draft a story</h2>

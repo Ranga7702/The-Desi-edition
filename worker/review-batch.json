@@ -1,0 +1,77 @@
+{
+  "checkedOn": "2026-12-01",
+  "stories": [
+    {
+      "category": "US Immigration",
+      "headline": "December Visa Bulletin lists India’s employment-based cutoff dates",
+      "summary": "The State Department lists November 1, 2013, as the EB-2 India final action date for December and January 22, 2014, for EB-3 India. The bulletin publishes a separate filing chart.",
+      "why": "Families tracking employment-based green cards can compare their priority date with the published cutoffs. For adjustment of status inside the United States, check USCIS for the filing chart that applies to December.",
+      "evidence": [
+        {
+          "label": "U.S. Department of State",
+          "source": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
+          "fact": "The December 2026 employment-based Final Action Dates chart lists November 1, 2013, for EB-2 India and January 22, 2014, for EB-3 India."
+        },
+        {
+          "label": "U.S. Department of State",
+          "source": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html",
+          "fact": "The bulletin publishes a separate Dates for Filing chart and directs adjustment-of-status applicants to check USCIS for the chart they can use that month."
+        }
+      ]
+    },
+    {
+      "category": "Northern Virginia",
+      "headline": "Youth Bharatanatyam festival set for December 12 in Falls Church",
+      "summary": "The DMV Youth Bharatanatyam Festival is scheduled for December 12 at Jackson Middle School. Its program lists solo and group dances and an afternoon discussion on sustaining Indian classical arts in the United States.",
+      "why": "Northern Virginia families can check the program and ask the organizer about attendance. Performer registration has closed.",
+      "evidence": [
+        {
+          "label": "DMV Youth Bharatanatyam Festival organizer",
+          "source": "https://dmvyouthfestival.com/#venue",
+          "fact": "The festival takes place December 12, 2026, at Jackson Middle School, 3020 Gallows Road, Falls Church, Virginia."
+        },
+        {
+          "label": "DMV Youth Bharatanatyam Festival organizer",
+          "source": "https://dmvyouthfestival.com/",
+          "fact": "The schedule lists individual and group performances and a panel on preserving Indian classical and traditional arts in the U.S. The organizer says performer registration is closed."
+        }
+      ]
+    },
+    {
+      "category": "Andhra Pradesh",
+      "headline": "Seasonal outlook points to a mild winter in Andhra Pradesh",
+      "summary": "The India Meteorological Department’s outlook covers December through February. The Times of India reports that minimum temperatures across most of Andhra Pradesh are expected to be near or above normal.",
+      "why": "For families planning winter visits to Andhra Pradesh, the outlook offers a broad picture. City and district forecasts are more useful for specific travel dates.",
+      "evidence": [
+        {
+          "label": "India Meteorological Department seasonal outlook",
+          "source": "https://mausam.imd.gov.in/Forecast/marquee_data/Press_release_LRF_DJF_2026-27.pdf",
+          "fact": "The IMD issued its December 2026 to February 2027 seasonal outlook on November 30 and said most of India was likely to record above-normal minimum temperatures."
+        },
+        {
+          "label": "The Times of India’s Andhra Pradesh reporting",
+          "source": "https://timesofindia.indiatimes.com/city/vijayawada/ap-set-for-mild-winter-no-cold-wave-days-likely/articleshow/136306429.cms",
+          "fact": "The Times of India reported that Andhra Pradesh was expected to see normal to above-normal overnight lows across most of the state during the winter season."
+        }
+      ]
+    },
+    {
+      "category": "Telangana",
+      "headline": "Central team visits Sangareddy as Telangana seeks drought relief",
+      "summary": "A central team assessing drought damage visited Sangareddy on December 1 and heard from farmers. The New Indian Express reported that Telangana has requested roughly ₹20,046 crore in relief from the central government.",
+      "why": "For families following crop losses and water shortages back home, the assessment is a step to watch. The reported amount is Telangana’s request.",
+      "evidence": [
+        {
+          "label": "Telangana Today",
+          "source": "https://telanganatoday.com/central-team-assesses-drought-hit-crops-in-sangareddy",
+          "fact": "A central government team visited drought-affected areas in Sangareddy on December 1, where farmers described losses and local officials shared a crop damage report."
+        },
+        {
+          "label": "The New Indian Express",
+          "source": "https://www.newindianexpress.com/states/telangana/2026/Dec/01/telangana-seeks-rs-20046-cr-in-drought-relief-from-centre",
+          "fact": "Telangana requested about ₹20,046 crore from the central government to address drought impacts including crop losses and rural water needs. The team is expected to submit an assessment after its field visits."
+        }
+      ]
+    }
+  ]
+}
