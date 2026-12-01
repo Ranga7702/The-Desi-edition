@@ -1,0 +1,166 @@
+const byId = id => document.getElementById(id);
+const facts = byId('facts');
+const draftForm = byId('draft-form');
+const audioForm = byId('audio-form');
+const script = byId('script');
+let factSequence = 0;
+let audioUrl;
+
+function addFact() {
+  const id = ++factSequence;
+  const row = document.createElement('fieldset');
+  row.className = 'fact-row';
+  row.innerHTML = `
+    <legend>Evidence</legend>
+    <label for="source-${id}">Source link</label>
+    <input id="source-${id}" name="source" type="url" placeholder="https://" maxlength="2048" required>
+    <label for="fact-${id}">Verified fact</label>
+    <textarea id="fact-${id}" name="fact" maxlength="600" rows="2" required></textarea>
+    <button type="button" class="remove-fact">Remove fact</button>`;
+  row.querySelector('.remove-fact').onclick = () => {
+    row.remove();
+    updateFactControls();
+    byId('add-fact').focus();
+  };
+  facts.append(row);
+  updateFactControls();
+  return row;
+}
+
+function updateFactControls() {
+  byId('add-fact').disabled = facts.children.length >= 20 || byId('create-draft').disabled;
+  for (const button of facts.querySelectorAll('.remove-fact')) {
+    button.disabled = facts.children.length <= 1 || byId('create-draft').disabled;
+  }
+}
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function renderDraft(draft, evidence, language) {
+  const result = byId('draft-result');
+  result.lang = language;
+  result.replaceChildren(node('p', 'Draft · Needs editorial review'), node('h3', draft.headline));
+  for (const sentence of draft.story) {
+    const paragraph = node('p', sentence.text);
+    for (const id of sentence.source_ids) {
+      const link = node('a', '[' + id + ']');
+      link.href = evidence[id - 1].source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', 'Open source ' + id);
+      paragraph.append(' ', link);
+    }
+    result.append(paragraph);
+  }
+  const label = node('h4', language === 'te' ? 'ఇది ఎందుకు ముఖ్యం' : 'Why it matters');
+  result.append(label, node('p', draft.why_it_matters));
+  result.hidden = false;
+}
+
+async function requestModel(path, data) {
+  const response = await fetch('/api/editorial/' + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (response.ok) return response;
+  const problem = await response.json().catch(() => ({}));
+  throw new Error(problem.error ?? 'The model request failed. Try again.');
+}
+
+function clearAudio() {
+  byId('script-reviewed').checked = false;
+  byId('preview').removeAttribute('src');
+  byId('preview').load();
+  byId('audio-result').hidden = true;
+  byId('audio-status').textContent = '';
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = undefined;
+}
+
+const initialLanguage = new URL(location.href).searchParams.get('lang');
+if (initialLanguage === 'te') {
+  byId('language').value = 'te';
+  byId('audio-language').value = 'te';
+  script.lang = 'te';
+}
+addFact();
+byId('add-fact').onclick = () => addFact().querySelector('input').focus();
+
+fetch('/api/editorial/status').then(async response => {
+  if (!response.ok) return;
+  const { configured } = await response.json();
+  byId('model-status').textContent = configured ? '' : 'Model server setup is pending.';
+}).catch(() => {});
+
+draftForm.onsubmit = async event => {
+  event.preventDefault();
+  const control = byId('create-draft');
+  const status = byId('draft-status');
+  const language = byId('language').value;
+  const evidence = [...facts.children].map(row => ({
+    source: row.querySelector('[name=source]').value.trim(),
+    fact: row.querySelector('[name=fact]').value.trim(),
+  }));
+  control.disabled = true;
+  updateFactControls();
+  status.textContent = 'Qwen is drafting from your sources…';
+  try {
+    const response = await requestModel('draft', { language, evidence });
+    const draft = await response.json();
+    renderDraft(draft, evidence, language);
+    if (byId('create-audio').disabled || (script.value && script.value !== script.dataset.generated)) {
+      status.textContent = 'Draft ready for review. Your narration script was kept.';
+    } else {
+      byId('audio-language').value = language;
+      script.lang = language;
+      script.value = draft.script;
+      script.dataset.generated = script.value;
+      clearAudio();
+      status.textContent = 'Draft ready for review.';
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    control.disabled = false;
+    updateFactControls();
+  }
+};
+
+script.addEventListener('input', clearAudio);
+byId('audio-language').onchange = event => {
+  script.lang = event.target.value;
+  clearAudio();
+};
+audioForm.onsubmit = async event => {
+  event.preventDefault();
+  const control = byId('create-audio');
+  const status = byId('audio-status');
+  const language = byId('audio-language').value;
+  const text = script.value.trim();
+  control.disabled = true;
+  script.readOnly = true;
+  byId('audio-language').disabled = true;
+  status.textContent = 'Indic Parler-TTS is rendering your script…';
+  try {
+    const response = await requestModel('audio', { language, text });
+    const nextAudio = URL.createObjectURL(await response.blob());
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    audioUrl = nextAudio;
+    byId('preview').src = audioUrl;
+    byId('download-audio').href = audioUrl;
+    byId('download-audio').download = 'desi-edition-' + language + '.wav';
+    byId('audio-result').hidden = false;
+    status.textContent = 'Narration is ready to play.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    control.disabled = false;
+    script.readOnly = false;
+    byId('audio-language').disabled = false;
+  }
+};

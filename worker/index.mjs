@@ -50,13 +50,20 @@ function renderAccount(request, url) {
 }
 
 export default {
-  fetch(request) {
+  fetch(request, env = {}) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
+    const isEditorial = ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
+    if (isEditorial) {
+      if (!signedIn(request)) return Response.redirect(new URL('/login', url), 302);
+      url.pathname = '/editorial.html';
+    }
+
     const { method } = request;
     if (method !== 'GET' && method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
 
-    const url = new URL(request.url);
     const head = method === 'HEAD';
     if (url.pathname === '/login' || url.pathname === '/login/') {
       return new Response(head ? null : renderAccount(request, url), {
@@ -76,9 +83,122 @@ export default {
     return new Response(head ? null : body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': 'private, max-age=300',
+        'Cache-Control': isEditorial ? 'private, no-store' : 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',
       },
     });
   },
 };
+
+const json = (data, status = 200) => Response.json(data, {
+  status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+});
+
+const signedIn = request => Boolean(request.headers.get('oai-authenticated-user-id'));
+const boundedText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+
+function sourceLink(value) {
+  if (!boundedText(value, 2048)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+async function readSmallJson(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error('Missing body');
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return JSON.parse(text + decoder.decode());
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new Error('Request too large');
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+function validDraft(draft, sourceCount) {
+  return boundedText(draft?.headline, 240)
+    && boundedText(draft.why_it_matters, 1100)
+    && boundedText(draft.script, 1200)
+    && Array.isArray(draft.story) && draft.story.length >= 1 && draft.story.length <= 6
+    && draft.story.every(sentence => boundedText(sentence?.text, 600)
+      && Array.isArray(sentence.source_ids) && sentence.source_ids.length > 0
+      && sentence.source_ids.length <= sourceCount
+      && new Set(sentence.source_ids).size === sentence.source_ids.length
+      && sentence.source_ids.every(id => Number.isInteger(id) && id >= 1 && id <= sourceCount));
+}
+
+async function handleEditorial(request, url, env) {
+  if (!signedIn(request)) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
+
+  const path = url.pathname.slice('/api/editorial/'.length);
+  const configured = sourceLink(env.DESI_MODEL_URL) && Boolean(env.DESI_MODEL_TOKEN)
+    && !/[?#]/.test(env.DESI_MODEL_URL);
+  if (path === 'status' && request.method === 'GET') return json({ configured });
+  if (path !== 'draft' && path !== 'audio') return json({ error: 'Editorial route not found.' }, 404);
+  if (request.method !== 'POST') return json({ error: 'Use POST for this request.' }, 405);
+  if (request.headers.get('Origin') !== url.origin
+      || !/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') ?? '')) {
+    return json({ error: 'Submit requests from the Editorial Desk.' }, 403);
+  }
+  if (!configured) return json({ error: 'Connect a model server before generating a draft or audio.' }, 503);
+
+  let payload;
+  try {
+    payload = await readSmallJson(request, 65536);
+  } catch {
+    return json({ error: 'The request is invalid or too large.' }, 400);
+  }
+  const { language, evidence, text } = payload ?? {};
+  if (language !== 'en' && language !== 'te') return json({ error: 'Choose English or Telugu.' }, 400);
+
+  if (path === 'draft' && !(Array.isArray(evidence) && evidence.length >= 1 && evidence.length <= 20
+      && evidence.every(entry => sourceLink(entry?.source) && boundedText(entry.fact, 600)))) {
+    return json({ error: 'Add 1–20 facts with valid HTTPS source links.' }, 400);
+  }
+  if (path === 'audio' && !boundedText(text, 1200)) {
+    return json({ error: 'Enter a script with up to 1,200 characters.' }, 400);
+  }
+
+  try {
+    const endpoint = env.DESI_MODEL_URL.replace(/\/+$/, '') + '/' + path;
+    const upstream = await fetch(endpoint, {
+      method: 'POST',
+      redirect: 'error',
+      headers: { Authorization: 'Bearer ' + env.DESI_MODEL_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify(path === 'draft'
+        ? { language, evidence: evidence.map(({ fact }, i) => ({ id: i + 1, fact: fact.trim() })) }
+        : { language, text: text.trim() }),
+      signal: AbortSignal.timeout(180000),
+    });
+    if (upstream.status === 429) return json({ error: 'The model server is busy. Try again shortly.' }, 429);
+    if (!upstream.ok) return json({ error: 'The model server could not generate a result.' }, 502);
+
+    if (path === 'draft') {
+      const draft = await readSmallJson(upstream, 48000);
+      if (!validDraft(draft, evidence.length)) {
+        return json({ error: 'The draft came back with invalid citations or formatting. Try again.' }, 502);
+      }
+      return json(draft);
+    }
+
+    if (upstream.headers.get('Content-Type') !== 'audio/wav' || !upstream.body) {
+      return json({ error: 'The model server returned invalid audio.' }, 502);
+    }
+    return new Response(upstream.body, {
+      headers: { 'Content-Type': 'audio/wav', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+    });
+  } catch (error) {
+    const timeout = error?.name === 'TimeoutError';
+    return json({ error: timeout ? 'The model took too long. Try a shorter draft or script.' : 'The model server did not return a usable result.' }, timeout ? 504 : 502);
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AI Editorial Desk | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/editorial.js"></script>
+</head>
+<body>
+  <header class="mast wrap account-mast">
+    <div class="utility"><a href="/">Back to the homepage</a><a href="/login">Account</a></div>
+    <a class="brand" href="/">The Desi Edition<span>.</span></a>
+  </header>
+  <main class="wrap editorial-main">
+    <header class="editorial-header">
+      <h1>AI Editorial Desk</h1>
+      <p>Draft from verified facts, then review the script and preview the narration.</p>
+      <p id="model-status" role="status"></p>
+    </header>
+    <div class="editorial-grid">
+      <section class="editorial-card" aria-labelledby="draft-title">
+        <h2 id="draft-title">Draft a story</h2>
+        <form id="draft-form">
+          <label for="language">Draft language</label>
+          <select id="language" name="language"><option value="en">English</option><option value="te" lang="te">తెలుగు</option></select>
+          <p id="evidence-help">Add each verified fact and the source that supports it. Use the original announcement or reliable reporting.</p>
+          <div id="facts"></div>
+          <div class="editorial-buttons">
+            <button type="button" class="outline" id="add-fact">Add a fact</button>
+            <button class="primary" id="create-draft">Generate draft</button>
+          </div>
+          <p class="form-status" id="draft-status" role="status"></p>
+        </form>
+        <article id="draft-result" aria-label="Generated draft" hidden></article>
+      </section>
+      <section class="editorial-card" aria-labelledby="audio-title">
+        <h2 id="audio-title">Preview narration</h2>
+        <form id="audio-form">
+          <label for="audio-language">Narration language</label>
+          <select id="audio-language"><option value="en">English</option><option value="te" lang="te">తెలుగు</option></select>
+          <label for="script">Script</label>
+          <textarea id="script" required maxlength="1200" rows="7" placeholder="Review a generated script here or paste your own."></textarea>
+          <label class="review-check"><input id="script-reviewed" type="checkbox" required> I’ve checked the script against the sources.</label>
+          <button class="primary" id="create-audio">Generate audio</button>
+          <p class="form-status" id="audio-status" role="status"></p>
+        </form>
+        <div id="audio-result" hidden>
+          <audio id="preview" controls aria-label="Narration preview"></audio>
+          <a id="download-audio" download="narration.wav">Download WAV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
