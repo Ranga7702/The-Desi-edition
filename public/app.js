@@ -1,11 +1,49 @@
 const $ = id => document.getElementById(id);
 const topics = ['US Immigration','Local Community','Andhra & Telangana'];
-const te = {'Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','Morning, in five.':'ఐదు నిమిషాల్లో ఉదయ వార్తలు','Your morning news in English or Telugu.':'ఇంగ్లీష్ లేదా తెలుగులో మీ ఉదయ వార్తలు.','Play demo':'నమూనా వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు'};
-const stories = [
+const te = {'Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
  {id:'community-events',cat:1,img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
  {id:'state-updates',cat:2,img:'india.jpg',title:['Where to follow updates from Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ తాజా సమాచారం ఎక్కడ చూడాలి?'],summary:['Two state portals to keep handy for public notices and government updates.','ప్రభుత్వ ప్రకటనల కోసం ఉపయోగపడే రెండు రాష్ట్ర పోర్టళ్లు.'],why:['Readers in the U.S. can check official notices and share the original links with family back home.','అమెరికాలోని పాఠకులు అధికారిక ప్రకటనల లింకులను స్వదేశంలోని కుటుంబ సభ్యులతో పంచుకోవచ్చు.'],sources:[['Andhra Pradesh government','https://www.ap.gov.in/'],['Telangana government','https://www.telangana.gov.in/']]}
 ];
+const editionStories = [
+ {
+  id:'december-2026-visa-bulletin',cat:0,img:'usa-capitol.jpg',
+  title:['December Visa Bulletin lists India’s employment-based cutoff dates','డిసెంబర్ వీసా బులెటిన్‌లో భారత ఉద్యోగ ఆధారిత వీసాల కటాఫ్ తేదీలు'],
+  summary:['For India, the State Department lists November 1, 2013, as the EB-2 final action date and January 22, 2014, for EB-3. The December bulletin also includes a separate filing chart.','భారత్‌కు సంబంధించి ఈబీ-2 తుది నిర్ణయ తేదీ నవంబర్ 1, 2013 కాగా, ఈబీ-3 తేదీ జనవరి 22, 2014 అని అమెరికా విదేశాంగ శాఖ తెలిపింది. దరఖాస్తుల కోసం డిసెంబర్ బులెటిన్‌లో ప్రత్యేక పట్టిక కూడా ఉంది.'],
+  why:['Families tracking employment-based green cards can compare their priority date with the published cutoff. For adjustment of status in the United States, check USCIS for the filing chart that applies in December.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు తమ ప్రాధాన్య తేదీని బులెటిన్‌లోని కటాఫ్‌తో పోల్చుకోవచ్చు. అమెరికాలోనే స్టేటస్ మార్పు కోసం దరఖాస్తు చేసేవారు డిసెంబర్‌లో ఏ పట్టిక వర్తిస్తుందో యూఎస్‌సీఐఎస్‌లో చూసుకోవాలి.'],
+  sources:[['U.S. Department of State’s December Visa Bulletin','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']],
+  photo:[['U.S. Capitol','అమెరికా క్యాపిటల్ భవనం'],'Architect of the Capitol','https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg','Public domain']
+ },
+ {
+  id:'falls-church-youth-bharatanatyam',cat:1,img:'bharatanatyam.jpg',
+  section:['Northern Virginia','ఉత్తర వర్జీనియా'],
+  title:['Youth Bharatanatyam festival set for December 12 in Falls Church','డిసెంబర్ 12న ఫాల్స్ చర్చ్‌లో యువ భరతనాట్య ఉత్సవం'],
+  summary:['Jackson Middle School will host solo and group performances and a panel on sustaining Indian classical arts in the United States.','జాక్సన్ మిడిల్ స్కూల్‌లో సోలో, బృంద నృత్య ప్రదర్శనలతో పాటు అమెరికాలో భారతీయ శాస్త్రీయ కళల పరిరక్షణపై చర్చ జరగనుంది.'],
+  why:['Northern Virginia families can see the schedule and ask the organizer about attending. Performer registration has closed.','ఉత్తర వర్జీనియాలోని కుటుంబాలు కార్యక్రమ వివరాలను చూసి, హాజరు గురించి నిర్వాహకులను అడగవచ్చు. ప్రదర్శకుల నమోదు ముగిసింది.'],
+  sources:[['DMV Youth Bharatanatyam Festival organizer','https://dmvyouthfestival.com/']],
+  photo:[['Bharatanatyam (illustrative photo)','భరతనాట్యం (ప్రతీకాత్మక చిత్రం)'],'Real96kmaratha','https://commons.wikimedia.org/wiki/File:Bharatnatyam_Indian_Classical_Dance.jpg','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']
+ },
+ {
+  id:'andhra-pradesh-winter-outlook',cat:2,img:'visakhapatnam.jpg',
+  section:['Andhra Pradesh','ఆంధ్రప్రదేశ్'],
+  title:['Seasonal forecast points to a mild winter in Andhra Pradesh','ఆంధ్రప్రదేశ్‌లో తక్కువ చలి ఉండొచ్చని శీతాకాల అంచనా'],
+  summary:['The India Meteorological Department outlook covers December through February. The Times of India reports that minimum temperatures are expected to be near or above normal across most of the state.','భారత వాతావరణ శాఖ అంచనా డిసెంబర్ నుంచి ఫిబ్రవరి వరకు వర్తిస్తుంది. రాష్ట్రంలోని చాలా ప్రాంతాల్లో కనిష్ఠ ఉష్ణోగ్రతలు సాధారణ స్థాయిలో లేదా అంతకంటే ఎక్కువగా ఉండొచ్చని టైమ్స్ ఆఫ్ ఇండియా తెలిపింది.'],
+  why:['For families planning winter visits to Andhra Pradesh, city and district forecasts can help them plan for their travel dates.','శీతాకాలంలో ఆంధ్రప్రదేశ్‌కు వెళ్లే కుటుంబాలు తమ ప్రయాణ తేదీలకు సంబంధించిన నగర, జిల్లా వాతావరణ అంచనాలను చూసుకోవచ్చు.'],
+  sources:[['India Meteorological Department seasonal outlook','https://mausam.imd.gov.in/Forecast/marquee_data/Press_release_LRF_DJF_2026-27.pdf'],['The Times of India’s Andhra Pradesh reporting','https://timesofindia.indiatimes.com/city/vijayawada/ap-set-for-mild-winter-no-cold-wave-days-likely/articleshow/136306429.cms']],
+  photo:[['RK Beach, Visakhapatnam','ఆర్కే బీచ్, విశాఖపట్నం'],'Ganesh boddu','https://commons.wikimedia.org/wiki/File:RK_Beach_Vizag.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/']
+ },
+ {
+  id:'telangana-drought-assessment',cat:2,img:'telangana.jpg',
+  section:['Telangana','తెలంగాణ'],
+  title:['Central team visits Sangareddy as Telangana seeks drought relief','కరువు సాయం కోరిన తెలంగాణ, సంగారెడ్డిలో కేంద్ర బృందం పర్యటన'],
+  summary:['A central team assessing drought damage heard from farmers in Sangareddy on December 1. The New Indian Express reported that Telangana has requested about ₹20,046 crore in relief.','కరువు నష్టాన్ని అంచనా వేస్తున్న కేంద్ర బృందం డిసెంబర్ 1న సంగారెడ్డిలో రైతులతో మాట్లాడింది. తెలంగాణ సుమారు 20,046 కోట్ల రూపాయల సాయం కోరిందని న్యూ ఇండియన్ ఎక్స్‌ప్రెస్ తెలిపింది.'],
+  why:['For families following crop losses and rural water shortages back home, the team’s assessment is an important step in the relief process. The reported amount is the state’s request.','స్వస్థలాల్లో పంట నష్టం, గ్రామీణ నీటి కొరత పరిస్థితిని గమనిస్తున్న కుటుంబాలకు ఈ బృందం అంచనా కీలకం. పేర్కొన్న మొత్తం రాష్ట్రం కోరిన సాయం.'],
+  sources:[['Telangana Today’s reporting from Sangareddy','https://telanganatoday.com/central-team-assesses-drought-hit-crops-in-sangareddy'],['The New Indian Express on the relief request','https://www.newindianexpress.com/states/telangana/2026/Dec/01/telangana-seeks-rs-20046-cr-in-drought-relief-from-centre']],
+  photo:[['Fields in Telangana (file photo)','తెలంగాణలో పొలాలు (పాత చిత్రం)'],'Swaroop','https://commons.wikimedia.org/wiki/File:Fields_of_Telangana.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/']
+ }
+];
+const stories = [...editionStories, ...sampleStories];
 const defaults = {lang:'en',metro:'Northern Virginia',topics:[0,1,2]};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
@@ -14,9 +52,14 @@ const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const visibleStories=()=>stories.filter(s=>s.cat!==1||prefs.metro==='Northern Virginia');
+const visibleStories=()=>editionStories.filter(s=>s.cat!==1||prefs.metro==='Northern Virginia');
+const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
  document.documentElement.lang=prefs.lang;
+ const editionDate = $('edition-date');
+ editionDate.textContent = new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US', {
+  dateStyle:'long', timeZone:'UTC'
+ }).format(new Date(editionDate.dateTime));
  $('account').href=prefs.lang==='te'?'/login?lang=te':'/login';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  $('metro').textContent=prefs.metro;
@@ -25,13 +68,23 @@ function render(){
  const list=filter==='saved'?stories.filter(s=>saved.includes(s.id)):visibleStories().filter(s=>filter==='all'||s.cat===filter);
  $('feed-title').textContent=filter==='all'?t('Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
  $('feed').classList.toggle('single',list.length===1);
- $('feed').innerHTML=list.map(s=>'<article class="story"><a href="#'+s.id+'" aria-label="'+esc(localized(s.title))+'"><img src="'+s.img+'" alt=""></a><div><p class="eyebrow">'+t(topics[s.cat])+'</p><h3><a href="#'+s.id+'">'+esc(localized(s.title))+'</a></h3><p class="summary">'+esc(localized(s.summary))+'</p></div><button class="bookmark" data-save="'+s.id+'" aria-label="Save story" aria-pressed="'+saved.includes(s.id)+'">'+(saved.includes(s.id)?'♥':'♡')+'</button></article>').join('')||'<p>'+(filter==='saved'?'Saved stories will appear here.':'Local coverage is available for Northern Virginia in this demo.')+'</p>';
+ $('feed').classList.toggle('four-stories',list.length===4);
+ $('feed').innerHTML=list.map(s=>'<article class="story"><a href="#'+s.id+'" aria-label="'+esc(localized(s.title))+'"><img src="'+s.img+'" alt=""></a><div><p class="eyebrow">'+storySection(s)+'</p><h3><a href="#'+s.id+'">'+esc(localized(s.title))+'</a></h3><p class="summary">'+esc(localized(s.summary))+'</p></div><button class="bookmark" data-save="'+s.id+'" aria-label="'+t('Save story')+'" aria-pressed="'+saved.includes(s.id)+'">'+(saved.includes(s.id)?'♥':'♡')+'</button></article>').join('')||'<p>'+t(filter==='saved'?'Saved stories will appear here.':'Choose Northern Virginia to see local coverage.')+'</p>';
 }
 function open(html){$('panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
+function photoCredit(photo) {
+ if (!photo) return '';
+ const [description, author, original, license, terms] = photo;
+ const licenseLabel = terms ? '<a href="'+esc(terms)+'" target="_blank" rel="noopener">'+esc(license)+'</a>' : esc(license);
+ return '<figcaption>'+esc(localized(description))+' · <a href="'+esc(original)+'" target="_blank" rel="noopener">'+esc(author)+'</a> · '+licenseLabel+' · '+t('Resized')+'</figcaption>';
+}
 function storyRoute(){
  const s=stories.find(item=>'#'+item.id===location.hash);
  if(!s)return;
- open('<article><p class="eyebrow">'+t(topics[s.cat])+' · DEMO</p><h2>'+esc(localized(s.title))+'</h2><img src="'+s.img+'" alt=""><p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
+ const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : '';
+ const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
+ const caption = photoCredit(s.photo);
+ open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2><figure class="story-photo"><img src="'+s.img+'" alt="">'+caption+'</figure><p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
 }
 function preferences(){
  open('<h2>'+t('Personalize')+'</h2><form id="preferences"><label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label><label>US edition <select name="metro"><option>Northern Virginia</option><option>National</option></select></label><fieldset><legend>Topics</legend>'+topics.map((label,i)=>'<label><input type="checkbox" name="topic" value="'+i+'" '+(prefs.topics.includes(i)?'checked':'')+'> '+t(label)+'</label>').join('')+'</fieldset><button class="primary">Save preferences</button></form>');
@@ -47,7 +100,7 @@ function player(){
  speak();
 }
 function paintPlayer(){
- $('player').innerHTML=queue.length?'<div role="status">'+esc(localized(queue[chapter].title))+'</div><button data-audio="play">Play chapter</button><button data-audio="pause">Pause / resume</button><button data-audio="next" '+(chapter+1>=queue.length?'disabled':'')+'>Next chapter</button><button data-audio="speed">'+speed+'×</button><details><summary>Transcript</summary><ol>'+queue.map(s=>'<li><a href="#'+s.id+'">'+esc(localized(s.title))+'</a><p>'+esc(localized(s.summary)+' '+localized(s.why))+'</p></li>').join('')+'</ol></details><div id="audio-note" role="status"></div>':'<p>No matching sample stories. Update your topics or edition.</p>';
+ $('player').innerHTML=queue.length?'<div role="status">'+esc(localized(queue[chapter].title))+'</div><button data-audio="play">Play chapter</button><button data-audio="pause">Pause / resume</button><button data-audio="next" '+(chapter+1>=queue.length?'disabled':'')+'>Next chapter</button><button data-audio="speed">'+speed+'×</button><details><summary>Transcript</summary><ol>'+queue.map(s=>'<li><a href="#'+s.id+'">'+esc(localized(s.title))+'</a><p>'+esc(localized(s.summary)+' '+localized(s.why))+'</p></li>').join('')+'</ol></details><div id="audio-note" role="status"></div>':'<p>No stories match your selected topics. Update your topics or edition.</p>';
 }
 function speak(){
  if(!queue.length)return;
@@ -63,12 +116,17 @@ function speak(){
  synth.speak(utterance);
 }
 function desk(){
- open('<h2>Editorial desk</h2><p><a class="primary account-action" href="/editorial'+(prefs.lang==='te'?'?lang=te':'')+'">Open AI drafting desk</a></p><p>Review sample drafts and their sources. Review changes are saved in this browser.</p>'+stories.map(s=>'<section class="draft"><p class="eyebrow">'+esc(drafts[s.id]?.status??'Needs review')+'</p><h3>'+esc(s.title[0])+'</h3><p>'+s.sources.map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a>').join(' · ')+'</p><label>Draft summary<textarea id="draft-'+s.id+'">'+esc(drafts[s.id]?.text??s.summary[0])+'</textarea></label><button class="primary" data-review="'+s.id+'">Approve sample</button></section>').join(''));
+ open('<h2>Editorial desk</h2><p><a class="primary account-action" href="/editorial'+(prefs.lang==='te'?'?lang=te':'')+'">Open AI drafting desk</a></p><p>Review sample drafts and their sources. Review changes are saved in this browser.</p>'+sampleStories.map(s=>'<section class="draft"><p class="eyebrow">'+esc(drafts[s.id]?.status??'Needs review')+'</p><h3>'+esc(s.title[0])+'</h3><p>'+s.sources.map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a>').join(' · ')+'</p><label>Draft summary<textarea id="draft-'+s.id+'">'+esc(drafts[s.id]?.text??s.summary[0])+'</textarea></label><button class="primary" data-review="'+s.id+'">Approve sample</button></section>').join(''));
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b)return;
  if(b.dataset.filter!==undefined){filter=Number(b.dataset.filter);if(filter===-1)filter='all';render()}
  if(b.dataset.save){const id=b.dataset.save;saved=saved.includes(id)?saved.filter(item=>item!==id):[...saved,id];save('edition-saved',saved);render();document.querySelector('[data-save="'+id+'"]')?.focus()}
+ if (b.hasAttribute('data-story-language')) {
+  switchLanguage();
+  storyRoute();
+  $('panel').querySelector('[data-story-language]')?.focus();
+ }
  if(b.dataset.review){const id=b.dataset.review;drafts[id]={text:$('draft-'+id).value,status:'Approved'};save('edition-drafts',drafts);desk()}
  if(b.dataset.audio==='play')speak();
  if(b.dataset.audio==='pause'&&window.speechSynthesis){const synth=window.speechSynthesis;if(synth.paused)synth.resume();else synth.pause()}
@@ -76,7 +134,8 @@ document.addEventListener('click',event=>{
  if(b.dataset.audio==='speed'){speed=speed===1?1.25:speed===1.25?1.5:1;paintPlayer();speak()}
 });
 $('saved').onclick=()=>{filter=filter==='saved'?'all':'saved';render()};
-$('language').onclick=()=>{prefs.lang=prefs.lang==='en'?'te':'en';save('edition-prefs',prefs);resetPlayer();render()};
+function switchLanguage(){prefs.lang=prefs.lang==='en'?'te':'en';save('edition-prefs',prefs);resetPlayer();render()}
+$('language').onclick=switchLanguage;
 $('edition').onclick=$('prefs').onclick=preferences;
 $('play').onclick=player;
 $('desk').onclick=desk;

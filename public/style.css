@@ -66,3 +66,10 @@
 .review-batch details h3{font:700 1rem/1.4 "DM Sans",sans-serif;margin:12px 0 0}
 .review-batch details p,.review-batch details ul{margin:5px 0 12px}
 .review-batch li+li{margin-top:6px}
+
+@media(min-width:681px){.feed.four-stories .story:first-child{grid-row:span 3}}
+.article-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.article-meta .eyebrow{margin:0}
+.article-meta .story-language{font-size:.9rem;padding:3px 10px}
+.story-photo{margin:0}
+.story-photo figcaption{color:var(--muted);font-size:.8rem;margin-top:5px}
