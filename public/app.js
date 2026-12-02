@@ -44,6 +44,7 @@ const editionStories = [
  }
 ];
 const stories = [...editionStories, ...sampleStories];
+const publishedStories = [];
 const defaults = {lang:'en',metro:'Northern Virginia',topics:[0,1,2]};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
@@ -55,7 +56,7 @@ const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
 const matchesMetro = story => story.cat !== 1 || prefs.metro === 'Northern Virginia';
 const matchesSection = story => filter === 'all' || story.cat === filter;
-const visibleStories = () => editionStories.filter(matchesMetro);
+const visibleStories = () => [...publishedStories, ...editionStories].filter(matchesMetro);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
  document.documentElement.lang=prefs.lang;
@@ -85,11 +86,11 @@ function render(){
 function storyCard(story, withPhoto = true) {
  const href = '#' + story.id;
  const title = esc(localized(story.title));
- const photo = withPhoto
+ const photo = withPhoto && story.img
   ? `<a href="${href}" aria-label="${title}"><img src="/${story.img}" alt=""></a>`
   : '';
  const isSaved = saved.includes(story.id);
- return `<article class="story">${photo}<div>
+ return `<article class="story${photo ? '' : ' text-only'}">${photo}<div>
   <p class="eyebrow">${storySection(story)}</p>
   <h3><a href="${href}">${title}</a></h3>
   <p class="summary">${esc(localized(story.summary))}</p></div>
@@ -105,10 +106,12 @@ function photoCredit(photo) {
 function storyRoute(){
  const s=stories.find(item=>'#'+item.id===location.hash);
  if(!s)return;
- const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : '';
+ const publishedDate = s.publishedOn ? new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US',
+  { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(s.publishedOn)) : '';
+ const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : publishedDate ? ' · ' + publishedDate : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
- const caption = photoCredit(s.photo);
- open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2><figure class="story-photo"><img src="/'+s.img+'" alt="">'+caption+'</figure><p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
+ const photo = s.img ? '<figure class="story-photo"><img src="/'+s.img+'" alt="">'+photoCredit(s.photo)+'</figure>' : '';
+ open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+'<p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
 }
 function preferences(){
  open('<h2>'+t('Personalize')+'</h2><form id="preferences"><label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label><label>US edition <select name="metro"><option>Northern Virginia</option><option>National</option></select></label><fieldset><legend>Topics</legend>'+topics.map((label,i)=>'<label><input type="checkbox" name="topic" value="'+i+'" '+(prefs.topics.includes(i)?'checked':'')+'> '+t(label)+'</label>').join('')+'</fieldset><button class="primary">Save preferences</button></form>');
@@ -172,3 +175,14 @@ if (isDemoEdition) {
  $('reader-main').insertBefore($('news'), $('briefing'));
 }
 render();storyRoute();
+if (!isDemoEdition) {
+ fetch('/api/published-stories').then(async response => {
+  if (!response.ok) return;
+  const data = await response.json();
+  if (!data.stories.length) return;
+  publishedStories.push(...data.stories);
+  stories.unshift(...data.stories);
+  render();
+  if (!$('dialog').open) storyRoute();
+ }).catch(() => {});
+}

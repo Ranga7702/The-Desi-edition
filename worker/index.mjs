@@ -52,6 +52,10 @@ function renderAccount(request, url) {
 export default {
   fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/automation/')) return automationApi(request, url, env);
+    if (url.pathname === '/api/published-stories' && request.method === 'GET') {
+      return publishedAutomationStories(env);
+    }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
     const isEditorial = ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
     if (isEditorial) {
@@ -145,6 +149,7 @@ async function handleEditorial(request, url, env) {
   const path = url.pathname.slice('/api/editorial/'.length);
   if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);
   if (path === 'x-leads') return handleXLeads(request, url, env);
+  if (path === 'automation') return editorAutomation(request, url, env);
   const configured = sourceLink(env.DESI_MODEL_URL) && Boolean(env.DESI_MODEL_TOKEN)
     && !/[?#]/.test(env.DESI_MODEL_URL);
   if (path === 'status' && request.method === 'GET') return json({ configured });
@@ -222,23 +227,33 @@ async function handleXLeads(request, url, env) {
   } catch {
     return json({ error: 'The request is invalid or too large.' }, 400);
   }
-  if (!boundedText(payload?.accounts, 200)) {
-    return json({ error: 'Enter up to 10 public X accounts.' }, 400);
-  }
-  const accounts = [...new Set(payload.accounts.trim().toLowerCase().split(/[\s,]+/).map(name => name.replace(/^@/, '')))];
-  if (accounts.length > 10 || accounts.some(name => !/^[a-z0-9_]{1,15}$/.test(name))) {
-    return json({ error: 'Enter up to 10 X handles separated by commas or spaces.' }, 400);
-  }
+  const accounts = parseXAccounts(payload?.accounts);
+  if (!accounts) return json({ error: 'Enter up to 10 X handles separated by commas or spaces.' }, 400);
   const token = storedToken || (typeof payload.token === 'string' ? payload.token.trim() : '');
-  if (!/^[a-zA-Z0-9._~+/%=-]{20,512}$/.test(token)) {
+  if (!isXToken(token)) {
     return json({ error: 'Enter a valid app-only Bearer Token from the X Developer Console.' }, 400);
   }
+  const result = await searchXPosts(token, accounts);
+  return 'posts' in result ? json({ posts: result.posts.map(({ url, createdAt }) => ({ url, createdAt })) }) : result;
+}
 
+function parseXAccounts(value) {
+  if (!boundedText(value, 200)) return null;
+  const accounts = [...new Set(value.trim().toLowerCase().split(/[\s,]+/)
+    .filter(Boolean).map(name => name.replace(/^@/, '')))];
+  return accounts.length > 0 && accounts.length <= 10 && accounts.every(name => /^[a-z0-9_]{1,15}$/.test(name))
+    ? accounts : null;
+}
+
+const isXToken = value => typeof value === 'string' && /^[a-zA-Z0-9._~+/%=-]{20,512}$/.test(value);
+
+async function searchXPosts(token, accounts, startTime) {
   const endpoint = new URL('https://api.x.com/2/tweets/search/recent');
   const authors = accounts.map(name => 'from:' + name).join(' OR ');
   endpoint.searchParams.set('query', '(' + authors + ') -is:retweet -is:reply');
   endpoint.searchParams.set('max_results', '20');
-  endpoint.searchParams.set('tweet.fields', 'created_at');
+  endpoint.searchParams.set('tweet.fields', 'created_at,entities');
+  if (startTime) endpoint.searchParams.set('start_time', startTime);
   try {
     const response = await fetch(endpoint, {
       headers: { Authorization: 'Bearer ' + token },
@@ -260,8 +275,10 @@ async function handleXLeads(request, url, env) {
       .map(post => ({
         url: 'https://x.com/i/web/status/' + post.id,
         createdAt: typeof post.created_at === 'string' && Number.isFinite(Date.parse(post.created_at)) ? post.created_at : null,
+        linkedSources: Array.isArray(post.entities?.urls) ? [...new Set(post.entities.urls
+          .flatMap(item => [item?.unwound_url || item?.expanded_url]).filter(independentSource))].slice(0, 4) : [],
       }));
-    return json({ posts });
+    return { posts };
   } catch {
     return json({ error: 'The site could not reach X. Try again later.' }, 502);
   }

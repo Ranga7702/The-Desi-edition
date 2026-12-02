@@ -88,8 +88,12 @@
 [lang=te] .archive-feed>.story h3{font-size:1.25rem}
 @media(max-width:720px){.archive-feed{grid-template-columns:1fr}}
 
-#x-leads-form input{width:min(100%,36rem);padding:8px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
-#x-leads-form p{margin:5px 0 12px;color:var(--muted)}
-#x-leads-form .form-status{margin-top:10px}
-.x-results{padding-left:23px;color:var(--muted)}
-.x-results li+li{margin-top:6px}
+#automation-form input{width:min(100%,36rem);padding:8px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
+#automation-form p{margin:5px 0 12px;color:var(--muted)}
+#automation-form .form-status{margin-top:10px}
+
+.feed>.story.text-only{display:block}
+.feed>.story.text-only h3{margin-top:5px}
+#automation-run{color:var(--muted);margin:12px 0}
+#automation-drafts details{padding-bottom:15px}
+#automation-drafts summary{font-weight:700}

@@ -213,62 +213,106 @@ audioForm.onsubmit = async event => {
   }
 };
 
-const xForm = byId('x-leads-form');
-const xToken = byId('x-token');
-const xStatus = byId('x-status');
+const automationForm = byId('automation-form');
+const automationStatus = byId('automation-status');
+const automationToken = byId('x-token');
 
-fetch('/api/editorial/x-leads').then(async response => {
-  if (!response.ok) return;
-  const { configured } = await response.json();
-  if (configured) {
-    xToken.value = '';
-    xToken.disabled = true;
-    byId('x-token-field').hidden = true;
+function automationSourceLink(text, href) {
+  const link = node('a', text);
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function renderAutomationDraft(draft) {
+  const card = document.createElement('details');
+  const headline = node('summary', draft.title[0]);
+  card.append(headline);
+  for (const [index, language] of ['en', 'te'].entries()) {
+    const copy = document.createElement('div');
+    copy.lang = language;
+    copy.append(node('h3', draft.title[index]), node('p', draft.summary[index]), node('p', draft.why[index]));
+    card.append(copy);
   }
-}).catch(() => {});
+  const sources = document.createElement('ul');
+  for (const [name, href] of draft.sources) {
+    const li = document.createElement('li');
+    li.append(automationSourceLink(name, href));
+    sources.append(li);
+  }
+  card.append(node('h3', 'Verification sources'), sources);
+  const leads = node('p', 'X leads ');
+  draft.xPosts.forEach((href, i) => leads.append(automationSourceLink('Post ' + (i + 1), href), ' '));
+  card.append(leads);
 
-xForm.onsubmit = async event => {
-  event.preventDefault();
-  const button = byId('x-search');
-  const results = byId('x-results');
-  const payload = { accounts: byId('x-accounts').value, token: xToken.value.trim() };
-  xToken.value = '';
-  button.disabled = true;
-  results.replaceChildren();
-  results.hidden = true;
-  xStatus.textContent = 'Searching X…';
-  try {
-    const response = await fetch('/api/editorial/x-leads', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error ?? 'Could not search X.');
-    for (const post of body.posts) {
-      const item = document.createElement('li');
-      const link = node('a', 'Open post on X');
-      link.href = post.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      item.append(link);
-      if (post.createdAt) {
-        const date = node('time', new Intl.DateTimeFormat('en-US', {
-          dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York',
-        }).format(new Date(post.createdAt)) + ' ET');
-        date.dateTime = post.createdAt;
-        item.append(' · ', date);
+  const actions = document.createElement('div');
+  actions.className = 'editorial-buttons';
+  for (const [action, label] of [['publish', 'Approve and publish'], ['dismiss', 'Dismiss draft']]) {
+    const button = node('button', label);
+    button.type = 'button';
+    button.className = action === 'publish' ? 'primary' : 'outline';
+    button.onclick = async () => {
+      const controls = [...actions.querySelectorAll('button')];
+      controls.forEach(control => { control.disabled = true; });
+      try {
+        await automationRequest({ action, id: draft.id });
+        automationStatus.textContent = action === 'publish' ? 'Story published to the homepage.' : 'Draft dismissed.';
+        await loadAutomation(false);
+      } catch (error) {
+        automationStatus.textContent = error.message;
+      } finally {
+        controls.forEach(control => { control.disabled = false; });
       }
-      results.append(item);
-    }
-    results.hidden = body.posts.length === 0;
-    xStatus.textContent = body.posts.length
-      ? `${body.posts.length} posts found. Check each claim against a primary source before adding it to a draft.`
-      : 'No posts matched in the last seven days.';
+    };
+    actions.append(button);
+  }
+  card.append(actions);
+  return card;
+}
+
+async function automationRequest(payload) {
+  const response = await fetch('/api/editorial/automation', payload ? {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  } : {});
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error ?? 'Automation request failed.');
+  return body;
+}
+
+async function loadAutomation(showSettings = true) {
+  const { configured, accounts, pending, run } = await automationRequest();
+  if (showSettings && configured) byId('x-accounts').value = accounts.map(handle => '@' + handle).join(', ');
+  automationToken.required = !configured;
+  if (configured) automationToken.placeholder = 'Enter a token to replace the saved one';
+  const runText = run?.status === 'failed' ? run.error
+    : run?.status === 'imported' ? `Today's search found ${run.count} X posts.`
+      : run?.status === 'running' ? 'Today’s import is running.'
+        : configured ? 'Waiting for the first scheduled import.' : 'Save an X connection to enable imports.';
+  byId('automation-run').textContent = runText;
+  const list = byId('automation-drafts');
+  list.replaceChildren(...pending.map(renderAutomationDraft));
+}
+
+automationForm.onsubmit = async event => {
+  event.preventDefault();
+  const button = byId('automation-save');
+  const payload = { action: 'save-settings', accounts: byId('x-accounts').value, token: automationToken.value.trim() };
+  automationToken.value = '';
+  button.disabled = true;
+  automationStatus.textContent = 'Saving the X connection…';
+  try {
+    await automationRequest(payload);
+    automationStatus.textContent = 'X connection saved for future runs.';
+    await loadAutomation();
   } catch (error) {
-    xStatus.textContent = error.message;
+    automationStatus.textContent = error.message;
   } finally {
     payload.token = '';
     button.disabled = false;
   }
 };
+
+loadAutomation().catch(error => { automationStatus.textContent = error.message; });

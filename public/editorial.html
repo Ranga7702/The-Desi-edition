@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>AI Editorial Desk | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=x-leads">
-  <script defer src="/editorial.js?v=x-leads"></script>
+  <link rel="stylesheet" href="/style.css?v=x-automation">
+  <script defer src="/editorial.js?v=x-automation"></script>
 </head>
 <body>
   <header class="mast wrap account-mast">
@@ -24,21 +24,20 @@
       <p>Sources checked <time id="review-batch-date"></time>. Open a story to read the draft and its evidence.</p>
       <div id="review-batch-stories"></div>
     </section>
-    <section class="editorial-card review-batch" aria-labelledby="x-leads-title">
-      <h2 id="x-leads-title">Find leads on X</h2>
-      <form id="x-leads-form" method="post">
+    <section class="editorial-card review-batch" aria-labelledby="automation-title">
+      <h2 id="automation-title">Daily X automation</h2>
+      <p>Set your accounts once. Each morning the automation searches X for up to 20 posts and prepares source-checked drafts for review.</p>
+      <form id="automation-form" method="post">
         <label for="x-accounts">Public X accounts</label>
-        <input id="x-accounts" name="accounts" type="text" maxlength="200" placeholder="@USCIS, @StateDept" required>
-        <p>Search the last seven days from up to 10 accounts. X bills for posts returned.</p>
-        <div id="x-token-field">
-          <label for="x-token">X app-only Bearer Token</label>
-          <input id="x-token" name="token" type="password" autocomplete="off" spellcheck="false" maxlength="512" required aria-describedby="x-token-help">
-          <p id="x-token-help">Used for this search only. Enter your new token here after regenerating it on X.</p>
-        </div>
-        <button class="primary" id="x-search">Find up to 20 posts</button>
-        <p class="form-status" id="x-status" role="status"></p>
+        <input id="x-accounts" name="accounts" type="text" maxlength="200" value="@USCIS, @StateDept" required>
+        <label for="x-token">X app-only Bearer Token</label>
+        <input id="x-token" name="token" type="password" autocomplete="off" spellcheck="false" maxlength="512" required aria-describedby="x-token-help">
+        <p id="x-token-help">Enter your replacement token once. The site stores it encrypted. X charges for posts returned.</p>
+        <button class="primary" id="automation-save">Save X connection</button>
+        <p class="form-status" id="automation-status" role="status"></p>
       </form>
-      <ol id="x-results" class="x-results" hidden></ol>
+      <p id="automation-run" role="status"></p>
+      <div id="automation-drafts"></div>
     </section>
     <div class="editorial-grid">
       <section class="editorial-card" aria-labelledby="draft-title">
