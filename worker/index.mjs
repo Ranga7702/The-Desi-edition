@@ -1,4 +1,4 @@
-import { accountPage, assets, reviewBatch } from './generated-assets.mjs';
+import { accountPage, assets, regionalPhotos, reviewBatch } from './generated-assets.mjs';
 
 const copy = {
   en: {

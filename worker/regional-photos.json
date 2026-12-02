@@ -1,0 +1,254 @@
+[
+  {
+    "id": "vizag-city",
+    "file": "regional-vizag-city.jpg",
+    "description": [
+      "Visakhapatnam from Kailasagiri Park",
+      "కైలాసగిరి నుంచి విశాఖపట్నం నగరం"
+    ],
+    "author": "Av9",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vizag_View_from_Kailasagiri.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 462
+  },
+  {
+    "id": "krishna-barrage",
+    "file": "regional-krishna-barrage.jpg",
+    "description": [
+      "Krishna River and Prakasam Barrage in Vijayawada",
+      "విజయవాడలో కృష్ణా నది, ప్రకాశం బ్యారేజీ"
+    ],
+    "author": "Mukesh721",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Krishna_River_and_Prakasham_barrage_at_Krishna_ghat.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "tirumala",
+    "file": "regional-tirumala.jpg",
+    "description": [
+      "Sri Venkateswara Temple in Tirumala",
+      "తిరుమల శ్రీ వేంకటేశ్వర స్వామి ఆలయం"
+    ],
+    "author": "Dinesh Kumar (DK) from Bangalore, Karnataka, India",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tirumala_Venkateswara_Temple%2C_Tirupati_%2823710079574%29.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "hyderabad-city",
+    "file": "regional-hyderabad-city.jpg",
+    "description": [
+      "Hyderabad seen from Golconda Fort",
+      "గోల్కొండ కోట నుంచి హైదరాబాద్ నగరం"
+    ],
+    "author": "Rajani Gairshail",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Hyderabad_from_Golconda_Fort_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "golconda",
+    "file": "regional-golconda.jpg",
+    "description": [
+      "Golconda Fort, Hyderabad",
+      "హైదరాబాద్‌లోని గోల్కొండ కోట"
+    ],
+    "author": "Soumendra Kumar Sahoo",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Golconda_fort_in_Hyderabad.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 576
+  },
+  {
+    "id": "ramappa",
+    "file": "regional-ramappa.jpg",
+    "description": [
+      "Ramappa Temple in Telangana",
+      "తెలంగాణలోని రామప్ప ఆలయం"
+    ],
+    "author": "Jvenki",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beautiful_Ramappa_temple_view.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "vizag-cricket",
+    "file": "regional-vizag-cricket.jpg",
+    "description": [
+      "ACA–VDCA Cricket Stadium in Visakhapatnam",
+      "విశాఖపట్నంలోని ఏసీఏ–వీడీసీఏ క్రికెట్ స్టేడియం"
+    ],
+    "author": "Drashokk",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cricket_stadium%2C_Vizag.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 857
+  },
+  {
+    "id": "vijayawada-rail",
+    "file": "regional-vijayawada-rail.jpg",
+    "description": [
+      "Vijayawada Junction railway station",
+      "విజయవాడ జంక్షన్ రైల్వే స్టేషన్"
+    ],
+    "author": "Devi yasasree",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vijayawada_Railway_station.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "width": 1280,
+    "height": 720
+  },
+  {
+    "id": "telangana-farm",
+    "file": "regional-telangana-farm.jpg",
+    "description": [
+      "Sunrise over paddy fields in rural Telangana",
+      "తెలంగాణ గ్రామీణ ప్రాంతంలో వరి పొలాలపై సూర్యోదయం"
+    ],
+    "author": "Mohammad Anees Qamar",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_over_paddy_fields_with_palm_trees_in_rural_Telangana%2C_India.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "bhadrachalam",
+    "file": "regional-bhadrachalam.jpg",
+    "description": [
+      "Sri Sita Ramachandraswamy Temple, Bhadrachalam",
+      "భద్రాచలంలోని శ్రీ సీతా రామచంద్రస్వామి ఆలయం"
+    ],
+    "author": "Adityamadhav83",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_View_of_Bhadrachalam_Temple.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 859
+  },
+  {
+    "id": "raidurg",
+    "file": "regional-raidurg.jpg",
+    "description": [
+      "HITEC City seen from Raidurg Metro station, Hyderabad",
+      "హైదరాబాద్‌లోని రాయదుర్గం మెట్రో స్టేషన్ నుంచి కనిపించే హైటెక్ సిటీ"
+    ],
+    "author": "iMahesh",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buildings_in_HiTech_city_from_Raidurg_Metro_station.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "charminar-landscape",
+    "file": "regional-charminar-landscape.jpg",
+    "description": [
+      "Evening light at the Charminar, Hyderabad",
+      "సాయంత్రపు వెలుగులో హైదరాబాద్ చార్మినార్"
+    ],
+    "author": "Rashid Jorvee",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charminar_in_evening_light.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "osmania-hospital",
+    "file": "regional-osmania-hospital.jpg",
+    "description": [
+      "Osmania General Hospital, Hyderabad",
+      "హైదరాబాద్‌లోని ఉస్మానియా జనరల్ ఆసుపత్రి"
+    ],
+    "author": "Adbh266",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Osmania_General_Hospital%2CHyderabad.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "hyderabad-sports",
+    "file": "regional-hyderabad-sports.jpg",
+    "description": [
+      "Lal Bahadur Shastri Stadium, Hyderabad",
+      "హైదరాబాద్‌లోని లాల్ బహదూర్ శాస్త్రి స్టేడియం"
+    ],
+    "author": "Adbh266",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:LB_stadium_.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "poultry-india",
+    "file": "regional-poultry-india.jpg",
+    "description": [
+      "Poultry farm in Namakkal, Tamil Nadu",
+      "తమిళనాడులోని నమక్కల్‌లో కోళ్ల ఫారం"
+    ],
+    "author": "Matthew T Rader",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Poultry_Farm_in_Namakkal%2C_Tamil_Nadu.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 853
+  },
+  {
+    "id": "andhra-farm",
+    "file": "regional-andhra-farm.jpg",
+    "description": [
+      "Paddy fields in Andhra Pradesh’s Konaseema region",
+      "ఆంధ్రప్రదేశ్‌లోని కోనసీమలో వరి పొలాలు"
+    ],
+    "author": "Adityamadhav83",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lush_green_fields_of_Konaseema_Andhra_Pradesh_India.jpg",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "width": 1280,
+    "height": 960
+  },
+  {
+    "id": "vizag-beach",
+    "file": "visakhapatnam.jpg",
+    "description": [
+      "RK Beach, Visakhapatnam",
+      "ఆర్కే బీచ్, విశాఖపట్నం"
+    ],
+    "author": "Ganesh boddu",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:RK_Beach_Vizag.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "width": 1250,
+    "height": 703
+  },
+  {
+    "id": "ap-secretariat",
+    "file": "regional-ap-secretariat.jpg",
+    "description": [
+      "Andhra Pradesh Secretariat in Velagapudi, Amaravati",
+      "అమరావతిలోని వెలగపూడిలో ఆంధ్రప్రదేశ్ సచివాలయం"
+    ],
+    "author": "IM3847",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amaravati_Secretariat_in_Velagapudi_%28January_2019%29_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 1280,
+    "height": 960
+  }
+]

@@ -22,13 +22,18 @@ for (const name of (await readdir('public')).sort()) {
 
 const accountPage = await readFile('worker/account.html', 'utf8');
 const reviewBatch = JSON.parse(await readFile('worker/review-batch.json', 'utf8'));
+const photos = JSON.parse(await readFile('worker/regional-photos.json', 'utf8'));
+const regionalPhotos = Object.fromEntries(photos.map(({id, ...photo}) => {
+  if (!assets[`/${photo.file}`]) throw new Error(`Missing regional photo: ${photo.file}`);
+  return [id, photo];
+}));
 const locationData = assets['/locations.js'].content;
 assets['/app.js'].content = locationData + '\n' + assets['/app.js'].content;
 const workerFiles = ['worker/index.mjs', 'worker/x-automation.mjs', 'worker/regional-news.mjs'];
 const worker = [locationData, ...await Promise.all(workerFiles.map(file => readFile(file, 'utf8')))].join('\n');
-const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};`;
+const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};\nconst regionalPhotos = ${JSON.stringify(regionalPhotos)};`;
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', worker.replace(
-  "import { accountPage, assets, reviewBatch } from './generated-assets.mjs';",
+  "import { accountPage, assets, regionalPhotos, reviewBatch } from './generated-assets.mjs';",
   () => declarations,
 ));
