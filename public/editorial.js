@@ -242,9 +242,11 @@ function renderAutomationDraft(draft) {
     sources.append(li);
   }
   card.append(node('h3', 'Verification sources'), sources);
-  const leads = node('p', 'X leads ');
-  draft.xPosts.forEach((href, i) => leads.append(automationSourceLink('Post ' + (i + 1), href), ' '));
-  card.append(leads);
+  if (draft.xPosts.length) {
+    const leads = node('p', 'X leads ');
+    draft.xPosts.forEach((href, i) => leads.append(automationSourceLink('Post ' + (i + 1), href), ' '));
+    card.append(leads);
+  }
 
   const actions = document.createElement('div');
   actions.className = 'editorial-buttons';
@@ -290,10 +292,10 @@ async function loadAutomation(showSettings = true) {
   const runText = run?.status === 'failed' ? run.error
     : run?.status === 'imported' ? `Today's search found ${run.count} X posts.`
       : run?.status === 'running' ? 'Today’s import is running.'
-        : configured ? 'Waiting for the first scheduled import.' : 'Save an X connection to enable imports.';
+        : configured ? 'Waiting for the first scheduled X import.' : 'Official sources and reporting are included in each run. Connect X to add X leads.';
   byId('automation-run').textContent = runText;
   const list = byId('automation-drafts');
-  list.replaceChildren(...pending.map(renderAutomationDraft));
+  list.replaceChildren(...(pending.length ? pending.map(renderAutomationDraft) : [node('p', 'No drafts waiting for review.')]));
 }
 
 automationForm.onsubmit = async event => {

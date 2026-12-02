@@ -78,26 +78,27 @@ function validBilingualText(value, limit) {
   return Array.isArray(value) && value.length === 2 && value.every(entry => boundedText(entry, limit));
 }
 
-async function normalizeDrafts(items, imported) {
+async function normalizeDrafts(items, day, imported) {
   if (!Array.isArray(items) || items.length > 5) return null;
-  const knownPostUrls = new Set(imported.posts.map(post => post.url));
+  const knownPostUrls = new Set((imported?.posts ?? []).map(post => post.url));
   const output = [];
   for (const item of items) {
-    if (!Number.isInteger(item?.cat) || item.cat < 0 || item.cat > 2
+    const xPosts = item?.xPosts ?? [];
+    if (!Number.isInteger(item?.cat) || item.cat < 0 || item.cat > 3
       || !validBilingualText(item.title, 240) || !validBilingualText(item.summary, 900)
       || !validBilingualText(item.why, 600) || !Array.isArray(item.sources)
       || item.sources.length < 1 || item.sources.length > 5
       || !item.sources.every(source => Array.isArray(source) && source.length === 2
         && boundedText(source[0], 120) && independentSource(source[1]))
-      || !Array.isArray(item.xPosts) || item.xPosts.length < 1 || item.xPosts.length > 20
-      || !item.xPosts.every(href => knownPostUrls.has(href))) return null;
+      || !Array.isArray(xPosts) || xPosts.length > 20
+      || !xPosts.every(href => knownPostUrls.has(href))) return null;
     output.push({
       id: await articleKey(item.sources[0][1]), cat: item.cat,
       title: item.title.map(text => text.trim()),
       summary: item.summary.map(text => text.trim()),
       why: item.why.map(text => text.trim()),
       sources: item.sources.map(([name, href]) => [name.trim(), canonicalSource(href)]),
-      xPosts: [...new Set(item.xPosts)], status: 'review', createdOn: imported.day,
+      xPosts: [...new Set(xPosts)], status: 'review', createdOn: day,
     });
   }
   return output;
@@ -144,7 +145,7 @@ async function automationApi(request, url, env) {
   const path = url.pathname.slice('/api/automation/'.length);
   if (path === 'drafts' && request.method === 'GET') {
     const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES);
-    return json({ stories: (rows ?? []).slice(0, 30).map(({ id, title, status }) => ({ id, title, status })) });
+    return json({ day: editionDay(), stories: (rows ?? []).slice(0, 60).map(({ id, title, status }) => ({ id, title, status })) });
   }
   if (request.method !== 'POST') return automationError('Use POST to update the editorial queue.', 405);
   if (request.headers.get('Origin') || !isJsonRequest(request)) {
@@ -161,9 +162,8 @@ async function automationApi(request, url, env) {
   }
   if (payload?.day !== editionDay()) return automationError('Use today’s import date.', 400);
   const imported = await readObject(env.BUCKET, dayKey(payload.day));
-  if (imported?.status !== 'imported') return automationError('Import X posts before saving drafts.', 409);
-  const articles = await normalizeDrafts(payload.drafts, imported);
-  if (!articles) return automationError('Supply bilingual drafts with fact sources and their X lead links.', 400);
+  const articles = await normalizeDrafts(payload.drafts, payload.day, imported);
+  if (!articles) return automationError('Supply bilingual drafts with reliable fact sources and any X leads used.', 400);
   return editArticles(env.BUCKET, rows => {
     const inserted = [];
     const seen = new Set(rows.map(row => row.id));

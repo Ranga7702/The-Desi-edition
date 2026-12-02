@@ -1,10 +1,10 @@
 const $ = id => document.getElementById(id);
-const topics = ['US Immigration','Local Community','Andhra & Telangana'];
-const te = {'From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+const topics = ['US Immigration', 'Indians in America', 'Andhra Pradesh', 'Telangana'];
+const te = {'From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
- {id:'community-events',cat:1,img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
- {id:'state-updates',cat:2,img:'india.jpg',title:['Where to follow updates from Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ తాజా సమాచారం ఎక్కడ చూడాలి?'],summary:['Two state portals to keep handy for public notices and government updates.','ప్రభుత్వ ప్రకటనల కోసం ఉపయోగపడే రెండు రాష్ట్ర పోర్టళ్లు.'],why:['Readers in the U.S. can check official notices and share the original links with family back home.','అమెరికాలోని పాఠకులు అధికారిక ప్రకటనల లింకులను స్వదేశంలోని కుటుంబ సభ్యులతో పంచుకోవచ్చు.'],sources:[['Andhra Pradesh government','https://www.ap.gov.in/'],['Telangana government','https://www.telangana.gov.in/']]}
+ {id:'community-events',cat:1,metro:'Northern Virginia',img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
+ {id:'state-updates',cat:2,alsoTopic:3,section:['Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ'],img:'india.jpg',title:['Where to follow updates from Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ తాజా సమాచారం ఎక్కడ చూడాలి?'],summary:['Two state portals to keep handy for public notices and government updates.','ప్రభుత్వ ప్రకటనల కోసం ఉపయోగపడే రెండు రాష్ట్ర పోర్టళ్లు.'],why:['Readers in the U.S. can check official notices and share the original links with family back home.','అమెరికాలోని పాఠకులు అధికారిక ప్రకటనల లింకులను స్వదేశంలోని కుటుంబ సభ్యులతో పంచుకోవచ్చు.'],sources:[['Andhra Pradesh government','https://www.ap.gov.in/'],['Telangana government','https://www.telangana.gov.in/']]}
 ];
 const editionStories = [
  {
@@ -16,7 +16,7 @@ const editionStories = [
   photo:[['U.S. Capitol','అమెరికా క్యాపిటల్ భవనం'],'Architect of the Capitol','https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg','Public domain']
  },
  {
-  id:'falls-church-youth-bharatanatyam',cat:1,img:'bharatanatyam.jpg',
+  id:'falls-church-youth-bharatanatyam',cat:1,metro:'Northern Virginia',img:'bharatanatyam.jpg',
   section:['Northern Virginia','ఉత్తర వర్జీనియా'],
   title:['Youth Bharatanatyam festival set for December 12 in Falls Church','డిసెంబర్ 12న ఫాల్స్ చర్చ్‌లో యువ భరతనాట్య ఉత్సవం'],
   summary:['Jackson Middle School will host solo and group performances and a panel on sustaining Indian classical arts in the United States.','జాక్సన్ మిడిల్ స్కూల్‌లో సోలో, బృంద నృత్య ప్రదర్శనలతో పాటు అమెరికాలో భారతీయ శాస్త్రీయ కళల పరిరక్షణపై చర్చ జరగనుంది.'],
@@ -34,7 +34,7 @@ const editionStories = [
   photo:[['RK Beach, Visakhapatnam','ఆర్కే బీచ్, విశాఖపట్నం'],'Ganesh boddu','https://commons.wikimedia.org/wiki/File:RK_Beach_Vizag.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/']
  },
  {
-  id:'telangana-drought-assessment',cat:2,img:'telangana.jpg',
+  id:'telangana-drought-assessment',cat:3,img:'telangana.jpg',
   section:['Telangana','తెలంగాణ'],
   title:['Central team visits Sangareddy as Telangana seeks drought relief','కరువు సాయం కోరిన తెలంగాణ, సంగారెడ్డిలో కేంద్ర బృందం పర్యటన'],
   summary:['A central team assessing drought damage heard from farmers in Sangareddy on December 1. The New Indian Express reported that Telangana has requested about ₹20,046 crore in relief.','కరువు నష్టాన్ని అంచనా వేస్తున్న కేంద్ర బృందం డిసెంబర్ 1న సంగారెడ్డిలో రైతులతో మాట్లాడింది. తెలంగాణ సుమారు 20,046 కోట్ల రూపాయల సాయం కోరిందని న్యూ ఇండియన్ ఎక్స్‌ప్రెస్ తెలిపింది.'],
@@ -45,17 +45,20 @@ const editionStories = [
 ];
 const stories = [...editionStories, ...sampleStories];
 const publishedStories = [];
-const defaults = {lang:'en',metro:'Northern Virginia',topics:[0,1,2]};
+const defaults = {lang:'en',metro:'Northern Virginia',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
+if (prefs.topicVersion !== 2) {
+ prefs = {...prefs, topicVersion:2, topics:prefs.topics.includes(2) ? [...new Set([...prefs.topics, 3])] : prefs.topics};
+}
 let filter='all', queue=[], chapter=0, speech, speed=1;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
-const matchesMetro = story => story.cat !== 1 || prefs.metro === 'Northern Virginia';
-const matchesSection = story => filter === 'all' || story.cat === filter;
+const matchesMetro = story => !story.metro || prefs.metro === story.metro;
+const matchesSection = story => filter === 'all' || story.cat === filter || story.alsoTopic === filter;
 const visibleStories = () => [...publishedStories, ...editionStories].filter(matchesMetro);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
@@ -116,7 +119,7 @@ function storyRoute(){
 function preferences(){
  open('<h2>'+t('Personalize')+'</h2><form id="preferences"><label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label><label>US edition <select name="metro"><option>Northern Virginia</option><option>National</option></select></label><fieldset><legend>Topics</legend>'+topics.map((label,i)=>'<label><input type="checkbox" name="topic" value="'+i+'" '+(prefs.topics.includes(i)?'checked':'')+'> '+t(label)+'</label>').join('')+'</fieldset><button class="primary">Save preferences</button></form>');
  const form=$('preferences');form.elements.lang.value=prefs.lang;form.elements.metro.value=prefs.metro;
- form.onsubmit=event=>{event.preventDefault();const data=new FormData(form);const selected=data.getAll('topic').map(Number);if(!selected.length){form.querySelector('fieldset').insertAdjacentHTML('beforeend',form.querySelector('[role=alert]')?'':'<p role="alert">Choose at least one topic.</p>');return}prefs={lang:data.get('lang'),metro:data.get('metro'),topics:selected};save('edition-prefs',prefs);resetPlayer();filter='all';render();$('dialog').close()};
+ form.onsubmit=event=>{event.preventDefault();const data=new FormData(form);const selected=data.getAll('topic').map(Number);if(!selected.length){form.querySelector('fieldset').insertAdjacentHTML('beforeend',form.querySelector('[role=alert]')?'':'<p role="alert">Choose at least one topic.</p>');return}prefs={lang:data.get('lang'),metro:data.get('metro'),topics:selected,topicVersion:2};save('edition-prefs',prefs);resetPlayer();filter='all';render();$('dialog').close()};
 }
 function resetPlayer(){speech=null;window.speechSynthesis?.cancel();$('player').hidden=true}
 function player(){

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>AI Editorial Desk | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=x-automation">
-  <script defer src="/editorial.js?v=x-automation"></script>
+  <link rel="stylesheet" href="/style.css?v=nationwide-coverage">
+  <script defer src="/editorial.js?v=nationwide-coverage"></script>
 </head>
 <body>
   <header class="mast wrap account-mast">
@@ -25,18 +25,19 @@
       <div id="review-batch-stories"></div>
     </section>
     <section class="editorial-card review-batch" aria-labelledby="automation-title">
-      <h2 id="automation-title">Daily X automation</h2>
-      <p>Set your accounts once. Each morning the automation searches X for up to 20 posts and prepares source-checked drafts for review.</p>
+      <h2 id="automation-title">Daily news automation</h2>
+      <p>Each morning, the automation checks official announcements and reliable reporting for news about Indians across the United States, Andhra Pradesh, and Telangana. Connect X to include up to 20 posts as additional leads.</p>
       <form id="automation-form" method="post">
         <label for="x-accounts">Public X accounts</label>
         <input id="x-accounts" name="accounts" type="text" maxlength="200" value="@USCIS, @StateDept" required>
         <label for="x-token">X app-only Bearer Token</label>
         <input id="x-token" name="token" type="password" autocomplete="off" spellcheck="false" maxlength="512" required aria-describedby="x-token-help">
-        <p id="x-token-help">Enter your replacement token once. The site stores it encrypted. X charges for posts returned.</p>
+        <p id="x-token-help">X is optional. Enter a token once to include X leads in each run. The site stores it encrypted. X charges for posts returned.</p>
         <button class="primary" id="automation-save">Save X connection</button>
         <p class="form-status" id="automation-status" role="status"></p>
       </form>
       <p id="automation-run" role="status"></p>
+      <h3>Drafts for review</h3>
       <div id="automation-drafts"></div>
     </section>
     <div class="editorial-grid">
