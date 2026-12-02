@@ -78,6 +78,17 @@ function validBilingualText(value, limit) {
   return Array.isArray(value) && value.length === 2 && value.every(entry => boundedText(entry, limit));
 }
 
+const isRegional = article => article.cat === 2 || article.cat === 3;
+
+function validRegionalBody(body) {
+  return Array.isArray(body) && body.length === 2 && body.every(paragraphs =>
+    Array.isArray(paragraphs) && paragraphs.length >= 3 && paragraphs.length <= 7
+    && paragraphs.every(paragraph => boundedText(paragraph, 1400))
+    && paragraphs.join('\n').length <= 4400)
+    && body[0].every(paragraph => /[a-z]/i.test(paragraph))
+    && body[1].every(paragraph => /[\u0c00-\u0c7f]/u.test(paragraph));
+}
+
 async function normalizeDrafts(items, day, imported) {
   if (!Array.isArray(items) || items.length > 5) return null;
   const knownPostUrls = new Set((imported?.posts ?? []).map(post => post.url));
@@ -90,6 +101,7 @@ async function normalizeDrafts(items, day, imported) {
       || item.sources.length < 1 || item.sources.length > 5
       || !item.sources.every(source => Array.isArray(source) && source.length === 2
         && boundedText(source[0], 120) && independentSource(source[1]))
+      || (item.body !== undefined && (!isRegional(item) || !validRegionalBody(item.body)))
       || !Array.isArray(xPosts) || xPosts.length > 20
       || !xPosts.every(href => knownPostUrls.has(href))) return null;
     output.push({
@@ -97,6 +109,7 @@ async function normalizeDrafts(items, day, imported) {
       title: item.title.map(text => text.trim()),
       summary: item.summary.map(text => text.trim()),
       why: item.why.map(text => text.trim()),
+      ...(item.body && { body: item.body.map(paragraphs => paragraphs.map(text => text.trim())) }),
       sources: item.sources.map(([name, href]) => [name.trim(), canonicalSource(href)]),
       xPosts: [...new Set(xPosts)], status: 'review', createdOn: day,
       location: item.cat === 1 ? storyLocation(item.location) : null,
@@ -167,7 +180,7 @@ async function automationApi(request, url, env) {
 
   let payload;
   try {
-    payload = await readSmallJson(request, 65536);
+    payload = await readSmallJson(request, 196608);
   } catch {
     return automationError('Send a valid draft batch.', 400);
   }
@@ -296,15 +309,23 @@ async function verifyDrafts(request, env) {
     for (const review of reviews) {
       const draft = pending.get(review.id);
       const urls = [...new Set(review.sources.map(canonicalSource))];
+      const approve = review.decision === 'approve';
+      const regional = draft && isRegional(draft) && validRegionalBody(draft.body);
+      const checkedAll = regional && draft.sources.every(([, url]) => urls.includes(canonicalSource(url)));
       if (draft?.status !== 'review'
-        || (review.decision === 'approve' && !draft.sources.some(([, url]) => urls.includes(canonicalSource(url))))) {
+        || (approve && !draft.sources.some(([, url]) => urls.includes(canonicalSource(url))))
+        || (approve && regional && !checkedAll)) {
         skipped.push(review.id);
         continue;
       }
-      draft.status = review.decision === 'approve' ? 'approved' : 'needs-review';
+      draft.status = approve ? (regional ? 'published' : 'approved') : 'needs-review';
       draft.verification = {
         by: 'agent', decision: review.decision, note: review.note.trim(), sources: urls, checkedAt: new Date().toISOString(),
       };
+      if (draft.status === 'published') {
+        draft.publishedOn = editionDay();
+        draft.publication = 'regional';
+      }
       applied.push({ id: draft.id, status: draft.status });
     }
     return { applied, skipped };
@@ -319,7 +340,7 @@ const earlierStoryLocations = {
 
 async function publishedAutomationStories(env) {
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
-  return json({ stories: (rows ?? []).filter(article => article.status === 'published')
+  return json({ stories: (rows ?? []).filter(article => article.status === 'published' && article.publication !== 'regional')
     .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn))
     .slice(0, 50).map(({ id, cat, title, summary, why, sources, publishedOn, location }) =>
       ({ id, cat, title, summary, why, sources, publishedOn,

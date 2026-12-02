@@ -145,6 +145,11 @@ function render(){
  $('edition').setAttribute('aria-label', t('Choose news location') + ' · ' + area.label);
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';
  $('nav').innerHTML=['Top Stories',...topics].map((label,i)=>'<button data-filter="'+(i-1)+'" class="'+((i===0?filter==='all':filter===i-1)?'active':'')+'">'+t(label)+'</button>').join('');
+ const regionalLink = document.createElement('a');
+ regionalLink.className = 'regional-nav-link';
+ regionalLink.href = '/ap-ts' + (prefs.lang === 'te' ? '?lang=te' : '');
+ regionalLink.textContent = prefs.lang === 'te' ? 'ఏపీ · తెలంగాణ వార్తలు' : 'AP & Telangana News';
+ $('nav').append(regionalLink);
  const editionFeed = isDemoEdition ? editionStories : visibleStories();
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
   : editionFeed.filter(matchesSection);

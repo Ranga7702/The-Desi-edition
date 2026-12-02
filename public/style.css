@@ -108,6 +108,42 @@
 #review-queue details summary strong{padding-right:4px}
 
 .location-controls{margin:9px 0 12px}
+
+.regional-nav-link{align-self:center;color:var(--green);font-size:.92rem;font-weight:700;text-underline-offset:3px;white-space:nowrap}
+.regional-mast .utility a{letter-spacing:0;text-underline-offset:3px}
+.regional-mast .brand{margin:24px auto 28px}
+.regional-main{border-top:1px solid var(--ink);padding-top:24px}
+.regional-heading{margin:0 0 16px;font:clamp(3rem,6vw,5.5rem)/1 var(--serif);overflow-wrap:anywhere}
+.regional-tabs,.regional-pages{justify-content:flex-start;gap:8px 20px;flex-wrap:wrap}
+.regional-tabs{margin-bottom:22px;border-top:none}
+.regional-tabs a,.regional-pages a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+.regional-tabs a[aria-current=page]{color:#a84020;text-decoration-thickness:2px}
+.regional-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.regional-card{background:#fffdf8;border:1px solid var(--line);border-radius:10px;min-width:0}
+.regional-card a{display:flex;flex-direction:column;height:100%;padding:clamp(15px,2.4vw,26px);text-decoration:none}
+.regional-card a:hover h2{text-decoration:underline;text-underline-offset:4px}
+.regional-card h2{font:clamp(1.85rem,3.1vw,2.55rem)/1.08 var(--serif);margin:10px 0;overflow-wrap:anywhere}
+.regional-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px;margin:0;color:var(--muted);font-size:.875rem}
+.regional-meta span:first-child{font-weight:700;color:#a84020}
+.regional-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 20px;color:var(--muted)}
+.regional-read{margin-top:auto;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.regional-pages{margin-top:20px}
+.regional-empty{padding:12px 0;color:var(--muted)}
+.regional-article,.regional-back{max-width:740px;margin:0 auto}
+.regional-back{display:block;margin-bottom:26px;font-weight:600;text-underline-offset:3px}
+.regional-article .regional-heading{font-size:clamp(2.8rem,6vw,4.8rem);margin:9px 0 22px}
+.regional-body p,.regional-article aside p{font-size:1.1rem;line-height:1.72;margin:0 0 16px}
+.regional-article aside{margin:28px 0 22px;padding:15px 18px;background:#edf2ed;border-left:3px solid var(--green)}
+.regional-article aside p{margin:0}
+.regional-article h2{font-size:1.1rem;margin:0 0 6px}
+.regional-sources ul{padding-left:20px;margin:0}
+.regional-sources li+li{margin-top:7px}
+.regional-sources a{overflow-wrap:anywhere;text-underline-offset:3px}
+[lang=te] .regional-heading,[lang=te] .regional-card h2{font-family:"Noto Sans Telugu",sans-serif;line-height:1.35}
+[lang=te] .regional-heading,[lang=te] .regional-article .regional-heading{font-size:clamp(1.9rem,4vw,3.1rem)}
+[lang=te] .regional-card h2{font-size:clamp(1.22rem,2.4vw,1.55rem)}
+@media(max-width:880px){.regional-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.regional-grid{grid-template-columns:1fr}.regional-main{padding-top:18px}.regional-mast .brand{margin:20px auto}.regional-tabs{gap:0 14px}}
 .location-coverage{margin:-4px 0 16px;color:var(--muted);font-size:.92rem}
 #news-area{max-width:100%}
 .news+.x-highlights{margin-top:32px}

@@ -71,6 +71,9 @@ export default {
     }
 
     const head = method === 'HEAD';
+    if (url.pathname === '/ap-ts' || url.pathname.startsWith('/ap-ts/')) {
+      return renderRegionalNews(url, env, head);
+    }
     if (url.pathname === '/login' || url.pathname === '/login/') {
       return new Response(head ? null : renderAccount(request, url), {
         headers: {

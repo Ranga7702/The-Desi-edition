@@ -24,7 +24,8 @@ const accountPage = await readFile('worker/account.html', 'utf8');
 const reviewBatch = JSON.parse(await readFile('worker/review-batch.json', 'utf8'));
 const locationData = assets['/locations.js'].content;
 assets['/app.js'].content = locationData + '\n' + assets['/app.js'].content;
-const worker = locationData + '\n' + await readFile('worker/index.mjs', 'utf8') + '\n' + await readFile('worker/x-automation.mjs', 'utf8');
+const workerFiles = ['worker/index.mjs', 'worker/x-automation.mjs', 'worker/regional-news.mjs'];
+const worker = [locationData, ...await Promise.all(workerFiles.map(file => readFile(file, 'utf8')))].join('\n');
 const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};`;
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', worker.replace(

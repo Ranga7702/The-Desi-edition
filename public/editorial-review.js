@@ -59,10 +59,21 @@ function showDraft(draft) {
     const version = element('section');
     version.lang = language;
     version.append(element('h3', draft.title[i]), element('p', draft.summary[i]), element('p', draft.why[i]));
+    if (draft.body?.[i]?.length) {
+      const full = element('details');
+      full.append(element('summary', language === 'te' ? 'పూర్తి కథనం' : 'Full story'));
+      for (const paragraph of draft.body[i]) full.append(element('p', paragraph));
+      version.append(full);
+    }
     row.append(version);
   }
   row.append(links('Draft sources', draft.sources));
   if (draft.xPosts?.length) row.append(links('X leads', draft.xPosts.map((href, index) => ['Post ' + (index + 1), href])));
+  if (draft.status === 'published' && draft.body && (draft.cat === 2 || draft.cat === 3)) {
+    const published = element('a', 'Open published regional story');
+    published.href = '/ap-ts/' + draft.id;
+    row.append(published);
+  }
   row.append(draftActions(draft));
   return row;
 }
@@ -96,9 +107,9 @@ function draftActions(draft) {
         await showQueue();
         statusElement.textContent = {
           approve: 'Draft approved and ready to publish.',
-          publish: 'Story published to the homepage.',
+          publish: 'Story published.',
           dismiss: 'Draft dismissed.',
-          unpublish: 'Story removed from the homepage.',
+          unpublish: 'Story unpublished.',
         }[action];
       } catch (error) {
         statusElement.textContent = error.message;
