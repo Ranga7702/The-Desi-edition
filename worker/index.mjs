@@ -75,11 +75,13 @@ export default {
       });
     }
 
-    const asset = assets[url.pathname === '/' ? '/index.html' : url.pathname];
+    const isDemoEdition = url.pathname === '/demo-edition' || url.pathname === '/demo-edition/';
+    const asset = assets[url.pathname === '/' || isDemoEdition ? '/index.html' : url.pathname];
     if (!asset) return new Response(head ? null : 'Page not found', { status: 404 });
 
     const { contentType, content, binary } = asset;
-    const body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
+    let body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
+    if (isDemoEdition) body = body.replace('<title>The Desi Edition</title>', '<title>Demo Edition | The Desi Edition</title>');
     return new Response(head ? null : body, {
       headers: {
         'Content-Type': contentType,

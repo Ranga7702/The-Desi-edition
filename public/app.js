@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const topics = ['US Immigration','Local Community','Andhra & Telangana'];
-const te = {'Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+const te = {'Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Local Community':'స్థానిక సమాజం','Andhra & Telangana':'ఆంధ్రప్రదేశ్, తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
  {id:'community-events',cat:1,img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
@@ -52,6 +52,7 @@ const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
 const visibleStories=()=>editionStories.filter(s=>s.cat!==1||prefs.metro==='Northern Virginia');
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
@@ -65,11 +66,13 @@ function render(){
  $('metro').textContent=prefs.metro;
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';
  $('nav').innerHTML=['Top Stories',...topics].map((label,i)=>'<button data-filter="'+(i-1)+'" class="'+((i===0?filter==='all':filter===i-1)?'active':'')+'">'+t(label)+'</button>').join('');
- const list=filter==='saved'?stories.filter(s=>saved.includes(s.id)):visibleStories().filter(s=>filter==='all'||s.cat===filter);
- $('feed-title').textContent=filter==='all'?t('Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
+ const editionFeed = isDemoEdition ? editionStories : visibleStories();
+ const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
+  : editionFeed.filter(s => filter === 'all' || s.cat === filter);
+ $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
  $('feed').classList.toggle('single',list.length===1);
  $('feed').classList.toggle('four-stories',list.length===4);
- $('feed').innerHTML=list.map(s=>'<article class="story"><a href="#'+s.id+'" aria-label="'+esc(localized(s.title))+'"><img src="'+s.img+'" alt=""></a><div><p class="eyebrow">'+storySection(s)+'</p><h3><a href="#'+s.id+'">'+esc(localized(s.title))+'</a></h3><p class="summary">'+esc(localized(s.summary))+'</p></div><button class="bookmark" data-save="'+s.id+'" aria-label="'+t('Save story')+'" aria-pressed="'+saved.includes(s.id)+'">'+(saved.includes(s.id)?'♥':'♡')+'</button></article>').join('')||'<p>'+t(filter==='saved'?'Saved stories will appear here.':'Choose Northern Virginia to see local coverage.')+'</p>';
+ $('feed').innerHTML=list.map(s=>'<article class="story"><a href="#'+s.id+'" aria-label="'+esc(localized(s.title))+'"><img src="/'+s.img+'" alt=""></a><div><p class="eyebrow">'+storySection(s)+'</p><h3><a href="#'+s.id+'">'+esc(localized(s.title))+'</a></h3><p class="summary">'+esc(localized(s.summary))+'</p></div><button class="bookmark" data-save="'+s.id+'" aria-label="'+t('Save story')+'" aria-pressed="'+saved.includes(s.id)+'">'+(saved.includes(s.id)?'♥':'♡')+'</button></article>').join('')||'<p>'+t(filter==='saved'?'Saved stories will appear here.':'Choose Northern Virginia to see local coverage.')+'</p>';
 }
 function open(html){$('panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
 function photoCredit(photo) {
@@ -84,7 +87,7 @@ function storyRoute(){
  const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
  const caption = photoCredit(s.photo);
- open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2><figure class="story-photo"><img src="'+s.img+'" alt="">'+caption+'</figure><p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
+ open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2><figure class="story-photo"><img src="/'+s.img+'" alt="">'+caption+'</figure><p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+s.sources.map(([label,url])=>'<li><a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a></li>').join('')+'</ul></article>');
 }
 function preferences(){
  open('<h2>'+t('Personalize')+'</h2><form id="preferences"><label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label><label>US edition <select name="metro"><option>Northern Virginia</option><option>National</option></select></label><fieldset><legend>Topics</legend>'+topics.map((label,i)=>'<label><input type="checkbox" name="topic" value="'+i+'" '+(prefs.topics.includes(i)?'checked':'')+'> '+t(label)+'</label>').join('')+'</fieldset><button class="primary">Save preferences</button></form>');
@@ -143,4 +146,8 @@ $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('close',()=>{if(stories.some(s=>'#'+s.id===location.hash))history.replaceState(null,'',location.pathname+location.search)});
 addEventListener('hashchange',()=>{if(location.hash)storyRoute();else if($('dialog').open)$('dialog').close()});
 $('wave').innerHTML=[12,21,15,35,49,77,59,33,64,102,137,88,54,81,40,61,52,30,39,22,14,21,10].map(h=>'<i style="height:'+h+'px"></i>').join('');
+if (isDemoEdition) {
+ $('demo-edition-link').setAttribute('aria-current', 'page');
+ $('reader-main').insertBefore($('news'), $('briefing'));
+}
 render();storyRoute();
