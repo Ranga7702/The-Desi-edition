@@ -1,4 +1,9 @@
 const regionalPageSize = 18;
+
+function publishedRegionalStories(rows) {
+  return (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validStoryBody(story.body))
+    .sort((first, second) => String(second.publishedOn).localeCompare(String(first.publishedOn)));
+}
 const regionalCopy = {
   en: {
     title: 'Regional News', home: 'Home', ap: 'Andhra Pradesh', ts: 'Telangana',
@@ -104,7 +109,7 @@ async function renderRegionalNews(url, env, head) {
   const id = /^\/x-[a-f0-9]{32}$/.test(detailPath) ? detailPath.slice(1) : null;
   const requestedState = url.searchParams.get('state');
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
-  const stories = (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validStoryBody(story.body));
+  const stories = publishedRegionalStories(rows);
   const photos = selectRegionalPhotos(stories);
   const story = id ? stories.find(item => item.id === id) : null;
   const storyState = story ? (story.cat === 2 ? 'ap' : 'ts') : null;
@@ -120,7 +125,6 @@ async function renderRegionalNews(url, env, head) {
   };
 
   const filtered = state === 'all' ? stories : stories.filter(item => item.cat === (state === 'ap' ? 2 : 3));
-  filtered.sort((a, b) => String(b.publishedOn).localeCompare(String(a.publishedOn)));
   const lastPage = Math.max(1, Math.ceil(filtered.length / regionalPageSize));
   const requested = Number(url.searchParams.get('page'));
   const page = Number.isInteger(requested) ? Math.min(lastPage, Math.max(1, requested)) : 1;

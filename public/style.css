@@ -158,3 +158,21 @@
 .location-coverage{margin:-4px 0 16px;color:var(--muted);font-size:.92rem}
 #news-area{max-width:100%}
 .news+.x-highlights{margin-top:32px}
+
+.latest-news{margin-top:38px}
+.latest-section+.latest-section{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.latest-section-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}
+.latest-section-heading h3{font:2.1rem/1.1 var(--serif);margin:0}
+.latest-section-heading a{font-weight:650;color:var(--green);text-underline-offset:3px}
+.latest-grid>.story{padding:0 14px 16px}
+.latest-grid>.story.text-only{padding-top:14px}
+.latest-grid .story-card-photo{position:relative;display:block;margin:0 -14px 12px;aspect-ratio:16/9;overflow:hidden;border-radius:7px 7px 0 0}
+.latest-grid .story img{height:100%;margin:0;border-radius:0}
+.latest-grid .story-card-photo span{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:4px;background:#162722e8;color:#fff;font-size:.76rem}
+.latest-grid h4{margin:0 0 6px;font:1.75rem/1.1 var(--serif);overflow-wrap:anywhere}
+.latest-grid .story-preview:hover h4{text-decoration:underline;text-underline-offset:3px}
+.latest-more{margin-top:12px}
+.latest-more summary{cursor:pointer;width:fit-content;max-width:100%;padding:5px 0;color:var(--green);font-weight:650}
+.latest-more summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.latest-more[open] summary{margin-bottom:12px}
+[lang=te] .latest-section-heading h3,[lang=te] .latest-grid h4{font-family:"Noto Sans Telugu",sans-serif;font-size:1.28rem;line-height:1.4}

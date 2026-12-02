@@ -54,7 +54,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/automation/')) return automationApi(request, url, env);
     if (url.pathname === '/api/published-stories' && request.method === 'GET') {
-      return publishedAutomationStories(env);
+      return publishedAutomationStories(env, url.searchParams.get('scope') === 'all');
     }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
     const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);

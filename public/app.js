@@ -11,6 +11,8 @@ const te = {
  'Location access was blocked. Choose an area from the list.':'స్థానాన్ని తెలుసుకోవడానికి అనుమతి లేదు. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
  'Could not detect your area. Choose an area from the list.':'మీ ప్రాంతాన్ని గుర్తించలేకపోయాం. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
  'No stories match this section.':'ఈ విభాగంలో కథనాలు లేవు.',
+ 'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
+ 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
@@ -132,8 +134,13 @@ function orderByLocation(list, includeOtherStates = false) {
  return list.filter(story => includeOtherStates || localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
 }
 const matchesSection = story => filter === 'all' || story.cat === filter || story.alsoTopic === filter;
-const visibleStories = (includeOtherStates = false) => orderByLocation([...publishedStories, ...editionStories], includeOtherStates);
+const visibleStories = (includeOtherStates = false) => orderByLocation([...publishedStories.filter(story => !story.regional), ...editionStories], includeOtherStates);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
+function sectionHref(category) {
+ const state = {2: 'ap', 3: 'ts'}[category];
+ if (state) return '/ap-ts?state=' + state + (prefs.lang === 'te' ? '&lang=te' : '');
+ return '/?section=' + usSectionNames[category];
+}
 function render(){
  document.documentElement.lang=prefs.lang;
  const editionDate = $('edition-date');
@@ -148,10 +155,8 @@ function render(){
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';
  $('nav').innerHTML = ['Top Stories', ...topics].map((label, i) => {
   const category = i - 1;
-  const state = {2: 'ap', 3: 'ts'}[category];
-  if (state && !isDemoEdition) {
-   const language = prefs.lang === 'te' ? '&amp;lang=te' : '';
-   return `<a class="state-section-link" href="/ap-ts?state=${state}${language}">${t(label)}</a>`;
+  if (category >= 2 && !isDemoEdition) {
+   return `<a class="state-section-link" href="${esc(sectionHref(category))}">${t(label)}</a>`;
   }
   const active = category === -1 ? filter === 'all' : filter === category;
   return `<button data-filter="${category}" class="${active ? 'active' : ''}">${t(label)}</button>`;
@@ -165,6 +170,7 @@ function render(){
  $('feed').innerHTML = list.map(story => storyCard(story)).join('') ||
   '<p>'+t(filter==='saved'?'Saved stories will appear here.':'No stories match this section.')+'</p>';
 
+ renderLatestStories(list);
  renderLocationCoverage(list, area);
  const highlights = isDemoEdition || filter === 'saved' ? [] : orderByLocation(xHighlights).filter(matchesSection);
  $('from-x').hidden = highlights.length === 0;
@@ -174,6 +180,31 @@ function render(){
   : orderByLocation(sampleStories).filter(matchesSection);
  $('story-archive').hidden = archive.length === 0;
  $('archive-feed').innerHTML = archive.map(story => storyCard(story, false)).join('');
+}
+function renderLatestStories(topStories) {
+ const latest = $('latest-news');
+ latest.hidden = isDemoEdition || filter !== 'all' || !publishedStories.length;
+ if (latest.hidden) return;
+ const container = $('latest-sections');
+ const expanded = new Set(Array.from(container.querySelectorAll('details[open]'), group => group.dataset.category));
+ const featuredIds = new Set(topStories.map(story => story.id));
+ const items = orderByLocation(publishedStories.filter(story => !featuredIds.has(story.id)), true);
+ latest.hidden = !items.length;
+ container.innerHTML = topics.map((topic, category) => {
+  const stories = items.filter(story => story.cat === category);
+  if (!stories.length) return '';
+  const first = stories.slice(0, 3);
+  const rest = stories.slice(3);
+  const cards = entries => entries.map(story => storyCard(story, true, true)).join('');
+  const label = t(topic);
+  return `<section class="latest-section" aria-labelledby="latest-label-${category}">
+   <div class="latest-section-heading"><h3 id="latest-label-${category}">${label}</h3>
+   <a href="${esc(sectionHref(category))}" aria-label="${t('View section')} ${label}">${t('View section')}</a></div>
+   <div class="compact-feed latest-grid">${cards(first)}</div>
+   ${rest.length ? `<details class="latest-more" data-category="${category}"${expanded.has(String(category)) ? ' open' : ''}>
+     <summary>${t('More stories')} (${rest.length})</summary><div class="compact-feed latest-grid">${cards(rest)}</div></details>` : ''}
+  </section>`;
+ }).join('');
 }
 function renderLocationCoverage(list, area) {
  const coverage = $('location-coverage');
@@ -199,19 +230,20 @@ function renderLocationCoverage(list, area) {
 function sourceAnchor(label, url) {
  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 }
-function storyCard(story, withPhoto = true) {
- const href = '#' + story.id;
+function storyCard(story, withPhoto = true, compact = false) {
+ const href = story.regional ? '/ap-ts/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '') : '#' + story.id;
+ const heading = compact ? 'h4' : 'h3';
  const title = esc(localized(story.title));
  const photo = withPhoto && story.img
-  ? `<a href="${href}" aria-label="${title}"><img src="/${story.img}" alt=""></a>`
+  ? `<a class="story-card-photo" href="${href}" aria-label="${title}"><img src="/${esc(story.img)}" alt=""${compact ? ' loading="lazy"' : ''}>${story.imageLabel ? `<span>${t(story.imageLabel)}</span>` : ''}</a>`
   : '';
  const isSaved = saved.includes(story.id);
  const links = story.xPost
   ? `<p class="story-source-links">${sourceAnchor(t('Original X post'), story.xPost)} · ${sourceAnchor(...story.sources[0])}</p>`
   : '';
  return `<article class="story${photo ? '' : ' text-only'}">${photo}<div>
-  <p class="eyebrow">${storySection(story)}</p>
-  <a class="story-preview" href="${href}"><h3>${title}</h3>
+  ${compact ? '' : `<p class="eyebrow">${storySection(story)}</p>`}
+  <a class="story-preview" href="${href}"><${heading}>${title}</${heading}>
   <p class="summary">${esc(localized(story.summary))}</p></a>${links}</div>
   <button class="bookmark" data-save="${story.id}" aria-label="${t('Save story')}" aria-pressed="${isSaved}">${isSaved ? '♥' : '♡'}</button></article>`;
 }
@@ -224,7 +256,7 @@ function photoCredit(photo) {
 }
 function storyRoute(){
  const s=stories.find(item=>'#'+item.id===location.hash);
- if(!s)return;
+ if(!s || s.regional)return;
  const publishedDate = s.publishedOn ? new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US',
   { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(s.publishedOn)) : '';
  const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : publishedDate ? ' · ' + publishedDate : '';
@@ -432,7 +464,7 @@ if (isDemoEdition) {
 render();storyRoute();
 if (!isDemoEdition) {
  refreshGrantedLocation().catch(() => {});
- fetch('/api/published-stories').then(async response => {
+ fetch('/api/published-stories?scope=all').then(async response => {
   if (!response.ok) return;
   const data = await response.json();
   if (!data.stories.length) return;

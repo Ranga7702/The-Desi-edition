@@ -344,11 +344,30 @@ const earlierStoryLocations = {
   'x-5c930ee9ae815a99ba9feead50e348c3': {state:'IL', metro:'chicago'},
 };
 
-async function publishedAutomationStories(env) {
+async function publishedAutomationStories(env, includeRegional = false) {
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
-  return json({ stories: (rows ?? []).filter(article => article.status === 'published' && article.publication !== 'regional')
-    .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn))
-    .slice(0, 50).map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured }) =>
-      ({ id, cat, title, summary, body, why, sources, publishedOn, featured,
-        location: storyLocation(location ?? earlierStoryLocations[id]) })) });
+  const published = (rows ?? []).filter(article => article.status === 'published');
+  const regional = includeRegional ? publishedRegionalStories(published) : [];
+  const regionalIds = new Set(regional.map(article => article.id));
+  const homepage = published.filter(article => article.publication !== 'regional' && !regionalIds.has(article.id))
+    .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn));
+  const entries = includeRegional
+    ? [0, 1, 2, 3].flatMap(cat => homepage.filter(article => article.cat === cat).slice(0, 50))
+    : homepage.slice(0, 50);
+  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured }) =>
+    ({ id, cat, title, summary, body, why, sources, publishedOn, featured,
+      location: storyLocation(location ?? earlierStoryLocations[id]) }));
+  if (includeRegional) {
+    const photos = selectRegionalPhotos(regional);
+    const previews = [2, 3].flatMap(cat => regional.filter(article => article.cat === cat).slice(0, regionalPageSize));
+    stories.push(...previews.map(article => {
+      const { id, cat, title, summary, publishedOn } = article;
+      const photo = photos.get(id);
+      return { id, cat, title, summary, publishedOn, regional: true, ...(photo && {
+        img: photo.file,
+        imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
+      }) };
+    }));
+  }
+  return json({ stories });
 }
