@@ -144,12 +144,16 @@ function render(){
  $('metro').textContent = area.label;
  $('edition').setAttribute('aria-label', t('Choose news location') + ' · ' + area.label);
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';
- $('nav').innerHTML=['Top Stories',...topics].map((label,i)=>'<button data-filter="'+(i-1)+'" class="'+((i===0?filter==='all':filter===i-1)?'active':'')+'">'+t(label)+'</button>').join('');
- const regionalLink = document.createElement('a');
- regionalLink.className = 'regional-nav-link';
- regionalLink.href = '/ap-ts' + (prefs.lang === 'te' ? '?lang=te' : '');
- regionalLink.textContent = prefs.lang === 'te' ? 'ఏపీ · తెలంగాణ వార్తలు' : 'AP & Telangana News';
- $('nav').append(regionalLink);
+ $('nav').innerHTML = ['Top Stories', ...topics].map((label, i) => {
+  const category = i - 1;
+  const state = {2: 'ap', 3: 'ts'}[category];
+  if (state && !isDemoEdition) {
+   const language = prefs.lang === 'te' ? '&amp;lang=te' : '';
+   return `<a class="state-section-link" href="/ap-ts?state=${state}${language}">${t(label)}</a>`;
+  }
+  const active = category === -1 ? filter === 'all' : filter === category;
+  return `<button data-filter="${category}" class="${active ? 'active' : ''}">${t(label)}</button>`;
+ }).join('');
  const editionFeed = isDemoEdition ? editionStories : visibleStories();
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
   : editionFeed.filter(matchesSection);

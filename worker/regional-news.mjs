@@ -1,14 +1,14 @@
 const regionalPageSize = 18;
 const regionalCopy = {
   en: {
-    title: 'AP & Telangana News', home: 'Home', all: 'Both states', ap: 'Andhra Pradesh', ts: 'Telangana',
-    read: 'Read full story', back: 'All regional news', why: 'Why it matters', sources: 'Sources',
+    title: 'Regional News', home: 'Home', ap: 'Andhra Pradesh', ts: 'Telangana',
+    read: 'Read full story', back: 'Back to stories', why: 'Why it matters', sources: 'Sources',
     older: 'Older stories', newer: 'Newer stories', empty: 'Verified stories will appear here as they are published.',
     missing: 'Story unavailable', sections: 'Filter by state', pages: 'More stories', alternate: 'తెలుగు',
   },
   te: {
-    title: 'ఏపీ, తెలంగాణ వార్తలు', home: 'ముఖపుట', all: 'రెండు రాష్ట్రాలు', ap: 'ఆంధ్రప్రదేశ్', ts: 'తెలంగాణ',
-    read: 'పూర్తి కథనం చదవండి', back: 'అన్ని ప్రాంతీయ వార్తలు', why: 'ఈ వార్త ఎందుకు ముఖ్యం?', sources: 'వార్తా మూలాలు',
+    title: 'ప్రాంతీయ వార్తలు', home: 'ముఖపుట', ap: 'ఆంధ్రప్రదేశ్', ts: 'తెలంగాణ',
+    read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?', sources: 'వార్తా మూలాలు',
     older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'ధ్రువీకరించిన కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
     missing: 'కథనం అందుబాటులో లేదు', sections: 'రాష్ట్రాన్ని ఎంచుకోండి', pages: 'మరిన్ని కథనాలు', alternate: 'English',
   },
@@ -28,12 +28,14 @@ async function renderRegionalNews(url, env, head) {
   const i = lang === 'te' ? 1 : 0;
   const detailPath = url.pathname.replace(/\/$/, '').slice('/ap-ts'.length);
   const id = /^\/x-[a-f0-9]{32}$/.test(detailPath) ? detailPath.slice(1) : null;
-  const state = ['ap', 'ts'].includes(url.searchParams.get('state')) ? url.searchParams.get('state') : 'all';
+  const requestedState = url.searchParams.get('state');
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const stories = (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validRegionalBody(story.body));
   const story = id ? stories.find(item => item.id === id) : null;
+  const storyState = story ? (story.cat === 2 ? 'ap' : 'ts') : null;
+  const state = storyState ?? (['ap', 'ts'].includes(requestedState) ? requestedState : 'all');
   const missing = Boolean(detailPath && !story);
-  const title = missing ? labels.missing : story ? story.title[i] : labels.title;
+  const title = missing ? labels.missing : story ? story.title[i] : (labels[state] ?? labels.title);
   const region = item => labels[item.cat === 2 ? 'ap' : 'ts'];
   const dateFormat = new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-US', {dateStyle:'long', timeZone:'UTC'});
   const metadata = item => {
@@ -61,20 +63,20 @@ async function renderRegionalNews(url, env, head) {
       <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
       <section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section></article>`;
   } else {
-    const tabs = ['all', 'ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
+    const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
     const cards = filtered.slice((page - 1) * regionalPageSize, page * regionalPageSize).map(item =>
       `<article class="regional-card"><a href="${escapeHtml(regionalUrl({ id: item.id, lang, state, page }))}">
         ${metadata(item)}<h2>${escapeHtml(item.title[i])}</h2><p class="regional-excerpt">${escapeHtml(item.summary[i])}</p>
         <span class="regional-read">${labels.read}</span></a></article>`).join('');
     const newer = page > 1 ? `<a href="${escapeHtml(regionalUrl({ lang, state, page: page - 1 }))}">${labels.newer}</a>` : '';
     const older = page < lastPage ? `<a href="${escapeHtml(regionalUrl({ lang, state, page: page + 1 }))}">${labels.older}</a>` : '';
-    content = `<h1 class="regional-heading">${labels.title}</h1><nav class="regional-tabs" aria-label="${labels.sections}">${tabs}</nav>
+    content = `<h1 class="regional-heading">${title}</h1><nav class="regional-tabs" aria-label="${labels.sections}">${tabs}</nav>
       ${cards ? `<div class="regional-grid">${cards}</div>` : `<p class="regional-empty">${labels.empty}</p>`}
       ${newer || older ? `<nav class="regional-pages" aria-label="${labels.pages}">${newer}${older}</nav>` : ''}`;
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=regional-news"></head><body>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=state-sections"></head><body>
     <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
     <a class="brand" href="/">The Desi Edition<span>.</span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}">${content}</main>

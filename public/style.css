@@ -109,7 +109,8 @@
 
 .location-controls{margin:9px 0 12px}
 
-.regional-nav-link{align-self:center;color:var(--green);font-size:.92rem;font-weight:700;text-underline-offset:3px;white-space:nowrap}
+.state-section-link{align-self:center;padding:4px 0;font-size:.92rem;text-decoration:none;white-space:nowrap}
+@media(max-width:680px){.state-section-link{border:1px solid var(--line);border-radius:20px;padding:5px 10px;background:#fffdf9}}
 .regional-mast .utility a{letter-spacing:0;text-underline-offset:3px}
 .regional-mast .brand{margin:24px auto 28px}
 .regional-main{border-top:1px solid var(--ink);padding-top:24px}
