@@ -139,10 +139,20 @@ async function importDailyPosts(env) {
   return json(imported);
 }
 
+function validServiceProof(request, env) {
+  const provided = request.headers.get('X-Desi-Editorial-Key');
+  const expected = env.DESI_EDITOR_SERVICE_PROOF;
+  if (!provided || !expected || provided.length !== 64 || expected.length !== 64) return false;
+  let mismatch = 0;
+  for (let i = 0; i < expected.length; i++) mismatch |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+  return mismatch === 0;
+}
+
 async function automationApi(request, url, env) {
-  // Sites protects this service endpoint at the owner-private gateway.
+  if (!validServiceProof(request, env)) return automationError('Editorial service access is required.', 403);
   if (!env.BUCKET) return automationError('Automation storage is unavailable.', 503);
   const path = url.pathname.slice('/api/automation/'.length);
+  if (path === 'verification') return verifyDrafts(request, env);
   if (path === 'drafts' && request.method === 'GET') {
     const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES);
     return json({ day: editionDay(), stories: (rows ?? []).slice(0, 60).map(({ id, title, status }) => ({ id, title, status })) });
@@ -186,12 +196,10 @@ async function editorAutomation(request, url, env) {
   if (!bucket || !env.DESI_AUTOMATION_KEY) return automationError('Automation setup is unavailable.', 503);
   const settings = await readObject(bucket, AUTOMATION_SETTINGS);
   if (request.method === 'GET') {
-    const articles = await readObject(bucket, AUTOMATION_ARTICLES);
     const run = await readObject(bucket, dayKey(editionDay()));
     return json({
       configured: Boolean(settings?.accounts?.length),
       accounts: settings?.accounts ?? [],
-      pending: (articles ?? []).filter(article => article.status === 'review').slice(0, 30),
       run: run ? { status: run.status, count: run.posts?.length ?? 0, error: run.error } : null,
     });
   }
@@ -216,18 +224,89 @@ async function editorAutomation(request, url, env) {
     await writeObject(bucket, AUTOMATION_SETTINGS, { ...encrypted, accounts });
     return json({ configured: true, accounts });
   }
-  const status = { publish: 'published', dismiss: 'dismissed' }[payload?.action];
-  if (!['published', 'dismissed'].includes(status) || !/^x-[a-f0-9]{32}$/.test(payload?.id ?? '')) {
-    return automationError('Choose a valid draft.', 400);
+  return actOnDraft(bucket, payload);
+}
+
+async function actOnDraft(bucket, payload) {
+  const action = payload?.action;
+  if (!['approve', 'publish', 'dismiss', 'unpublish'].includes(action)
+    || !/^x-[a-f0-9]{32}$/.test(payload?.id ?? '')) return automationError('Choose a valid draft.', 400);
+  if (action === 'approve' && !boundedText(payload.note, 700)) {
+    return automationError('Add a short note about the sources you checked.', 400);
   }
+
   return editArticles(bucket, stories => {
-    const article = stories.find(row => row.id === payload.id);
-    if (!article) return automationError('Draft not found.', 404);
-    if (article.status === status) return { id: article.id, status };
-    if (article.status !== 'review') return automationError('This draft was already reviewed.', 409);
-    article.status = status;
-    if (status === 'published') article.publishedOn = editionDay();
-    return { id: article.id, status };
+    const item = stories.find(row => row.id === payload.id);
+    if (!item) return automationError('Draft not found.', 404);
+    if (action === 'publish' && item.status === 'approved') {
+      item.status = 'published';
+      item.publishedOn = editionDay();
+    } else if (action === 'unpublish' && item.status === 'published') {
+      item.status = 'approved';
+      delete item.publishedOn;
+    } else if (action === 'approve' && ['review', 'needs-review'].includes(item.status)) {
+      item.status = 'approved';
+      item.verification = { by: 'editor', decision: 'approve', note: payload.note.trim(), checkedAt: new Date().toISOString() };
+    } else if (action === 'dismiss' && ['review', 'needs-review', 'approved'].includes(item.status)) {
+      item.status = 'dismissed';
+    } else {
+      return automationError('This action is unavailable for the current draft status.', 409);
+    }
+    return { id: item.id, status: item.status };
+  });
+}
+
+async function reviewQueue(request, env) {
+  if (request.method !== 'GET') return automationError('Use GET to load the approval queue.', 405);
+  if (!env.BUCKET) return automationError('Editorial storage is unavailable.', 503);
+  const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES) ?? [];
+  const queue = rows.filter(article => ['review', 'approved', 'needs-review'].includes(article.status));
+  const published = rows.filter(article => article.status === 'published').slice(0, 15);
+  return json({ queue, published });
+}
+
+async function verifyDrafts(request, env) {
+  if (request.method === 'GET') {
+    const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES) ?? [];
+    return json({ drafts: rows.filter(row => row.status === 'review').reverse().slice(0, 15) });
+  }
+  if (request.method !== 'POST') return automationError('Use POST to save verification results.', 405);
+  if (request.headers.get('Origin') || !isJsonRequest(request)) return automationError('Use the scheduled editorial service.', 403);
+  let data;
+  try {
+    data = await readSmallJson(request, 48000);
+  } catch {
+    return automationError('Send valid verification results.', 400);
+  }
+  const reviews = data?.reviews;
+  if (!Array.isArray(reviews) || reviews.length < 1 || reviews.length > 15 ||
+    !reviews.every(review => /^x-[a-f0-9]{32}$/.test(review?.id ?? '')
+      && ['approve', 'hold'].includes(review.decision) && boundedText(review.note, 700)
+      && Array.isArray(review.sources) && review.sources.length <= 5 && review.sources.every(independentSource)
+      && (review.decision !== 'approve' || review.sources.length > 0))
+    || new Set(reviews.map(review => review.id)).size !== reviews.length) {
+    return automationError('Send one approval or hold per draft, with the sources checked and a note.', 400);
+  }
+
+  return editArticles(env.BUCKET, rows => {
+    const pending = new Map(rows.map(row => [row.id, row]));
+    const applied = [];
+    const skipped = [];
+    for (const review of reviews) {
+      const draft = pending.get(review.id);
+      const urls = [...new Set(review.sources.map(canonicalSource))];
+      if (draft?.status !== 'review'
+        || (review.decision === 'approve' && !draft.sources.some(([, url]) => urls.includes(canonicalSource(url))))) {
+        skipped.push(review.id);
+        continue;
+      }
+      draft.status = review.decision === 'approve' ? 'approved' : 'needs-review';
+      draft.verification = {
+        by: 'agent', decision: review.decision, note: review.note.trim(), sources: urls, checkedAt: new Date().toISOString(),
+      };
+      applied.push({ id: draft.id, status: draft.status });
+    }
+    return { applied, skipped };
   });
 }
 

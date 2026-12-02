@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>AI Editorial Desk | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=nationwide-coverage">
-  <script defer src="/editorial.js?v=nationwide-coverage"></script>
+  <link rel="stylesheet" href="/style.css?v=editorial-review">
+  <script defer src="/editorial.js?v=editorial-review"></script>
 </head>
 <body>
   <header class="mast wrap account-mast">
@@ -16,11 +16,12 @@
   <main class="wrap editorial-main">
     <header class="editorial-header">
       <h1>AI Editorial Desk</h1>
-      <p>Draft from verified facts, then review the script and preview the narration.</p>
+      <p>Manage news sources, draft copy, and preview narration.</p>
+      <p><a class="primary account-action" href="/editorial/review">Open editorial approvals</a></p>
       <p id="model-status" role="status"></p>
     </header>
     <section class="editorial-card review-batch" aria-labelledby="review-batch-title" id="review-batch" hidden>
-      <h2 id="review-batch-title">Stories for review</h2>
+      <h2 id="review-batch-title">Source-checked leads</h2>
       <p>Sources checked <time id="review-batch-date"></time>. Open a story to read the draft and its evidence.</p>
       <div id="review-batch-stories"></div>
     </section>
@@ -37,8 +38,6 @@
         <p class="form-status" id="automation-status" role="status"></p>
       </form>
       <p id="automation-run" role="status"></p>
-      <h3>Drafts for review</h3>
-      <div id="automation-drafts"></div>
     </section>
     <div class="editorial-grid">
       <section class="editorial-card" aria-labelledby="draft-title">

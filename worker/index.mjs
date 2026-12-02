@@ -57,10 +57,12 @@ export default {
       return publishedAutomationStories(env);
     }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
-    const isEditorial = ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
+    const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);
+    const isEditorial = reviewPage || ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
     if (isEditorial) {
       if (!signedIn(request)) return Response.redirect(new URL('/login', url), 302);
-      url.pathname = '/editorial.html';
+      if (!isEditor(request, env)) return new Response('Editorial access is required.', { status: 403 });
+      url.pathname = reviewPage ? '/editorial-review.html' : '/editorial.html';
     }
 
     const { method } = request;
@@ -80,16 +82,18 @@ export default {
     }
 
     const isDemoEdition = url.pathname === '/demo-edition' || url.pathname === '/demo-edition/';
-    const asset = assets[url.pathname === '/' || isDemoEdition ? '/index.html' : url.pathname];
+    const isReader = url.pathname === '/' || url.pathname === '/index.html' || isDemoEdition;
+    const asset = assets[isReader ? '/index.html' : url.pathname];
     if (!asset) return new Response(head ? null : 'Page not found', { status: 404 });
 
     const { contentType, content, binary } = asset;
     let body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
+    if (isReader && isEditor(request, env)) body = body.replace('data-t="Editorial desk" hidden', 'data-t="Editorial desk"');
     if (isDemoEdition) body = body.replace('<title>The Desi Edition</title>', '<title>Demo Edition | The Desi Edition</title>');
     return new Response(head ? null : body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': isEditorial ? 'private, no-store' : 'private, max-age=300',
+        'Cache-Control': isEditorial || isReader ? 'private, no-store' : 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',
       },
     });
@@ -101,6 +105,10 @@ const json = (data, status = 200) => Response.json(data, {
 });
 
 const signedIn = request => Boolean(request.headers.get('oai-authenticated-user-id'));
+function isEditor(request, env) {
+  const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
+  return Boolean(signedIn(request) && email && email === env.DESI_EDITOR_EMAIL);
+}
 const boundedText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
 function sourceLink(value) {
@@ -145,11 +153,13 @@ function validDraft(draft, sourceCount) {
 
 async function handleEditorial(request, url, env) {
   if (!signedIn(request)) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
+  if (!isEditor(request, env)) return json({ error: 'Editorial access is required.' }, 403);
 
   const path = url.pathname.slice('/api/editorial/'.length);
   if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);
   if (path === 'x-leads') return handleXLeads(request, url, env);
   if (path === 'automation') return editorAutomation(request, url, env);
+  if (path === 'review') return reviewQueue(request, env);
   const configured = sourceLink(env.DESI_MODEL_URL) && Boolean(env.DESI_MODEL_TOKEN)
     && !/[?#]/.test(env.DESI_MODEL_URL);
   if (path === 'status' && request.method === 'GET') return json({ configured });
