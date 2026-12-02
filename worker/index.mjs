@@ -254,18 +254,25 @@ async function searchXPosts(token, accounts, startTime) {
   endpoint.searchParams.set('max_results', '20');
   endpoint.searchParams.set('tweet.fields', 'created_at,entities');
   if (startTime) endpoint.searchParams.set('start_time', startTime);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let phase = 'request';
   try {
-    const response = await fetch(endpoint, {
-      headers: { Authorization: 'Bearer ' + token },
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
+    const response = await fetch(endpoint.href, {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
+      redirect: 'manual',
+      signal: controller.signal,
     });
     if (response.status === 401) return json({ error: 'X rejected the token. Check the app-only Bearer Token in Keys and Tokens.' }, 401);
     if (response.status === 402) return json({ error: 'X reports that the app is out of API credits. Check Billing in the X Developer Console.' }, 402);
     if (response.status === 403) return json({ error: 'X denied search access. Check that the developer app has access to Recent Search.' }, 403);
     if (response.status === 429) return json({ error: 'X rate-limited this search. Wait before trying again.' }, 429);
-    if (!response.ok) return json({ error: 'X could not complete this search. Try again later.' }, 502);
+    if (!response.ok) {
+      console.warn('X Recent Search returned HTTP', response.status);
+      return json({ error: 'X could not complete this search. Try again later.' }, 502);
+    }
 
+    phase = 'response';
     const data = await readSmallJson(response, 196608);
     if (!Array.isArray(data?.data) && data?.meta?.result_count !== 0) {
       return json({ error: 'X returned an incomplete response. Try again later.' }, 502);
@@ -279,7 +286,13 @@ async function searchXPosts(token, accounts, startTime) {
           .flatMap(item => [item?.unwound_url || item?.expanded_url]).filter(independentSource))].slice(0, 4) : [],
       }));
     return { posts };
-  } catch {
-    return json({ error: 'The site could not reach X. Try again later.' }, 502);
+  } catch (error) {
+    console.warn('X Recent Search failed during', phase, error?.name ?? 'Error');
+    const message = controller.signal.aborted ? 'X did not respond before the search timed out.'
+      : phase === 'response' ? 'X returned a response the site could not read.'
+        : 'The site could not reach X. Try again later.';
+    return json({ error: message }, 502);
+  } finally {
+    clearTimeout(timeout);
   }
 }
