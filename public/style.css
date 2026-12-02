@@ -81,12 +81,12 @@
 @media(max-width:680px){.edition-stamp{display:grid;gap:1px;min-width:110px}}
 
 .story-archive{margin-top:34px}
-.archive-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.archive-feed>.story{display:block;grid-row:auto;align-self:stretch;padding:14px;margin:0;border:1px solid var(--line);border-radius:8px;background:#fffdfa}
-.archive-feed>.story .bookmark{right:10px;bottom:8px}
-.archive-feed>.story h3{font-size:1.7rem}
-[lang=te] .archive-feed>.story h3{font-size:1.25rem}
-@media(max-width:720px){.archive-feed{grid-template-columns:1fr}}
+.compact-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.compact-feed>.story{display:block;grid-row:auto;align-self:stretch;padding:14px;margin:0;border:1px solid var(--line);border-radius:8px;background:#fffdfa}
+.compact-feed>.story .bookmark{right:10px;bottom:8px}
+.compact-feed>.story h3{font-size:1.7rem}
+[lang=te] .compact-feed>.story h3{font-size:1.25rem}
+@media(max-width:720px){.compact-feed{grid-template-columns:1fr}}
 
 #automation-form input{width:min(100%,36rem);padding:8px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
 #automation-form p{margin:5px 0 12px;color:var(--muted)}
@@ -97,3 +97,7 @@
 #automation-run{color:var(--muted);margin:12px 0}
 #automation-drafts details{padding-bottom:15px}
 #automation-drafts summary{font-weight:700}
+
+.x-highlights{margin-bottom:32px}
+.story p.story-source-links{margin-top:9px;padding-right:25px;font-size:.9rem}
+.story-source-links a{text-underline-offset:3px}
