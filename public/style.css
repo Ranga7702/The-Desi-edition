@@ -101,6 +101,8 @@
 .x-highlights{margin-bottom:32px}
 .story p.story-source-links{margin-top:9px;padding-right:25px;font-size:.9rem}
 .story-source-links a{text-underline-offset:3px}
+.story-preview{display:block;text-decoration:none}
+.story-preview:hover h3{text-decoration:underline;text-underline-offset:3px}
 
 #review-queue .verification-note{padding:10px 13px;margin:12px 0;border-left:3px solid var(--green);background:#f0f3ec}
 #review-queue textarea{margin-bottom:10px}

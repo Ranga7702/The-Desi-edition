@@ -108,7 +108,9 @@ if (!prefs.area) {
  const area = prefs.metro === 'Northern Virginia' ? 'metro:northern-virginia' : 'national';
  prefs = {...prefs, area, locationMode:'auto'};
 }
-let filter='all', queue=[], chapter=0, speech, speed=1;
+const usSectionNames = ['us-immigration', 'indians-in-america'];
+const initialSection = usSectionNames.indexOf(new URLSearchParams(location.search).get('section'));
+let filter=initialSection === -1 ? 'all' : initialSection, queue=[], chapter=0, speech, speed=1;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
@@ -126,11 +128,11 @@ function localityRank(story) {
  if (story.location.state !== area.state) return -1;
  return area.metro && area.metro === story.location.metro ? 2 : 1;
 }
-function orderByLocation(list) {
- return list.filter(story => localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
+function orderByLocation(list, includeOtherStates = false) {
+ return list.filter(story => includeOtherStates || localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
 }
 const matchesSection = story => filter === 'all' || story.cat === filter || story.alsoTopic === filter;
-const visibleStories = () => orderByLocation([...publishedStories, ...editionStories]);
+const visibleStories = (includeOtherStates = false) => orderByLocation([...publishedStories, ...editionStories], includeOtherStates);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
  document.documentElement.lang=prefs.lang;
@@ -154,9 +156,9 @@ function render(){
   const active = category === -1 ? filter === 'all' : filter === category;
   return `<button data-filter="${category}" class="${active ? 'active' : ''}">${t(label)}</button>`;
  }).join('');
- const editionFeed = isDemoEdition ? editionStories : visibleStories();
+ const editionFeed = isDemoEdition ? editionStories : visibleStories(filter === 1 || filter === 'all');
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
-  : editionFeed.filter(matchesSection);
+  : editionFeed.filter(story => matchesSection(story) && (filter !== 'all' || story.featured !== false));
  $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
  $('feed').classList.toggle('single',list.length===1);
  $('feed').classList.toggle('four-stories',list.length===4);
@@ -209,8 +211,8 @@ function storyCard(story, withPhoto = true) {
   : '';
  return `<article class="story${photo ? '' : ' text-only'}">${photo}<div>
   <p class="eyebrow">${storySection(story)}</p>
-  <h3><a href="${href}">${title}</a></h3>
-  <p class="summary">${esc(localized(story.summary))}</p>${links}</div>
+  <a class="story-preview" href="${href}"><h3>${title}</h3>
+  <p class="summary">${esc(localized(story.summary))}</p></a>${links}</div>
   <button class="bookmark" data-save="${story.id}" aria-label="${t('Save story')}" aria-pressed="${isSaved}">${isSaved ? '♥' : '♡'}</button></article>`;
 }
 function open(html){$('panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
@@ -229,7 +231,9 @@ function storyRoute(){
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
  const photo = s.img ? '<figure class="story-photo"><img src="/'+s.img+'" alt="">'+photoCredit(s.photo)+'</figure>' : '';
  const sources = s.xPost ? [[t('Original X post'), s.xPost], ...s.sources] : s.sources;
- open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+'<p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+sources.map(([label,url])=>'<li>'+sourceAnchor(label,url)+'</li>').join('')+'</ul></article>');
+ const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
+ const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');
+ open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+article+'<h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+sources.map(([label,url])=>'<li>'+sourceAnchor(label,url)+'</li>').join('')+'</ul></article>');
 }
 function locationOptions() {
  const option = (value,label) => `<option value="${value}">${esc(label)}</option>`;
@@ -387,7 +391,18 @@ function desk(){
 }
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b)return;
- if(b.dataset.filter!==undefined){filter=Number(b.dataset.filter);if(filter===-1)filter='all';render()}
+ if (b.dataset.filter !== undefined) {
+  filter = Number(b.dataset.filter);
+  if (filter === -1) filter = 'all';
+  if (!isDemoEdition) {
+   const url = new URL(location.href);
+   const section = usSectionNames[filter];
+   if (section) url.searchParams.set('section', section);
+   else url.searchParams.delete('section');
+   history.replaceState(null, '', url);
+  }
+  render();
+ }
  if(b.dataset.save){const id=b.dataset.save;saved=saved.includes(id)?saved.filter(item=>item!==id):[...saved,id];save('edition-saved',saved);render();document.querySelector('[data-save="'+id+'"]')?.focus()}
  if (b.hasAttribute('data-story-language')) {
   switchLanguage();

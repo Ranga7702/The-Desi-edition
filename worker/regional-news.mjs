@@ -104,7 +104,7 @@ async function renderRegionalNews(url, env, head) {
   const id = /^\/x-[a-f0-9]{32}$/.test(detailPath) ? detailPath.slice(1) : null;
   const requestedState = url.searchParams.get('state');
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
-  const stories = (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validRegionalBody(story.body));
+  const stories = (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validStoryBody(story.body));
   const photos = selectRegionalPhotos(stories);
   const story = id ? stories.find(item => item.id === id) : null;
   const storyState = story ? (story.cat === 2 ? 'ap' : 'ts') : null;

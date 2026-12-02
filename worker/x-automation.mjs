@@ -80,7 +80,7 @@ function validBilingualText(value, limit) {
 
 const isRegional = article => article.cat === 2 || article.cat === 3;
 
-function validRegionalBody(body) {
+function validStoryBody(body) {
   return Array.isArray(body) && body.length === 2 && body.every(paragraphs =>
     Array.isArray(paragraphs) && paragraphs.length >= 3 && paragraphs.length <= 7
     && paragraphs.every(paragraph => boundedText(paragraph, 1400))
@@ -101,7 +101,7 @@ async function normalizeDrafts(items, day, imported) {
       || item.sources.length < 1 || item.sources.length > 5
       || !item.sources.every(source => Array.isArray(source) && source.length === 2
         && boundedText(source[0], 120) && independentSource(source[1]))
-      || (item.body !== undefined && (!isRegional(item) || !validRegionalBody(item.body)))
+      || (item.body !== undefined && !validStoryBody(item.body))
       || !Array.isArray(xPosts) || xPosts.length > 20
       || !xPosts.every(href => knownPostUrls.has(href))) return null;
     output.push({
@@ -297,7 +297,9 @@ async function verifyDrafts(request, env) {
     !reviews.every(review => /^x-[a-f0-9]{32}$/.test(review?.id ?? '')
       && ['approve', 'hold'].includes(review.decision) && boundedText(review.note, 700)
       && Array.isArray(review.sources) && review.sources.length <= 5 && review.sources.every(independentSource)
-      && (review.decision !== 'approve' || review.sources.length > 0))
+      && (review.decision !== 'approve' || review.sources.length > 0)
+      && (review.destination === undefined ? review.featured === undefined
+        : review.destination === 'homepage' && review.decision === 'approve' && typeof review.featured === 'boolean'))
     || new Set(reviews.map(review => review.id)).size !== reviews.length) {
     return automationError('Send one approval or hold per draft, with the sources checked and a note.', 400);
   }
@@ -310,21 +312,25 @@ async function verifyDrafts(request, env) {
       const draft = pending.get(review.id);
       const urls = [...new Set(review.sources.map(canonicalSource))];
       const approve = review.decision === 'approve';
-      const regional = draft && isRegional(draft) && validRegionalBody(draft.body);
-      const checkedAll = regional && draft.sources.every(([, url]) => urls.includes(canonicalSource(url)));
+      const homepage = review.destination === 'homepage';
+      const complete = draft && validStoryBody(draft.body);
+      const regional = complete && isRegional(draft);
+      const publish = regional || homepage;
       if (draft?.status !== 'review'
+        || (homepage && (!complete || isRegional(draft)))
         || (approve && !draft.sources.some(([, url]) => urls.includes(canonicalSource(url))))
-        || (approve && regional && !checkedAll)) {
+        || (approve && publish && !draft.sources.every(([, url]) => urls.includes(canonicalSource(url))))) {
         skipped.push(review.id);
         continue;
       }
-      draft.status = approve ? (regional ? 'published' : 'approved') : 'needs-review';
+      draft.status = approve ? (publish ? 'published' : 'approved') : 'needs-review';
       draft.verification = {
         by: 'agent', decision: review.decision, note: review.note.trim(), sources: urls, checkedAt: new Date().toISOString(),
       };
       if (draft.status === 'published') {
         draft.publishedOn = editionDay();
-        draft.publication = 'regional';
+        draft.publication = homepage ? 'homepage' : 'regional';
+        if (homepage) draft.featured = review.featured;
       }
       applied.push({ id: draft.id, status: draft.status });
     }
@@ -342,7 +348,7 @@ async function publishedAutomationStories(env) {
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   return json({ stories: (rows ?? []).filter(article => article.status === 'published' && article.publication !== 'regional')
     .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn))
-    .slice(0, 50).map(({ id, cat, title, summary, why, sources, publishedOn, location }) =>
-      ({ id, cat, title, summary, why, sources, publishedOn,
+    .slice(0, 50).map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured }) =>
+      ({ id, cat, title, summary, body, why, sources, publishedOn, featured,
         location: storyLocation(location ?? earlierStoryLocations[id]) })) });
 }
