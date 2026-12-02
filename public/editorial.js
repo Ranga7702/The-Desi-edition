@@ -212,3 +212,63 @@ audioForm.onsubmit = async event => {
     byId('audio-language').disabled = false;
   }
 };
+
+const xForm = byId('x-leads-form');
+const xToken = byId('x-token');
+const xStatus = byId('x-status');
+
+fetch('/api/editorial/x-leads').then(async response => {
+  if (!response.ok) return;
+  const { configured } = await response.json();
+  if (configured) {
+    xToken.value = '';
+    xToken.disabled = true;
+    byId('x-token-field').hidden = true;
+  }
+}).catch(() => {});
+
+xForm.onsubmit = async event => {
+  event.preventDefault();
+  const button = byId('x-search');
+  const results = byId('x-results');
+  const payload = { accounts: byId('x-accounts').value, token: xToken.value.trim() };
+  xToken.value = '';
+  button.disabled = true;
+  results.replaceChildren();
+  results.hidden = true;
+  xStatus.textContent = 'Searching X…';
+  try {
+    const response = await fetch('/api/editorial/x-leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error ?? 'Could not search X.');
+    for (const post of body.posts) {
+      const item = document.createElement('li');
+      const link = node('a', 'Open post on X');
+      link.href = post.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      item.append(link);
+      if (post.createdAt) {
+        const date = node('time', new Intl.DateTimeFormat('en-US', {
+          dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York',
+        }).format(new Date(post.createdAt)) + ' ET');
+        date.dateTime = post.createdAt;
+        item.append(' · ', date);
+      }
+      results.append(item);
+    }
+    results.hidden = body.posts.length === 0;
+    xStatus.textContent = body.posts.length
+      ? `${body.posts.length} posts found. Check each claim against a primary source before adding it to a draft.`
+      : 'No posts matched in the last seven days.';
+  } catch (error) {
+    xStatus.textContent = error.message;
+  } finally {
+    payload.token = '';
+    button.disabled = false;
+  }
+};

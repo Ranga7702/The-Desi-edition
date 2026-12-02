@@ -144,6 +144,7 @@ async function handleEditorial(request, url, env) {
 
   const path = url.pathname.slice('/api/editorial/'.length);
   if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);
+  if (path === 'x-leads') return handleXLeads(request, url, env);
   const configured = sourceLink(env.DESI_MODEL_URL) && Boolean(env.DESI_MODEL_TOKEN)
     && !/[?#]/.test(env.DESI_MODEL_URL);
   if (path === 'status' && request.method === 'GET') return json({ configured });
@@ -203,5 +204,65 @@ async function handleEditorial(request, url, env) {
   } catch (error) {
     const timeout = error?.name === 'TimeoutError';
     return json({ error: timeout ? 'The model took too long. Try a shorter draft or script.' : 'The model server did not return a usable result.' }, timeout ? 504 : 502);
+  }
+}
+
+async function handleXLeads(request, url, env) {
+  const storedToken = typeof env.X_BEARER_TOKEN === 'string' ? env.X_BEARER_TOKEN.trim() : '';
+  if (request.method === 'GET') return json({ configured: Boolean(storedToken) });
+  if (request.method !== 'POST') return json({ error: 'Use POST to search X.' }, 405);
+  if (request.headers.get('Origin') !== url.origin
+    || !/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') ?? '')) {
+    return json({ error: 'Submit requests from the Editorial Desk.' }, 403);
+  }
+
+  let payload;
+  try {
+    payload = await readSmallJson(request, 4096);
+  } catch {
+    return json({ error: 'The request is invalid or too large.' }, 400);
+  }
+  if (!boundedText(payload?.accounts, 200)) {
+    return json({ error: 'Enter up to 10 public X accounts.' }, 400);
+  }
+  const accounts = [...new Set(payload.accounts.trim().toLowerCase().split(/[\s,]+/).map(name => name.replace(/^@/, '')))];
+  if (accounts.length > 10 || accounts.some(name => !/^[a-z0-9_]{1,15}$/.test(name))) {
+    return json({ error: 'Enter up to 10 X handles separated by commas or spaces.' }, 400);
+  }
+  const token = storedToken || (typeof payload.token === 'string' ? payload.token.trim() : '');
+  if (!/^[a-zA-Z0-9._~+/%=-]{20,512}$/.test(token)) {
+    return json({ error: 'Enter a valid app-only Bearer Token from the X Developer Console.' }, 400);
+  }
+
+  const endpoint = new URL('https://api.x.com/2/tweets/search/recent');
+  const authors = accounts.map(name => 'from:' + name).join(' OR ');
+  endpoint.searchParams.set('query', '(' + authors + ') -is:retweet -is:reply');
+  endpoint.searchParams.set('max_results', '20');
+  endpoint.searchParams.set('tweet.fields', 'created_at');
+  try {
+    const response = await fetch(endpoint, {
+      headers: { Authorization: 'Bearer ' + token },
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.status === 401) return json({ error: 'X rejected the token. Check the app-only Bearer Token in Keys and Tokens.' }, 401);
+    if (response.status === 402) return json({ error: 'X reports that the app is out of API credits. Check Billing in the X Developer Console.' }, 402);
+    if (response.status === 403) return json({ error: 'X denied search access. Check that the developer app has access to Recent Search.' }, 403);
+    if (response.status === 429) return json({ error: 'X rate-limited this search. Wait before trying again.' }, 429);
+    if (!response.ok) return json({ error: 'X could not complete this search. Try again later.' }, 502);
+
+    const data = await readSmallJson(response, 196608);
+    if (!Array.isArray(data?.data) && data?.meta?.result_count !== 0) {
+      return json({ error: 'X returned an incomplete response. Try again later.' }, 502);
+    }
+    const posts = (data.data ?? []).slice(0, 20)
+      .filter(post => typeof post?.id === 'string' && /^\d{1,25}$/.test(post.id))
+      .map(post => ({
+        url: 'https://x.com/i/web/status/' + post.id,
+        createdAt: typeof post.created_at === 'string' && Number.isFinite(Date.parse(post.created_at)) ? post.created_at : null,
+      }));
+    return json({ posts });
+  } catch {
+    return json({ error: 'The site could not reach X. Try again later.' }, 502);
   }
 }
