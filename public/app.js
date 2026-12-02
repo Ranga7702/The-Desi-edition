@@ -1,9 +1,20 @@
 const $ = id => document.getElementById(id);
 const topics = ['US Immigration', 'Indians in America', 'Andhra Pradesh', 'Telangana'];
-const te = {'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+const te = {
+ 'National':'అమెరికా అంతటా',
+ 'Choose news location':'వార్తల కోసం ప్రాంతాన్ని ఎంచుకోండి',
+ 'News location':'వార్తల ప్రాంతం',
+ 'Metro areas':'నగర ప్రాంతాలు',
+ 'U.S. states and districts':'అమెరికా రాష్ట్రాలు, జిల్లాలు',
+ 'Use my current location':'నా ప్రస్తుత స్థానాన్ని ఉపయోగించండి',
+ 'Finding your area…':'మీ ప్రాంతాన్ని గుర్తిస్తున్నాం…',
+ 'Location access was blocked. Choose an area from the list.':'స్థానాన్ని తెలుసుకోవడానికి అనుమతి లేదు. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
+ 'Could not detect your area. Choose an area from the list.':'మీ ప్రాంతాన్ని గుర్తించలేకపోయాం. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
+ 'No stories match this section.':'ఈ విభాగంలో కథనాలు లేవు.',
+ 'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
- {id:'community-events',cat:1,metro:'Northern Virginia',img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
+ {id:'community-events',cat:1,location:{state:'VA',metro:'northern-virginia'},img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
  {id:'state-updates',cat:2,alsoTopic:3,section:['Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ'],img:'india.jpg',title:['Where to follow updates from Andhra Pradesh and Telangana','ఆంధ్రప్రదేశ్, తెలంగాణ తాజా సమాచారం ఎక్కడ చూడాలి?'],summary:['Two state portals to keep handy for public notices and government updates.','ప్రభుత్వ ప్రకటనల కోసం ఉపయోగపడే రెండు రాష్ట్ర పోర్టళ్లు.'],why:['Readers in the U.S. can check official notices and share the original links with family back home.','అమెరికాలోని పాఠకులు అధికారిక ప్రకటనల లింకులను స్వదేశంలోని కుటుంబ సభ్యులతో పంచుకోవచ్చు.'],sources:[['Andhra Pradesh government','https://www.ap.gov.in/'],['Telangana government','https://www.telangana.gov.in/']]}
 ];
 const editionStories = [
@@ -16,7 +27,7 @@ const editionStories = [
   photo:[['U.S. Capitol','అమెరికా క్యాపిటల్ భవనం'],'Architect of the Capitol','https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg','Public domain']
  },
  {
-  id:'falls-church-youth-bharatanatyam',cat:1,metro:'Northern Virginia',img:'bharatanatyam.jpg',
+  id:'falls-church-youth-bharatanatyam',cat:1,location:{state:'VA',metro:'northern-virginia'},img:'bharatanatyam.jpg',
   section:['Northern Virginia','ఉత్తర వర్జీనియా'],
   title:['Youth Bharatanatyam festival set for December 12 in Falls Church','డిసెంబర్ 12న ఫాల్స్ చర్చ్‌లో యువ భరతనాట్య ఉత్సవం'],
   summary:['Jackson Middle School will host solo and group performances and a panel on sustaining Indian classical arts in the United States.','జాక్సన్ మిడిల్ స్కూల్‌లో సోలో, బృంద నృత్య ప్రదర్శనలతో పాటు అమెరికాలో భారతీయ శాస్త్రీయ కళల పరిరక్షణపై చర్చ జరగనుంది.'],
@@ -87,11 +98,15 @@ const xHighlights = [
 ];
 const stories = [...xHighlights, ...editionStories, ...sampleStories];
 const publishedStories = [];
-const defaults = {lang:'en',metro:'Northern Virginia',topics:[0,1,2,3],topicVersion:2};
+const defaults = {lang:'en',area:'national',locationMode:'auto',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
 if (prefs.topicVersion !== 2) {
  prefs = {...prefs, topicVersion:2, topics:prefs.topics.includes(2) ? [...new Set([...prefs.topics, 3])] : prefs.topics};
+}
+if (!prefs.area) {
+ const area = prefs.metro === 'Northern Virginia' ? 'metro:northern-virginia' : 'national';
+ prefs = {...prefs, area, locationMode:'auto'};
 }
 let filter='all', queue=[], chapter=0, speech, speed=1;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
@@ -99,9 +114,23 @@ const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
-const matchesMetro = story => !story.metro || prefs.metro === story.metro;
+function selectedLocation(value) {
+ const [kind, id] = value.split(':');
+ if (kind === 'metro' && Object.hasOwn(metros, id)) return {state:metros[id][1], metro:id, label:metros[id][0]};
+ if (kind === 'state' && Object.hasOwn(states, id)) return {state:id, label:states[id]};
+ return {label:t('National')};
+}
+function localityRank(story) {
+ const area = selectedLocation(prefs.area);
+ if (!area.state || !story.location) return 0;
+ if (story.location.state !== area.state) return -1;
+ return area.metro && area.metro === story.location.metro ? 2 : 1;
+}
+function orderByLocation(list) {
+ return list.filter(story => localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
+}
 const matchesSection = story => filter === 'all' || story.cat === filter || story.alsoTopic === filter;
-const visibleStories = () => [...publishedStories, ...editionStories].filter(matchesMetro);
+const visibleStories = () => orderByLocation([...publishedStories, ...editionStories]);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function render(){
  document.documentElement.lang=prefs.lang;
@@ -111,7 +140,9 @@ function render(){
  }).format(new Date(editionDate.dateTime));
  $('account').href=prefs.lang==='te'?'/login?lang=te':'/login';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
- $('metro').textContent=prefs.metro;
+ const area = selectedLocation(prefs.area);
+ $('metro').textContent = area.label;
+ $('edition').setAttribute('aria-label', t('Choose news location') + ' · ' + area.label);
  $('language').textContent=prefs.lang==='te'?'తెలుగు / English':'English / తెలుగు';
  $('nav').innerHTML=['Top Stories',...topics].map((label,i)=>'<button data-filter="'+(i-1)+'" class="'+((i===0?filter==='all':filter===i-1)?'active':'')+'">'+t(label)+'</button>').join('');
  const editionFeed = isDemoEdition ? editionStories : visibleStories();
@@ -121,16 +152,38 @@ function render(){
  $('feed').classList.toggle('single',list.length===1);
  $('feed').classList.toggle('four-stories',list.length===4);
  $('feed').innerHTML = list.map(story => storyCard(story)).join('') ||
-  '<p>'+t(filter==='saved'?'Saved stories will appear here.':'Choose Northern Virginia to see local coverage.')+'</p>';
+  '<p>'+t(filter==='saved'?'Saved stories will appear here.':'No stories match this section.')+'</p>';
 
- const highlights = isDemoEdition || filter === 'saved' ? [] : xHighlights.filter(matchesSection);
+ renderLocationCoverage(list, area);
+ const highlights = isDemoEdition || filter === 'saved' ? [] : orderByLocation(xHighlights).filter(matchesSection);
  $('from-x').hidden = highlights.length === 0;
  $('x-feed').innerHTML = highlights.map(story => storyCard(story, false)).join('');
 
  const archive = isDemoEdition || filter === 'saved' ? []
-  : sampleStories.filter(matchesMetro).filter(matchesSection);
+  : orderByLocation(sampleStories).filter(matchesSection);
  $('story-archive').hidden = archive.length === 0;
  $('archive-feed').innerHTML = archive.map(story => storyCard(story, false)).join('');
+}
+function renderLocationCoverage(list, area) {
+ const coverage = $('location-coverage');
+ if (!coverage) return;
+ if (!isDemoEdition) {
+  const first = area.state ? $('news') : $('from-x');
+  const second = area.state ? $('from-x') : $('news');
+  if (first.nextElementSibling !== second) $('reader-main').insertBefore(first, second);
+ }
+ coverage.hidden = isDemoEdition || !area.state || (filter !== 'all' && filter !== 1);
+ if (coverage.hidden) return;
+ const ranked = list.reduce((best, story) => Math.max(best, localityRank(story)), 0);
+ if (prefs.lang === 'te') {
+  coverage.textContent = ranked === 2 ? area.label + ' పరిసర ప్రాంత వార్తలు ముందు ఉన్నాయి.'
+   : ranked === 1 ? states[area.state] + ' రాష్ట్ర వార్తలు ముందు ఉన్నాయి.'
+     : area.label + ' ప్రాంత కథనాలు అందుబాటులోకి వచ్చే వరకు జాతీయ వార్తలు చూపిస్తున్నాం.';
+ } else {
+  coverage.textContent = ranked === 2 ? 'Stories near ' + area.label + ' appear first.'
+   : ranked === 1 ? states[area.state] + ' stories appear first.'
+     : 'Showing national coverage while we look for stories near ' + area.label + '.';
+ }
 }
 function sourceAnchor(label, url) {
  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
@@ -169,11 +222,133 @@ function storyRoute(){
  const sources = s.xPost ? [[t('Original X post'), s.xPost], ...s.sources] : s.sources;
  open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+'<p>'+esc(localized(s.summary))+'</p><h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+sources.map(([label,url])=>'<li>'+sourceAnchor(label,url)+'</li>').join('')+'</ul></article>');
 }
-function preferences(){
- open('<h2>'+t('Personalize')+'</h2><form id="preferences"><label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label><label>US edition <select name="metro"><option>Northern Virginia</option><option>National</option></select></label><fieldset><legend>Topics</legend>'+topics.map((label,i)=>'<label><input type="checkbox" name="topic" value="'+i+'" '+(prefs.topics.includes(i)?'checked':'')+'> '+t(label)+'</label>').join('')+'</fieldset><button class="primary">Save preferences</button></form>');
- const form=$('preferences');form.elements.lang.value=prefs.lang;form.elements.metro.value=prefs.metro;
- form.onsubmit=event=>{event.preventDefault();const data=new FormData(form);const selected=data.getAll('topic').map(Number);if(!selected.length){form.querySelector('fieldset').insertAdjacentHTML('beforeend',form.querySelector('[role=alert]')?'':'<p role="alert">Choose at least one topic.</p>');return}prefs={lang:data.get('lang'),metro:data.get('metro'),topics:selected,topicVersion:2};save('edition-prefs',prefs);resetPlayer();filter='all';render();$('dialog').close()};
+function locationOptions() {
+ const option = (value,label) => `<option value="${value}">${esc(label)}</option>`;
+ const metroList = Object.entries(metros).map(([id,[label]]) => option('metro:'+id,label)).join('');
+ const stateList = Object.entries(states).sort((a,b) => a[1].localeCompare(b[1]))
+  .map(([id,label]) => option('state:'+id,label)).join('');
+ return option('national',t('National')) + `<optgroup label="${t('Metro areas')}">${metroList}</optgroup>
+  <optgroup label="${t('U.S. states and districts')}">${stateList}</optgroup>`;
 }
+
+function preferences() {
+ open(`<h2>${t('Personalize')}</h2>
+  <form id="preferences">
+   <label>Language <select name="lang"><option value="en">English</option><option value="te">తెలుగు</option></select></label>
+   <label for="news-area">${t('News location')}</label>
+   <select id="news-area" name="area">${locationOptions()}</select>
+   <div class="location-controls"><button type="button" class="outline" id="detect-location">${t('Use my current location')}</button></div>
+   <p id="location-status" class="form-status" role="status"></p>
+   <fieldset><legend>Topics</legend>${topics.map((label,i) => `<label><input type="checkbox" name="topic"
+     value="${i}" ${prefs.topics.includes(i) ? 'checked' : ''}> ${t(label)}</label>`).join('')}</fieldset>
+   <button class="primary">Save preferences</button>
+  </form>`);
+ const form = $('preferences');
+ form.elements.lang.value = prefs.lang;
+ form.elements.area.value = prefs.area;
+ const detect = $('detect-location');
+ const status = $('location-status');
+ form.elements.area.onchange = () => { form.dataset.manual = 'true'; };
+ detect.onclick = async () => {
+  delete form.dataset.manual;
+  detect.disabled = true;
+  status.textContent = t('Finding your area…');
+  try {
+   const area = await detectArea();
+   if (!form.isConnected || !$('dialog').open || form.dataset.manual) return;
+   setNewsArea(area, 'auto');
+   form.elements.area.value = area;
+   status.textContent = selectedLocation(area).label;
+  } catch (error) {
+   if (!form.isConnected || form.dataset.manual) return;
+   status.textContent = t(error?.code === 1 ? 'Location access was blocked. Choose an area from the list.'
+    : 'Could not detect your area. Choose an area from the list.');
+  } finally {
+   detect.disabled = false;
+  }
+ };
+ form.onsubmit = event => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const selected = data.getAll('topic').map(Number);
+  if (!selected.length) {
+   form.querySelector('fieldset').insertAdjacentHTML('beforeend', form.querySelector('[role=alert]') ? '' : '<p role="alert">Choose at least one topic.</p>');
+   return;
+  }
+  prefs = {...prefs, lang:data.get('lang'), area:data.get('area'), topics:selected,
+   locationMode:form.dataset.manual ? 'manual' : prefs.locationMode};
+  save('edition-prefs', prefs);
+  resetPlayer();
+  filter = 'all';
+  render();
+  $('dialog').close();
+ };
+}
+
+function setNewsArea(area, mode) {
+ prefs = {...prefs, area, locationMode:mode};
+ save('edition-prefs', prefs);
+ resetPlayer();
+ render();
+}
+
+function inRing(lng, lat, ring) {
+ let inside = false;
+ for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i++) {
+  const [aLng, aLat] = ring[i];
+  const [bLng, bLat] = ring[prev];
+  if ((aLat > lat) !== (bLat > lat) && lng < (bLng - aLng) * (lat - aLat) / (bLat - aLat) + aLng) {
+   inside = !inside;
+  }
+ }
+ return inside;
+}
+
+function detectState(lng, lat, boundaries) {
+ for (const [state, shape] of Object.entries(boundaries)) {
+  const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
+  if (polygons.some(([outer, ...holes]) => inRing(lng, lat, outer) && !holes.some(hole => inRing(lng, lat, hole)))) return state;
+ }
+ return null;
+}
+
+function detectMetro(lat, lng, state) {
+ const longitudeScale = Math.cos(lat * Math.PI / 180);
+ let result = null;
+ let distance = 65;
+ for (const [id, [, metroState, metroLat, metroLng]] of Object.entries(metros)) {
+  if (metroState !== state) continue;
+  const estimate = 111 * Math.hypot(lat - metroLat, (lng - metroLng) * longitudeScale);
+  if (estimate >= distance) continue;
+  distance = estimate;
+  result = id;
+ }
+ return result;
+}
+
+async function detectArea() {
+ if (!navigator.geolocation) throw new Error('Geolocation is unavailable.');
+ const {coords} = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{
+  enableHighAccuracy:false, timeout:10000, maximumAge:300000,
+ }));
+ if (coords.accuracy > 100000) throw new Error('The reported location is too broad.');
+ const response = await fetch('/state-boundaries.json');
+ if (!response.ok) throw new Error('Location lookup is unavailable.');
+ const {states:boundaries} = await response.json();
+ const state = detectState(coords.longitude, coords.latitude, boundaries);
+ if (!state) throw new Error('No U.S. state matched.');
+ const metro = coords.accuracy <= 25000 ? detectMetro(coords.latitude, coords.longitude, state) : null;
+ return metro ? 'metro:' + metro : 'state:' + state;
+}
+
+async function refreshGrantedLocation() {
+ if (prefs.locationMode !== 'auto' || !navigator.permissions?.query) return;
+ const permission = await navigator.permissions.query({name:'geolocation'});
+ if (permission.state !== 'granted' || $('dialog').open) return;
+ const area = await detectArea();
+ if (prefs.locationMode === 'auto' && !$('dialog').open && area !== prefs.area) setNewsArea(area, 'auto');
+}
+
 function resetPlayer(){speech=null;window.speechSynthesis?.cancel();$('player').hidden=true}
 function player(){
  queue=visibleStories().filter(s=>prefs.topics.includes(s.cat));
@@ -232,6 +407,7 @@ if (isDemoEdition) {
 }
 render();storyRoute();
 if (!isDemoEdition) {
+ refreshGrantedLocation().catch(() => {});
  fetch('/api/published-stories').then(async response => {
   if (!response.ok) return;
   const data = await response.json();

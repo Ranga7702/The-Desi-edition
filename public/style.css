@@ -106,3 +106,8 @@
 #review-queue textarea{margin-bottom:10px}
 #review-queue details .editorial-buttons{margin-top:10px}
 #review-queue details summary strong{padding-right:4px}
+
+.location-controls{margin:9px 0 12px}
+.location-coverage{margin:-4px 0 16px;color:var(--muted);font-size:.92rem}
+#news-area{max-width:100%}
+.news+.x-highlights{margin-top:32px}

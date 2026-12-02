@@ -99,6 +99,7 @@ async function normalizeDrafts(items, day, imported) {
       why: item.why.map(text => text.trim()),
       sources: item.sources.map(([name, href]) => [name.trim(), canonicalSource(href)]),
       xPosts: [...new Set(xPosts)], status: 'review', createdOn: day,
+      location: item.cat === 1 ? storyLocation(item.location) : null,
     });
   }
   return output;
@@ -310,10 +311,17 @@ async function verifyDrafts(request, env) {
   });
 }
 
+// Preserve the locations of drafts created before the queue accepted location metadata.
+const earlierStoryLocations = {
+  'x-03264db6b59db4d188faa07d1d2c1b17': {state:'TX', metro:'houston'},
+  'x-5c930ee9ae815a99ba9feead50e348c3': {state:'IL', metro:'chicago'},
+};
+
 async function publishedAutomationStories(env) {
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   return json({ stories: (rows ?? []).filter(article => article.status === 'published')
     .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn))
-    .slice(0, 50).map(({ id, cat, title, summary, why, sources, publishedOn }) =>
-      ({ id, cat, title, summary, why, sources, publishedOn })) });
+    .slice(0, 50).map(({ id, cat, title, summary, why, sources, publishedOn, location }) =>
+      ({ id, cat, title, summary, why, sources, publishedOn,
+        location: storyLocation(location ?? earlierStoryLocations[id]) })) });
 }

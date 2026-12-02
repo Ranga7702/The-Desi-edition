@@ -6,6 +6,7 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.jpg': 'image/jpeg',
+  '.json': 'application/json; charset=utf-8',
 };
 
 const assets = Object.create(null);
@@ -21,7 +22,9 @@ for (const name of (await readdir('public')).sort()) {
 
 const accountPage = await readFile('worker/account.html', 'utf8');
 const reviewBatch = JSON.parse(await readFile('worker/review-batch.json', 'utf8'));
-const worker = await readFile('worker/index.mjs', 'utf8') + '\n' + await readFile('worker/x-automation.mjs', 'utf8');
+const locationData = assets['/locations.js'].content;
+assets['/app.js'].content = locationData + '\n' + assets['/app.js'].content;
+const worker = locationData + '\n' + await readFile('worker/index.mjs', 'utf8') + '\n' + await readFile('worker/x-automation.mjs', 'utf8');
 const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};`;
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', worker.replace(
