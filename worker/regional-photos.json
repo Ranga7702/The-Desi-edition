@@ -11,7 +11,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 462
+    "height": 462,
+    "storyId": "x-ce929bf4efdb402e81116429e36ea1d6"
   },
   {
     "id": "krishna-barrage",
@@ -25,7 +26,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-d6ffd5db1aff58622ca9fd27d5de8ac4"
   },
   {
     "id": "tirumala",
@@ -39,7 +41,8 @@
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-7300ac6aa7df75456abd86c23cef1997"
   },
   {
     "id": "hyderabad-city",
@@ -67,7 +70,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 576
+    "height": 576,
+    "storyId": "x-91b3acb0d8a69b3c35b46aa50ed2bbad"
   },
   {
     "id": "ramappa",
@@ -95,7 +99,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 857
+    "height": 857,
+    "storyId": "x-05b2a6718b5c89d936c158852a8bcce6"
   },
   {
     "id": "vijayawada-rail",
@@ -109,7 +114,8 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "width": 1280,
-    "height": 720
+    "height": 720,
+    "storyId": "x-97033bb05921b60a6e1d8bf4d1f131a6"
   },
   {
     "id": "telangana-farm",
@@ -123,7 +129,8 @@
     "license": "CC0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-8da13ef48321446d48827413c708bfa6"
   },
   {
     "id": "bhadrachalam",
@@ -137,7 +144,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 859
+    "height": 859,
+    "storyId": "x-5034fa0379a625a630d47760021dc50f"
   },
   {
     "id": "raidurg",
@@ -151,7 +159,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 853
+    "height": 853,
+    "storyId": "x-391f35fb558118356d6141b05d523a0d"
   },
   {
     "id": "charminar-landscape",
@@ -165,7 +174,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-23ab15a6ea17f2edac265d577337f1ed"
   },
   {
     "id": "osmania-hospital",
@@ -193,7 +203,8 @@
     "license": "CC0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-d9ca19d4ae4d57c5ce311e17622cdcea"
   },
   {
     "id": "poultry-india",
@@ -207,7 +218,9 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 853
+    "height": 853,
+    "illustrative": true,
+    "storyId": "x-2edb72fe0c4a9ce111d2bab0093eedae"
   },
   {
     "id": "andhra-farm",
@@ -235,7 +248,8 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "width": 1250,
-    "height": 703
+    "height": 703,
+    "storyId": "x-f52f21d266a168976dd84ff466319033"
   },
   {
     "id": "ap-secretariat",
@@ -249,6 +263,251 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "width": 1280,
-    "height": 960
+    "height": 960,
+    "storyId": "x-c1836b9f3282950f9eb2865207f86c20"
+  },
+  {
+    "id": "renigunta-platform",
+    "file": "regional-renigunta-platform.jpg",
+    "storyId": "x-fcd37975edb24721d29886413c725b20",
+    "description": [
+      "Platform and tracks at Renigunta Junction",
+      "రేణిగుంట జంక్షన్‌లో ప్లాట్‌ఫాం, రైలుపట్టాలు"
+    ],
+    "width": 1280,
+    "height": 720,
+    "author": "Balaji Kasirajan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Platform_end_with_name_at_RU.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "id": "lepakshi-front",
+    "file": "regional-lepakshi-front.jpg",
+    "storyId": "x-ae01e8a62baeddf6d7b67f362cf35dfc",
+    "description": [
+      "Veerabhadra Temple in Lepakshi",
+      "లేపాక్షిలోని వీరభద్రస్వామి ఆలయం"
+    ],
+    "width": 1280,
+    "height": 852,
+    "author": "Bikashrd",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Front_side_of_Veerabhadra_Temple,_Lepakshi.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "illustrative": true
+  },
+  {
+    "id": "secretariat-iff",
+    "file": "regional-secretariat-iff.jpg",
+    "storyId": "x-6a004894818911701aa8a8bbbcf92d38",
+    "description": [
+      "Andhra Pradesh Secretariat in Amaravati",
+      "అమరావతిలోని ఆంధ్రప్రదేశ్ సచివాలయం"
+    ],
+    "width": 1280,
+    "height": 720,
+    "author": "Iffiga",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Andhra_Pradesh_Secretariat.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "id": "west-godavari-school",
+    "file": "regional-west-godavari-school.jpg",
+    "storyId": "x-f8c051fe991d797787cadf59f7d2197f",
+    "description": [
+      "Primary school classroom in Gaddevarigudem, Andhra Pradesh",
+      "ఆంధ్రప్రదేశ్‌లోని గద్దెవారిగూడెం ప్రాథమిక పాఠశాల తరగతి గది"
+    ],
+    "width": 1280,
+    "height": 960,
+    "author": "కాసుబాబు",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Primary_school_Class_room_in_Gaddevarigudem,_AP.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "id": "visakha-utsav-folk-dance",
+    "file": "regional-visakha-utsav-folk-dance.jpg",
+    "storyId": "x-dd75a656f773411df07294b282a87bb1",
+    "description": [
+      "Folk dance at Visakha Utsav in 2017",
+      "2017 విశాఖ ఉత్సవ్‌లో జానపద నృత్య ప్రదర్శన"
+    ],
+    "width": 1280,
+    "height": 853,
+    "author": "Pratishkhedekar",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Folk_dance_at_Vizag_Utsav,_Feb_2017_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "prakasam-granite-processing",
+    "file": "regional-prakasam-granite-processing.jpg",
+    "storyId": "x-fe08a2597259d5833fbadd07257442e9",
+    "description": [
+      "Granite slabs at a processing facility in Andhra Pradesh’s Prakasam district",
+      "ప్రకాశం జిల్లాలోని ప్రాసెసింగ్ కేంద్రంలో గ్రానైట్ పలకలు"
+    ],
+    "width": 1280,
+    "height": 720,
+    "author": "Shagil Muzhappilangad",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:THE_PROCESSING_OF_GRANITE_IN_PRAKASHAM_DISTRICT_OF_ANDRAPRADESH_10_34_17_068000.jpeg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "illustrative": true
+  },
+  {
+    "id": "temple-worship-oil-lamps",
+    "file": "regional-temple-worship-oil-lamps.jpg",
+    "storyId": "x-ef19889c170e50cfe46c1f22a9a0f359",
+    "description": [
+      "Oil lamps at a Hindu temple",
+      "హిందూ ఆలయంలో వెలిగించిన దీపాలు"
+    ],
+    "width": 1280,
+    "height": 959,
+    "author": "Ravindraboopathi",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oil_lamps_in_a_hindu_temple.jpeg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "illustrative": true
+  },
+  {
+    "id": "hyderabad-dilsukhnagar-traffic",
+    "file": "regional-hyderabad-dilsukhnagar-traffic.jpg",
+    "storyId": "x-52b33374bf39539a166d763ad841c15c",
+    "description": [
+      "Traffic and pedestrians on the main road in Dilsukhnagar, Hyderabad",
+      "హైదరాబాద్‌లోని దిల్‌సుఖ్‌నగర్ ప్రధాన రహదారిపై వాహనాలు, పాదచారులు"
+    ],
+    "width": 1200,
+    "height": 900,
+    "author": "Srikarkashyap",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dilsukhnagar.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "illustrative": true
+  },
+  {
+    "id": "telangana-deputy-cm-bhatti",
+    "file": "regional-telangana-deputy-cm-bhatti.jpg",
+    "storyId": "x-bae7f18a600ee8671399a2397ed27259",
+    "description": [
+      "Telangana Deputy Chief Minister Mallu Bhatti Vikramarka (2023 file photo)",
+      "తెలంగాణ ఉప ముఖ్యమంత్రి మల్లు భట్టి విక్రమార్క (2023 ఫైల్‌ ఫొటో)"
+    ],
+    "width": 1200,
+    "height": 900,
+    "author": "Prime Minister’s Office, Government of India",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bhatti_Vikramarka_Mallu_(cropped).png",
+    "license": "Government Open Data License – India",
+    "licenseUrl": "https://www.data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+    "cropped": true
+  },
+  {
+    "id": "indian-passport-cover",
+    "file": "regional-indian-passport-cover.jpg",
+    "storyId": "x-239b2da477d4f8da77178ec07aefa737",
+    "description": [
+      "The cover of an Indian passport",
+      "భారత పాస్‌పోర్ట్ ముఖచిత్రం"
+    ],
+    "width": 1195,
+    "height": 900,
+    "author": "Gpkp",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indian_Passport_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "illustrative": true
+  },
+  {
+    "id": "ts-warangal-kmc",
+    "file": "regional-ts-warangal-kmc.jpg",
+    "storyId": "x-f1316fa0fd5f552ff6fc55ff1dac2938",
+    "description": [
+      "Kakatiya Medical College in Warangal (2014 file photo)",
+      "వరంగల్‌లోని కాకతీయ వైద్య కళాశాల (2014 నాటి చిత్రం)"
+    ],
+    "width": 1200,
+    "height": 675,
+    "author": "Sai Kanth Sharma",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:KMC_building.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "illustrative": true
+  },
+  {
+    "id": "ts-land-resurvey-aerial-option",
+    "file": "regional-ts-land-resurvey-aerial-option.jpg",
+    "storyId": "x-0f1d3a040f6d22efdaab687854e3607c",
+    "description": [
+      "Agricultural plots near Addakal in Mahabubnagar district, Telangana (2021 file photo)",
+      "తెలంగాణలోని మహబూబ్‌నగర్ జిల్లా అడ్డాకల్ సమీపంలో వ్యవసాయ భూములు (2021 నాటి చిత్రం)"
+    ],
+    "width": 1200,
+    "height": 675,
+    "author": "Kavali Chandrakanth KCK",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Agriculture_fields_at_Addakal_Village_Mahabubnagar_Telangana_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "illustrative": true
+  },
+  {
+    "id": "ts-jangaon-city-option",
+    "file": "regional-ts-jangaon-city-option.jpg",
+    "storyId": "x-bf4ec4efa7611275b389f305fe48f192",
+    "description": [
+      "A street in Jangaon, Telangana (2019)",
+      "తెలంగాణలోని జనగామలో ఓ వీధి (2019)"
+    ],
+    "width": 1200,
+    "height": 900,
+    "author": "Adbh266",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jangaon.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "illustrative": true
+  },
+  {
+    "id": "recruitment-exam",
+    "file": "regional-recruitment-exam.jpg",
+    "storyId": "x-8ea55deec6205d57d8ef88b11a329e2e",
+    "description": [
+      "A candidate taking a computer-based exam",
+      "కంప్యూటర్‌ ఆధారిత పరీక్ష రాస్తున్న అభ్యర్థి"
+    ],
+    "width": 1280,
+    "height": 853,
+    "generated": true
+  },
+  {
+    "id": "electoral-roll-form",
+    "file": "regional-electoral-roll-form.jpg",
+    "storyId": "x-24d93f16ab267fe4f36bd038ddbd05dc",
+    "description": [
+      "A person reviewing a registration form",
+      "నమోదు పత్రాన్ని పరిశీలిస్తున్న వ్యక్తి"
+    ],
+    "width": 1280,
+    "height": 853,
+    "generated": true
+  },
+  {
+    "id": "hiv-test",
+    "file": "regional-hiv-test.jpg",
+    "storyId": "x-ce991e11ee3769440ab0aef36886db1b",
+    "description": [
+      "A rapid HIV test kit being set up",
+      "త్వరిత హెచ్‌ఐవీ పరీక్షకు సిద్ధం చేస్తున్న కిట్"
+    ],
+    "width": 1280,
+    "height": 960,
+    "author": "varnent / LGBT Free Media Collective",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:HIV_Rapid_Test_on_table.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "illustrative": true
   }
 ]

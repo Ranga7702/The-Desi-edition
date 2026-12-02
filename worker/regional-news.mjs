@@ -5,14 +5,16 @@ const regionalCopy = {
     read: 'Read full story', back: 'Back to stories', why: 'Why it matters', sources: 'Sources',
     older: 'Older stories', newer: 'Newer stories', empty: 'Verified stories will appear here as they are published.',
     missing: 'Story unavailable', sections: 'Filter by state', pages: 'More stories', alternate: 'తెలుగు',
-    filePhoto: 'File photo', resized: 'Resized for display',
+    filePhoto: 'File photo', illustrativePhoto: 'Illustrative photo', generatedPhoto: 'AI illustration',
+    resized: 'Resized for display', cropped: 'Cropped and resized',
   },
   te: {
     title: 'ప్రాంతీయ వార్తలు', home: 'ముఖపుట', ap: 'ఆంధ్రప్రదేశ్', ts: 'తెలంగాణ',
     read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?', sources: 'వార్తా మూలాలు',
     older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'ధ్రువీకరించిన కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
     missing: 'కథనం అందుబాటులో లేదు', sections: 'రాష్ట్రాన్ని ఎంచుకోండి', pages: 'మరిన్ని కథనాలు', alternate: 'English',
-    filePhoto: 'పాత చిత్రం', resized: 'ప్రదర్శన కోసం పరిమాణం మార్చాం',
+    filePhoto: 'పాత చిత్రం', illustrativePhoto: 'ప్రతీకాత్మక చిత్రం', generatedPhoto: 'ఏఐ దృశ్యచిత్రం',
+    resized: 'ప్రదర్శన కోసం పరిమాణం మార్చాం', cropped: 'కత్తిరించి పరిమాణం మార్చాం',
   },
 };
 
@@ -25,7 +27,7 @@ const regionalPhotoRules = {
     [/\bRK Beach\b|Navy Day|Visakha Utsav/i, 'vizag-beach'],
     [/\bVizag\b|Visakhapatnam|Visakha/i, 'vizag-city'],
     [/\bVijayawada\b/i, 'krishna-barrage'],
-    [/\b(?:Amaravati|APPSC|grievances?|recruitment)\b/i, 'ap-secretariat'],
+    [/\b(?:Amaravati|grievances?)\b/i, 'ap-secretariat'],
     [/\b(?:farms?|farmers|farming|agriculture|paddy)\b/i, 'andhra-farm'],
   ],
   3: [
@@ -38,13 +40,30 @@ const regionalPhotoRules = {
     [/\bOsmania\b/i, 'osmania-hospital'],
     [/\bWarangal\b/i, 'ramappa'],
     [/\bJangaon\b/i, 'telangana-farm'],
-    [/\bHyderabad\b|Praja Bhavan|grievance hearings/i, 'hyderabad-city'],
+    [/\bHyderabad\b/i, 'hyderabad-city'],
   ],
 };
 
-function regionalPhoto(story) {
-  const match = regionalPhotoRules[story.cat].find(([name, id]) => name.test(story.title[0]) && regionalPhotos[id]);
-  return regionalPhotos[match?.[1] ?? (story.cat === 2 ? 'krishna-barrage' : 'hyderabad-city')];
+const assignedRegionalPhotos = new Map(Object.values(regionalPhotos)
+  .filter(photo => photo.storyId).map(photo => [photo.storyId, photo]));
+
+function selectRegionalPhotos(stories) {
+  const selected = new Map();
+  const available = new Set(Object.keys(regionalPhotos).filter(id => !regionalPhotos[id].storyId));
+  for (const story of stories) {
+    const assigned = assignedRegionalPhotos.get(story.id);
+    if (assigned) {
+      selected.set(story.id, assigned);
+      continue;
+    }
+    const match = regionalPhotoRules[story.cat].find(([term, id]) => available.has(id) && term.test(story.title[0]));
+    if (match) {
+      const id = match[1];
+      selected.set(story.id, regionalPhotos[id]);
+      available.delete(id);
+    }
+  }
+  return selected;
 }
 
 function regionalImage(photo, description, lazy = false) {
@@ -52,11 +71,21 @@ function regionalImage(photo, description, lazy = false) {
   return `<img src="/${escapeHtml(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${escapeHtml(description)}" decoding="async" ${load}>`;
 }
 
+function regionalPhotoLabel(photo, labels) {
+  if (photo.generated) return labels.generatedPhoto;
+  return photo.illustrative ? labels.illustrativePhoto : labels.filePhoto;
+}
+
 function regionalPhotoFigure(photo, labels, index) {
+  if (!photo) return '';
   const description = photo.description[index];
-  const attribution = `<a href="${escapeHtml(photo.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(photo.author)}</a>`;
-  const license = `<a href="${escapeHtml(photo.licenseUrl)}" rel="noopener noreferrer">${escapeHtml(photo.license)}</a>`;
-  return `<figure class="regional-figure">${regionalImage(photo, description)}<figcaption>${labels.filePhoto} · ${escapeHtml(description)} · ${attribution} · ${license} · ${labels.resized}</figcaption></figure>`;
+  const label = regionalPhotoLabel(photo, labels);
+  const credit = photo.generated ? 'The Desi Edition' : [
+    `<a href="${escapeHtml(photo.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(photo.author)}</a>`,
+    `<a href="${escapeHtml(photo.licenseUrl)}" rel="noopener noreferrer">${escapeHtml(photo.license)}</a>`,
+    photo.cropped ? labels.cropped : labels.resized,
+  ].join(' · ');
+  return `<figure class="regional-figure">${regionalImage(photo, description)}<figcaption>${label} · ${escapeHtml(description)} · ${credit}</figcaption></figure>`;
 }
 
 function regionalUrl({ id, lang, state, page }) {
@@ -76,6 +105,7 @@ async function renderRegionalNews(url, env, head) {
   const requestedState = url.searchParams.get('state');
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const stories = (rows ?? []).filter(story => story.status === 'published' && isRegional(story) && validRegionalBody(story.body));
+  const photos = selectRegionalPhotos(stories);
   const story = id ? stories.find(item => item.id === id) : null;
   const storyState = story ? (story.cat === 2 ? 'ap' : 'ts') : null;
   const state = storyState ?? (['ap', 'ts'].includes(requestedState) ? requestedState : 'all');
@@ -104,17 +134,20 @@ async function renderRegionalNews(url, env, head) {
     const sources = story.sources.filter(([, href]) => sourceLink(href)).map(([label, href]) =>
       `<li><a href="${escapeHtml(href)}" rel="noopener noreferrer" target="_blank">${escapeHtml(label)}</a></li>`).join('');
     content = `<a class="regional-back" href="${back}">${labels.back}</a><article class="regional-article">${metadata(story)}
-      <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(regionalPhoto(story), labels, i)}
+      <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(photos.get(story.id), labels, i)}
       <div class="regional-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
       <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
       <section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section></article>`;
   } else {
     const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
-    const cards = filtered.slice((page - 1) * regionalPageSize, page * regionalPageSize).map(item =>
-      `<article class="regional-card"><a href="${escapeHtml(regionalUrl({ id: item.id, lang, state, page }))}">
-        <div class="regional-card-photo">${regionalImage(regionalPhoto(item), '', true)}<span>${labels.filePhoto}</span></div><div class="regional-card-copy">
+    const cards = filtered.slice((page - 1) * regionalPageSize, page * regionalPageSize).map(item => {
+      const photo = photos.get(item.id);
+      const image = photo ? `<div class="regional-card-photo">${regionalImage(photo, '', true)}<span>${regionalPhotoLabel(photo, labels)}</span></div>` : '';
+      return `<article class="regional-card"><a href="${escapeHtml(regionalUrl({ id: item.id, lang, state, page }))}">
+        ${image}<div class="regional-card-copy">
         ${metadata(item)}<h2>${escapeHtml(item.title[i])}</h2><p class="regional-excerpt">${escapeHtml(item.summary[i])}</p>
-        <span class="regional-read">${labels.read}</span></div></a></article>`).join('');
+        <span class="regional-read">${labels.read}</span></div></a></article>`;
+    }).join('');
     const newer = page > 1 ? `<a href="${escapeHtml(regionalUrl({ lang, state, page: page - 1 }))}">${labels.newer}</a>` : '';
     const older = page < lastPage ? `<a href="${escapeHtml(regionalUrl({ lang, state, page: page + 1 }))}">${labels.older}</a>` : '';
     content = `<h1 class="regional-heading">${title}</h1><nav class="regional-tabs" aria-label="${labels.sections}">${tabs}</nav>

@@ -23,8 +23,18 @@ for (const name of (await readdir('public')).sort()) {
 const accountPage = await readFile('worker/account.html', 'utf8');
 const reviewBatch = JSON.parse(await readFile('worker/review-batch.json', 'utf8'));
 const photos = JSON.parse(await readFile('worker/regional-photos.json', 'utf8'));
+const photoAssignments = new Set();
+const photoFiles = new Set();
 const regionalPhotos = Object.fromEntries(photos.map(({id, ...photo}) => {
   if (!assets[`/${photo.file}`]) throw new Error(`Missing regional photo: ${photo.file}`);
+  if (photoFiles.has(photo.file)) throw new Error(`Regional photo listed twice: ${photo.file}`);
+  photoFiles.add(photo.file);
+  if (photo.storyId) {
+    if (!/^x-[a-f0-9]{32}$/.test(photo.storyId) || photoAssignments.has(photo.storyId)) {
+      throw new Error(`Invalid regional photo assignment: ${photo.storyId}`);
+    }
+    photoAssignments.add(photo.storyId);
+  }
   return [id, photo];
 }));
 const locationData = assets['/locations.js'].content;
