@@ -76,7 +76,7 @@
 
 .edition-stamp{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap;letter-spacing:0}
 .edition-stamp a{font-size:.84rem;text-underline-offset:3px}
-.edition-stamp time{font-size:.8rem;color:var(--muted)}
+.edition-stamp time{font-size:.875rem;font-weight:600;color:var(--muted)}
 #reader-main>.news:first-child{margin-top:24px}
 @media(max-width:680px){.edition-stamp{display:grid;gap:1px;min-width:110px}}
 

@@ -141,12 +141,15 @@ function sectionHref(category) {
  if (state) return '/ap-ts?state=' + state + (prefs.lang === 'te' ? '&lang=te' : '');
  return '/?section=' + usSectionNames[category];
 }
+function formatEditionDate(day) {
+ return new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US', {
+  dateStyle:'long', timeZone:'UTC'
+ }).format(new Date(day));
+}
 function render(){
  document.documentElement.lang=prefs.lang;
  const editionDate = $('edition-date');
- editionDate.textContent = new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US', {
-  dateStyle:'long', timeZone:'UTC'
- }).format(new Date(editionDate.dateTime));
+ editionDate.textContent = formatEditionDate(editionDate.dateTime);
  $('account').href=prefs.lang==='te'?'/login?lang=te':'/login';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  const area = selectedLocation(prefs.area);
@@ -257,9 +260,9 @@ function photoCredit(photo) {
 function storyRoute(){
  const s=stories.find(item=>'#'+item.id===location.hash);
  if(!s || s.regional)return;
- const publishedDate = s.publishedOn ? new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US',
-  { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(s.publishedOn)) : '';
- const date = editionStories.includes(s) ? ' · ' + $('edition-date').textContent : publishedDate ? ' · ' + publishedDate : '';
+ const editionDate = $('edition-date');
+ const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
+ const date = articleDay ? ' · ' + formatEditionDate(articleDay) : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
  const photo = s.img ? '<figure class="story-photo"><img src="/'+s.img+'" alt="">'+photoCredit(s.photo)+'</figure>' : '';
  const sources = s.xPost ? [[t('Original X post'), s.xPost], ...s.sources] : s.sources;

@@ -49,6 +49,14 @@ function renderAccount(request, url) {
   return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key]);
 }
 
+function renderHomepageMasthead(body) {
+  const day = editionDay();
+  const label = new Intl.DateTimeFormat('en-US', {dateStyle:'long', timeZone:'UTC'}).format(new Date(day));
+  return body.replace(/<a id="demo-edition-link"[^>]*>[^<]*<\/a>/, '')
+    .replace(/<time id="edition-date" datetime="([^"]+)">[^<]*<\/time>/, (_, archiveDate) =>
+      `<time id="edition-date" datetime="${day}" data-archive-date="${archiveDate}">${label}</time>`);
+}
+
 export default {
   fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -93,6 +101,7 @@ export default {
     let body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
     if (isReader && isEditor(request, env)) body = body.replace('data-t="Editorial desk" hidden', 'data-t="Editorial desk"');
     if (isDemoEdition) body = body.replace('<title>The Desi Edition</title>', '<title>Demo Edition | The Desi Edition</title>');
+    else if (isReader) body = renderHomepageMasthead(body);
     return new Response(head ? null : body, {
       headers: {
         'Content-Type': contentType,
