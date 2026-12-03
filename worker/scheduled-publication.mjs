@@ -84,18 +84,19 @@ async function scheduledStoryPhoto(bucket, photo) {
   };
 }
 
-async function publishScheduledStories(bucket, payload, imported) {
+async function publishScheduledStories(bucket, payload, imported, sourceReport = false) {
   const { day, stories } = payload;
   const articles = await normalizeDrafts(stories, day, imported);
   if (!articles?.length || !articles.every((article, i) => {
     const story = stories[i];
     return validStoryBody(article.body) && [article.title, article.summary, article.why].every(pair => containsTelugu(pair[1]))
-      && typeof story.featured === 'boolean' && boundedText(story.verificationNote, 700)
+      && typeof story.featured === 'boolean' && (sourceReport || boundedText(story.verificationNote, 700))
       && (!story.location || (article.cat === 1 && article.location));
-  })) return automationError('Send up to five complete bilingual, source-checked stories with photos.', 400);
+  })) return automationError(sourceReport ? 'Send up to five complete bilingual reports with source links.'
+    : 'Send up to five complete bilingual, source-checked stories with photos.', 400);
 
-  const photos = await Promise.all(stories.map(story => scheduledStoryPhoto(bucket, story.photo)));
-  if (photos.includes(null)) return automationError('Every story needs an uploaded photo, bilingual caption, and photo credit and license links.', 400);
+  const photos = sourceReport ? [] : await Promise.all(stories.map(story => scheduledStoryPhoto(bucket, story.photo)));
+  if (!sourceReport && photos.includes(null)) return automationError('Every story needs an uploaded photo, bilingual caption, and photo credit and license links.', 400);
 
   return editArticles(bucket, rows => {
     const existing = new Map(rows.map(article => [article.id, article]));
@@ -109,23 +110,28 @@ async function publishScheduledStories(bucket, payload, imported) {
     for (const [i, article] of articles.entries()) {
       const prior = existing.get(article.id);
       const photo = photos[i];
-      const original = canonicalSource(photo.sourceUrl);
+      const original = photo && canonicalSource(photo.sourceUrl);
+      const photoReused = photo && (usedFiles.has(photo.file) || usedOriginals.has(original));
       if (prior?.scheduledEdition === day && prior.status === 'published') {
         alreadyPublished.push(article.id);
-      } else if (prior || count >= scheduledEditionLimit || usedFiles.has(photo.file) || usedOriginals.has(original)) {
+      } else if (prior || count >= scheduledEditionLimit || photoReused) {
         const reason = prior ? 'existing-story' : count >= scheduledEditionLimit ? 'edition-full' : 'photo-already-used';
         skipped.push({ id: article.id, reason });
       } else {
         const { featured, verificationNote } = stories[i];
         Object.assign(article, {
           status: 'published', publishedOn: day, scheduledEdition: day,
-          publication: isRegional(article) ? 'regional' : 'homepage', featured, photo,
-          verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date().toISOString() },
+          publication: isRegional(article) ? 'regional' : 'homepage', featured,
+          ...(sourceReport ? { sourceReport: true } : {
+            photo, verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date().toISOString() },
+          }),
         });
         rows.unshift(article);
         existing.set(article.id, article);
-        usedFiles.add(photo.file);
-        usedOriginals.add(original);
+        if (photo) {
+          usedFiles.add(photo.file);
+          usedOriginals.add(original);
+        }
         published.push({ id: article.id, cat: article.cat, url: isRegional(article) ? `/ap-ts/${article.id}` : `/#${article.id}` });
         count++;
       }

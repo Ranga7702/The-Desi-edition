@@ -177,7 +177,8 @@ async function automationApi(request, url, env) {
     return automationError('Use the scheduled editorial service.', 403);
   }
   if (path === 'import') return importDailyPosts(env);
-  if (path !== 'drafts' && path !== 'publish') return automationError('Automation route not found.', 404);
+  const sourceReport = path === 'publish-source-reports';
+  if (path !== 'drafts' && path !== 'publish' && !sourceReport) return automationError('Automation route not found.', 404);
 
   let payload;
   try {
@@ -187,7 +188,7 @@ async function automationApi(request, url, env) {
   }
   if (payload?.day !== editionDay()) return automationError('Use today’s edition date.', 400);
   const imported = await readObject(env.BUCKET, dayKey(payload.day));
-  if (path === 'publish') return publishScheduledStories(env.BUCKET, payload, imported);
+  if (path === 'publish' || sourceReport) return publishScheduledStories(env.BUCKET, payload, imported, sourceReport);
   const articles = await normalizeDrafts(payload.drafts, payload.day, imported);
   if (!articles) return automationError('Supply bilingual drafts with reliable fact sources and any X leads used.', 400);
   return editArticles(env.BUCKET, rows => {
@@ -356,8 +357,8 @@ async function publishedAutomationStories(env, includeRegional = false) {
   const entries = includeRegional
     ? [0, 1, 2, 3].flatMap(cat => homepage.filter(article => article.cat === cat).slice(0, scheduledEditionLimit))
     : homepage.slice(0, 50);
-  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured, photo }) =>
-    ({ id, cat, title, summary, body, why, sources, publishedOn, featured,
+  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured, photo, sourceReport }) =>
+    ({ id, cat, title, summary, body, why, sources, publishedOn, featured, sourceReport,
       ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
         photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
       location: storyLocation(location ?? earlierStoryLocations[id]) }));
@@ -365,9 +366,9 @@ async function publishedAutomationStories(env, includeRegional = false) {
     const photos = selectRegionalPhotos(regional);
     const previews = [2, 3].flatMap(cat => regional.filter(article => article.cat === cat).slice(0, scheduledEditionLimit));
     stories.push(...previews.map(article => {
-      const { id, cat, title, summary, publishedOn, featured } = article;
+      const { id, cat, title, summary, publishedOn, featured, sourceReport } = article;
       const photo = photos.get(id);
-      return { id, cat, title, summary, publishedOn, featured, regional: true, ...(photo && {
+      return { id, cat, title, summary, publishedOn, featured, sourceReport, regional: true, ...(photo && {
         img: photo.file,
         imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
       }) };
