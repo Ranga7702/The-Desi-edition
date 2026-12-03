@@ -92,8 +92,9 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   if (!env.DB) return automationError('Publication storage is unavailable.', 503);
   const { day, stories } = payload;
   const now = currentNewsHour();
-  const hour = sourceReport ? null : (payload.hour ?? now);
-  if (!sourceReport && (!Number.isInteger(hour) || hour < now - 1 || hour > now)) {
+  const hourly = !sourceReport || payload.hour !== undefined;
+  const hour = hourly ? (payload.hour ?? now) : null;
+  if (hourly && (!Number.isInteger(hour) || hour < now - 1 || hour > now)) {
     return automationError('Use the hour returned by the publication status endpoint.', 400);
   }
   const articles = await normalizeDrafts(stories, day, imported);
@@ -109,8 +110,9 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
     return automationError('Use public citations outside the ten discovery publishers.', 400);
   }
 
-  const photos = sourceReport ? [] : await Promise.all(stories.map(story => scheduledStoryPhoto(env.BUCKET, story.photo)));
-  if (!sourceReport && photos.includes(null)) return automationError('Every story needs an uploaded photo, bilingual caption, and photo credit and license links.', 400);
+  const photos = await Promise.all(stories.map(story =>
+    sourceReport && story.photo === undefined ? undefined : scheduledStoryPhoto(env.BUCKET, story.photo)));
+  if (photos.includes(null)) return automationError('Supply a valid uploaded JPEG, bilingual caption, and photo credit and license links.', 400);
 
   const legacy = await readObject(env.BUCKET, AUTOMATION_ARTICLES) ?? [];
   const existing = new Map(legacy.map(article => [article.id, article]));
@@ -136,17 +138,18 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
       Object.assign(article, {
         status: 'published', publishedOn: day, scheduledEdition: day,
         publication: isRegional(article) ? 'regional' : 'homepage', featured,
+        ...(photo && { photo }),
         ...(sourceReport ? { sourceReport: true } : {
-          photo, verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date(publishedAt).toISOString() },
+          verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date(publishedAt).toISOString() },
         }),
       });
       pending.push({ article, original });
     }
   }
-  const scope = sourceReport ? 'edition_day = ? AND run_hour IS NULL' : 'run_hour = ?';
-  const slot = sourceReport ? day : hour;
-  const legacySourceCount = sourceReport ? legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length : 0;
-  const limit = sourceReport ? Math.max(0, 70 - legacySourceCount) : hourlyStoryLimit;
+  const scope = hourly ? 'run_hour = ?' : 'edition_day = ? AND run_hour IS NULL';
+  const slot = hourly ? hour : day;
+  const legacySourceCount = hourly ? 0 : legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length;
+  const limit = hourly ? hourlyStoryLimit : Math.max(0, 70 - legacySourceCount);
   const countSql = `SELECT count(*) AS total FROM scheduled_news WHERE ${scope}`;
   const insert = env.DB.prepare(`INSERT OR IGNORE INTO scheduled_news
     (id, category, edition_day, run_hour, published_at, photo_file, photo_original, article)
@@ -167,7 +170,7 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
     const prior = await env.DB.prepare('SELECT edition_day, visible FROM scheduled_news WHERE id = ?').bind(id).first();
     if (prior?.edition_day === day && prior.visible && !processed.has(id)) alreadyPublished.push(id);
     else if (!processed.has(id)) skipped.push({ id, reason: prior ? 'existing-story'
-      : count >= limit ? (sourceReport ? 'edition-full' : 'hour-full') : 'photo-already-used' });
+      : count >= limit ? (hourly ? 'hour-full' : 'edition-full') : 'photo-already-used' });
     processed.add(id);
   }
   return json({ published, alreadyPublished, skipped, hour, remaining: limit - count });

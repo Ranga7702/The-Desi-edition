@@ -97,8 +97,6 @@
 #automation-drafts details{padding-bottom:15px}
 #automation-drafts summary{font-weight:700}
 
-.story p.story-source-links{margin-top:9px;padding-right:25px;font-size:.9rem}
-.story-source-links a{text-underline-offset:3px}
 .story-preview{display:block;text-decoration:none}
 .story-preview:hover h3{text-decoration:underline;text-underline-offset:3px}
 
@@ -145,9 +143,6 @@
 .regional-article aside{margin:28px 0 22px;padding:15px 18px;background:#edf2ed;border-left:3px solid var(--green)}
 .regional-article aside p{margin:0}
 .regional-article h2{font-size:1.1rem;margin:0 0 6px}
-.regional-sources ul{padding-left:20px;margin:0}
-.regional-sources li+li{margin-top:7px}
-.regional-sources a{overflow-wrap:anywhere;text-underline-offset:3px}
 [lang=te] .regional-heading,[lang=te] .regional-card h2{font-family:"Noto Sans Telugu",sans-serif;line-height:1.35}
 [lang=te] .regional-heading,[lang=te] .regional-article .regional-heading{font-size:clamp(1.9rem,4vw,3.1rem)}
 [lang=te] .regional-card h2{font-size:clamp(1.22rem,2.4vw,1.55rem)}

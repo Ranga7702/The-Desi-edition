@@ -13,9 +13,8 @@ const te = {
  'No stories match this section.':'ఈ విభాగంలో కథనాలు లేవు.',
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
  'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
- 'From the linked source':'అనుసంధానించిన వార్తా మూలం ఆధారంగా',
  'Older stories':'పాత కథనాలు', 'Newer stories':'కొత్త కథనాలు',
- 'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+ 'From X':'ఎక్స్‌లో వార్తలు','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
  {id:'community-events',cat:1,location:{state:'VA',metro:'northern-virginia'},img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
@@ -27,7 +26,6 @@ const editionStories = [
   title:['December Visa Bulletin lists India’s employment-based cutoff dates','డిసెంబర్ వీసా బులెటిన్‌లో భారత ఉద్యోగ ఆధారిత వీసాల కటాఫ్ తేదీలు'],
   summary:['For India, the State Department lists November 1, 2013, as the EB-2 final action date and January 22, 2014, for EB-3. The December bulletin also includes a separate filing chart.','భారత్‌కు సంబంధించి ఈబీ-2 తుది నిర్ణయ తేదీ నవంబర్ 1, 2013 కాగా, ఈబీ-3 తేదీ జనవరి 22, 2014 అని అమెరికా విదేశాంగ శాఖ తెలిపింది. దరఖాస్తుల కోసం డిసెంబర్ బులెటిన్‌లో ప్రత్యేక పట్టిక కూడా ఉంది.'],
   why:['Families tracking employment-based green cards can compare their priority date with the published cutoff. For adjustment of status in the United States, check USCIS for the filing chart that applies in December.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు తమ ప్రాధాన్య తేదీని బులెటిన్‌లోని కటాఫ్‌తో పోల్చుకోవచ్చు. అమెరికాలోనే స్టేటస్ మార్పు కోసం దరఖాస్తు చేసేవారు డిసెంబర్‌లో ఏ పట్టిక వర్తిస్తుందో యూఎస్‌సీఐఎస్‌లో చూసుకోవాలి.'],
-  sources:[['U.S. Department of State’s December Visa Bulletin','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-december-2026.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']],
   photo:[['U.S. Capitol','అమెరికా క్యాపిటల్ భవనం'],'Architect of the Capitol','https://commons.wikimedia.org/wiki/File:United_States_Capitol_-_west_front.jpg','Public domain']
  },
  {
@@ -36,7 +34,6 @@ const editionStories = [
   title:['Youth Bharatanatyam festival set for December 12 in Falls Church','డిసెంబర్ 12న ఫాల్స్ చర్చ్‌లో యువ భరతనాట్య ఉత్సవం'],
   summary:['Jackson Middle School will host solo and group performances and a panel on sustaining Indian classical arts in the United States.','జాక్సన్ మిడిల్ స్కూల్‌లో సోలో, బృంద నృత్య ప్రదర్శనలతో పాటు అమెరికాలో భారతీయ శాస్త్రీయ కళల పరిరక్షణపై చర్చ జరగనుంది.'],
   why:['Northern Virginia families can see the schedule and ask the organizer about attending. Performer registration has closed.','ఉత్తర వర్జీనియాలోని కుటుంబాలు కార్యక్రమ వివరాలను చూసి, హాజరు గురించి నిర్వాహకులను అడగవచ్చు. ప్రదర్శకుల నమోదు ముగిసింది.'],
-  sources:[['DMV Youth Bharatanatyam Festival organizer','https://dmvyouthfestival.com/']],
   photo:[['Bharatanatyam (illustrative photo)','భరతనాట్యం (ప్రతీకాత్మక చిత్రం)'],'Real96kmaratha','https://commons.wikimedia.org/wiki/File:Bharatnatyam_Indian_Classical_Dance.jpg','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']
  },
  {
@@ -45,7 +42,6 @@ const editionStories = [
   title:['Seasonal forecast points to a mild winter in Andhra Pradesh','ఆంధ్రప్రదేశ్‌లో తక్కువ చలి ఉండొచ్చని శీతాకాల అంచనా'],
   summary:['The India Meteorological Department outlook covers December through February. The Times of India reports that minimum temperatures are expected to be near or above normal across most of the state.','భారత వాతావరణ శాఖ అంచనా డిసెంబర్ నుంచి ఫిబ్రవరి వరకు వర్తిస్తుంది. రాష్ట్రంలోని చాలా ప్రాంతాల్లో కనిష్ఠ ఉష్ణోగ్రతలు సాధారణ స్థాయిలో లేదా అంతకంటే ఎక్కువగా ఉండొచ్చని టైమ్స్ ఆఫ్ ఇండియా తెలిపింది.'],
   why:['For families planning winter visits to Andhra Pradesh, city and district forecasts can help them plan for their travel dates.','శీతాకాలంలో ఆంధ్రప్రదేశ్‌కు వెళ్లే కుటుంబాలు తమ ప్రయాణ తేదీలకు సంబంధించిన నగర, జిల్లా వాతావరణ అంచనాలను చూసుకోవచ్చు.'],
-  sources:[['India Meteorological Department seasonal outlook','https://mausam.imd.gov.in/Forecast/marquee_data/Press_release_LRF_DJF_2026-27.pdf'],['The Times of India’s Andhra Pradesh reporting','https://timesofindia.indiatimes.com/city/vijayawada/ap-set-for-mild-winter-no-cold-wave-days-likely/articleshow/136306429.cms']],
   photo:[['RK Beach, Visakhapatnam','ఆర్కే బీచ్, విశాఖపట్నం'],'Ganesh boddu','https://commons.wikimedia.org/wiki/File:RK_Beach_Vizag.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/']
  },
  {
@@ -54,7 +50,6 @@ const editionStories = [
   title:['Central team visits Sangareddy as Telangana seeks drought relief','కరువు సాయం కోరిన తెలంగాణ, సంగారెడ్డిలో కేంద్ర బృందం పర్యటన'],
   summary:['A central team assessing drought damage heard from farmers in Sangareddy on December 1. The New Indian Express reported that Telangana has requested about ₹20,046 crore in relief.','కరువు నష్టాన్ని అంచనా వేస్తున్న కేంద్ర బృందం డిసెంబర్ 1న సంగారెడ్డిలో రైతులతో మాట్లాడింది. తెలంగాణ సుమారు 20,046 కోట్ల రూపాయల సాయం కోరిందని న్యూ ఇండియన్ ఎక్స్‌ప్రెస్ తెలిపింది.'],
   why:['For families following crop losses and rural water shortages back home, the team’s assessment is an important step in the relief process. The reported amount is the state’s request.','స్వస్థలాల్లో పంట నష్టం, గ్రామీణ నీటి కొరత పరిస్థితిని గమనిస్తున్న కుటుంబాలకు ఈ బృందం అంచనా కీలకం. పేర్కొన్న మొత్తం రాష్ట్రం కోరిన సాయం.'],
-  sources:[['Telangana Today’s reporting from Sangareddy','https://telanganatoday.com/central-team-assesses-drought-hit-crops-in-sangareddy'],['The New Indian Express on the relief request','https://www.newindianexpress.com/states/telangana/2026/Dec/01/telangana-seeks-rs-20046-cr-in-drought-relief-from-centre']],
   photo:[['Fields in Telangana (file photo)','తెలంగాణలో పొలాలు (పాత చిత్రం)'],'Swaroop','https://commons.wikimedia.org/wiki/File:Fields_of_Telangana.jpg','CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/']
  }
 ];
@@ -64,40 +59,30 @@ const xHighlights = [
   title:['Google plans an AI hardware facility and logistics hub in Visakhapatnam','విశాఖపట్నంలో ఏఐ హార్డ్‌వేర్ కేంద్రం, లాజిస్టిక్స్ హబ్‌కు గూగుల్ ప్రణాళిక'],
   summary:['Andhra Pradesh IT minister Nara Lokesh announced plans for an AI hardware integration facility and a logistics hub to support Google’s planned AI infrastructure in Visakhapatnam.','విశాఖపట్నంలో గూగుల్ ఏర్పాటు చేయాలనుకుంటున్న ఏఐ మౌలిక సదుపాయాలకు తోడుగా హార్డ్‌వేర్ అసెంబ్లీ కేంద్రం, లాజిస్టిక్స్ హబ్‌ను ఏర్పాటు చేసే ప్రణాళికలను ఆంధ్రప్రదేశ్ ఐటీ మంత్రి నారా లోకేశ్ వెల్లడించారు.'],
   why:['Readers following investment in Andhra Pradesh can track which facilities Google plans to build locally.','ఆంధ్రప్రదేశ్‌లో పెట్టుబడులను గమనిస్తున్న పాఠకులు గూగుల్ స్థానికంగా ఏ సదుపాయాలను ఏర్పాటు చేయాలనుకుంటుందో తెలుసుకోవచ్చు.'],
-  xPost:'https://x.com/naralokesh/status/2127695090281750874',
-  sources:[['PTI via ThePrint','https://theprint.in/economy/google-to-set-up-ai-hardware-integration-facility-logistics-hub-in-visakhapatnam/3114399/']]
  },
  {
   id:'pawan-kalyan-tirumala-visit', cat:2, publishedOn:'2026-12-01',
   title:['Andhra Deputy CM Pawan Kalyan visits Tirumala','తిరుమలను సందర్శించిన ఏపీ ఉప ముఖ్యమంత్రి పవన్ కల్యాణ్'],
   summary:['The Andhra Pradesh Deputy Chief Minister’s office shared Pawan Kalyan’s visit to the Tirumala Venkateswara Temple with his son, Akira Nandan.','తన కుమారుడు అకీరా నందన్‌తో కలిసి పవన్ కల్యాణ్ తిరుమల వెంకటేశ్వర స్వామి ఆలయాన్ని సందర్శించిన విషయాన్ని ఆంధ్రప్రదేశ్ ఉప ముఖ్యమంత్రి కార్యాలయం పంచుకుంది.'],
   why:['The visit was part of his Devasenani Deeksha and drew coverage in Andhra Pradesh and Telugu media.','దేవసేనాని దీక్షలో భాగంగా జరిగిన ఈ సందర్శనకు ఆంధ్రప్రదేశ్, తెలుగు మీడియాలో వార్తా ప్రాధాన్యం లభించింది.'],
-  xPost:'https://x.com/APDeputyCMO/status/2127630824690663439',
-  sources:[['India Today','https://www.indiatoday.in/movies/regional-cinema/story/pawan-kalyan-tirumala-visit-akira-nandan-126-day-devasenani-deeksha-3051066-2026-12-01']]
  },
  {
   id:'telangana-rising-summit-preparations', cat:3, publishedOn:'2026-12-01',
   title:['Telangana prepares for its December 7–9 Global Summit','డిసెంబర్ 7–9 గ్లోబల్ సమ్మిట్‌కు తెలంగాణ ఏర్పాట్లు'],
   summary:['The Siasat Daily reported that officials reviewed preparations at Bharat Future City. The official agenda lists three days of events in Hyderabad.','భారత్ ఫ్యూచర్ సిటీలో ఏర్పాట్లను అధికారులు సమీక్షించినట్లు ది సియాసత్ డైలీ తెలిపింది. హైదరాబాద్‌లో మూడు రోజుల పాటు కార్యక్రమాలు ఉంటాయని అధికారిక షెడ్యూల్ చెబుతోంది.'],
   why:['Readers following Telangana’s investment plans can check the agenda for sessions on business, education, and climate.','తెలంగాణ పెట్టుబడి ప్రణాళికలను గమనిస్తున్న పాఠకులు వ్యాపారం, విద్య, వాతావరణానికి సంబంధించిన చర్చల వివరాలను అధికారిక షెడ్యూల్‌లో చూడవచ్చు.'],
-  xPost:'https://x.com/thesiasatdaily/status/2127780415788449945',
-  sources:[['Invest Telangana agenda','https://invest.telangana.gov.in/global-summit-2026/agenda/'],['The Siasat Daily','https://www.siasat.com/over-3700-police-personnel-to-secure-telangana-rising-global-summit-3591366/']]
  },
  {
   id:'hyderabad-makkah-masjid-youth-gathering', cat:3, publishedOn:'2026-11-30',
   title:['Youth gather for dawn prayers at Hyderabad’s Makkah Masjid','హైదరాబాద్ మక్కా మసీదులో ఉదయ ప్రార్థనలకు యువత హాజరు'],
   summary:['The Siasat Daily reported that young people attended Fajr prayers at Makkah Masjid on November 30 as part of the Rijal Al-Fajr initiative.','రిజాల్ అల్-ఫజ్ర్ కార్యక్రమంలో భాగంగా నవంబర్ 30న మక్కా మసీదులో ఫజ్ర్ ప్రార్థనలకు యువత హాజరైనట్లు ది సియాసత్ డైలీ తెలిపింది.'],
   why:['It is a local example of how Hyderabad youth are taking part in a community initiative.','హైదరాబాద్ యువత ఒక సామాజిక కార్యక్రమంలో ఎలా పాల్గొంటున్నారో చూపించే స్థానిక ఉదాహరణ ఇది.'],
-  xPost:'https://x.com/TheSiasatDaily/status/2127405639173386285',
-  sources:[['The Siasat Daily','https://www.siasat.com/from-algeria-to-hyderabad-rijal-al-fajr-movement-inspires-youth-to-pray-fajr-3590436/']]
  },
  {
   id:'indian-founder-us-commute-post', cat:1, publishedOn:'2026-11-30',
   title:['Indian founder’s early U.S. commute photo sparks a work-culture discussion','అమెరికాలో ఉదయం ప్రయాణంపై భారతీయ వ్యాపారవేత్త పోస్ట్‌తో పని సంస్కృతిపై చర్చ'],
   summary:['Entrepreneur Vineeth K shared a photo he said showed heavy U.S. traffic at 6:30 a.m. His post drew responses about how work schedules differ.','ఉదయం 6:30 గంటలకు అమెరికాలో రద్దీని చూపిస్తోందని చెబుతూ వ్యాపారవేత్త వినీత్ కె ఒక ఫొటోను పంచుకున్నారు. పని వేళల్లో తేడాలపై ఆయన పోస్ట్‌కు స్పందనలు వచ్చాయి.'],
   why:['For Indians working across time zones, the post offers one person’s experience of an early commute.','వేర్వేరు సమయ మండలాల్లో పనిచేసే భారతీయులకు, పొద్దున్నే ప్రయాణం గురించి ఒక వ్యక్తి అనుభవాన్ని ఈ పోస్ట్ చూపిస్తుంది.'],
-  xPost:'https://x.com/DealsDhamaka/status/2127393813832389120',
-  sources:[['India Today','https://www.indiatoday.in/trending-news/story/indian-entrepreneur-post-on-traffic-in-us-at-630-am-highlights-work-culture-gap-3051104-2026-12-01']]
  }
 ];
 const stories = [...xHighlights, ...editionStories, ...sampleStories];
@@ -240,9 +225,6 @@ function renderLocationCoverage(list, area) {
      : 'Showing national coverage while we look for stories near ' + area.label + '.';
  }
 }
-function sourceAnchor(label, url) {
- return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-}
 function storyCard(story, withPhoto = true, compact = false) {
  const href = story.regional ? '/ap-ts/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '') : '#' + story.id;
  const heading = compact ? 'h4' : 'h3';
@@ -251,13 +233,10 @@ function storyCard(story, withPhoto = true, compact = false) {
   ? `<a class="story-card-photo" href="${href}" aria-label="${title}"><img src="/${esc(story.img)}" alt=""${compact ? ' loading="lazy"' : ''}>${story.imageLabel ? `<span>${t(story.imageLabel)}</span>` : ''}</a>`
   : '';
  const isSaved = saved.includes(story.id);
- const links = story.xPost
-  ? `<p class="story-source-links">${sourceAnchor(t('Original X post'), story.xPost)} · ${sourceAnchor(...story.sources[0])}</p>`
-  : '';
  return `<article class="story${photo ? '' : ' text-only'}">${photo}<div>
   ${compact ? '' : `<p class="eyebrow">${storySection(story)}</p>`}
   <a class="story-preview" href="${href}"><${heading}>${title}</${heading}>
-  <p class="summary">${esc(localized(story.summary))}</p></a>${links}</div>
+  <p class="summary">${esc(localized(story.summary))}</p></a></div>
   <button class="bookmark" data-save="${story.id}" aria-label="${t('Save story')}" aria-pressed="${isSaved}">${isSaved ? '♥' : '♡'}</button></article>`;
 }
 function open(html){$('panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
@@ -284,14 +263,13 @@ function storyRoute(){
  if(!s || s.regional)return false;
  const editionDate = $('edition-date');
  const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
- const date = (articleDay ? ' · ' + formatEditionDate(articleDay) : '') + (s.sourceReport ? ' · ' + t('From the linked source') : '');
+ const date = articleDay ? ' · ' + formatEditionDate(articleDay) : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
  const photo = s.img ? '<figure class="story-photo"><img src="/'+esc(s.img)+'" alt="'+esc(s.photo ? localized(s.photo[0]) : '')+'">'
   +(s.imageLabel ? '<p class="story-image-label">'+t(s.imageLabel)+'</p>' : '')+photoCredit(s.photo)+'</figure>' : '';
- const sources = s.xPost ? [[t('Original X post'), s.xPost], ...s.sources] : s.sources;
  const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
  const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');
- open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+article+'<h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+sources.map(([label,url])=>'<li>'+sourceAnchor(label,url)+'</li>').join('')+'</ul></article>');
+ open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+article+'<h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p></article>');
  window.desiPageView?.((isDemoEdition ? '/demo-edition' : '/') + '#' + s.id);
  return true;
 }

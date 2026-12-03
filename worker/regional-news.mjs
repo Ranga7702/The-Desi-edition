@@ -7,19 +7,19 @@ function publishedRegionalStories(rows) {
 const regionalCopy = {
   en: {
     title: 'Regional News', home: 'Home', ap: 'Andhra Pradesh', ts: 'Telangana',
-    read: 'Read full story', back: 'Back to stories', why: 'Why it matters', sources: 'Sources',
-    older: 'Older stories', newer: 'Newer stories', empty: 'Verified stories will appear here as they are published.',
+    read: 'Read full story', back: 'Back to stories', why: 'Why it matters',
+    older: 'Older stories', newer: 'Newer stories', empty: 'Stories will appear here as they are published.',
     missing: 'Story unavailable', sections: 'Filter by state', pages: 'More stories', alternate: 'తెలుగు',
     eventPhoto: 'Event photo', filePhoto: 'File photo', illustrativePhoto: 'Illustrative photo', generatedPhoto: 'AI illustration',
-    resized: 'Resized for display', cropped: 'Cropped and resized', reported: 'From the linked source',
+    resized: 'Resized for display', cropped: 'Cropped and resized',
   },
   te: {
     title: 'ప్రాంతీయ వార్తలు', home: 'ముఖపుట', ap: 'ఆంధ్రప్రదేశ్', ts: 'తెలంగాణ',
-    read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?', sources: 'వార్తా మూలాలు',
-    older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'ధ్రువీకరించిన కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
+    read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?',
+    older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
     missing: 'కథనం అందుబాటులో లేదు', sections: 'రాష్ట్రాన్ని ఎంచుకోండి', pages: 'మరిన్ని కథనాలు', alternate: 'English',
     eventPhoto: 'కార్యక్రమ దృశ్యం', filePhoto: 'పాత చిత్రం', illustrativePhoto: 'ప్రతీకాత్మక చిత్రం', generatedPhoto: 'ఏఐ దృశ్యచిత్రం',
-    resized: 'ప్రదర్శన కోసం పరిమాణం మార్చాం', cropped: 'కత్తిరించి పరిమాణం మార్చాం', reported: 'అనుసంధానించిన వార్తా మూలం ఆధారంగా',
+    resized: 'ప్రదర్శన కోసం పరిమాణం మార్చాం', cropped: 'కత్తిరించి పరిమాణం మార్చాం',
   },
 };
 
@@ -124,7 +124,7 @@ async function renderRegionalNews(url, env, head) {
   const metadata = item => {
     const date = new Date(item.publishedOn);
     const time = Number.isNaN(date.valueOf()) ? '' : ` <span aria-hidden="true">·</span> <time datetime="${escapeHtml(item.publishedOn)}">${dateFormat.format(date)}</time>`;
-    return `<p class="regional-meta"><span>${region(item)}</span>${time}${item.sourceReport ? ` <span aria-hidden="true">·</span> ${labels.reported}` : ''}</p>`;
+    return `<p class="regional-meta"><span>${region(item)}</span>${time}</p>`;
   };
 
   const categories = state === 'all' ? [2, 3] : [state === 'ap' ? 2 : 3];
@@ -139,13 +139,10 @@ async function renderRegionalNews(url, env, head) {
   if (missing) {
     content = `<h1 class="regional-heading">${title}</h1><a href="${back}">${labels.back}</a>`;
   } else if (story) {
-    const sources = story.sources.filter(([, href]) => sourceLink(href)).map(([label, href]) =>
-      `<li><a href="${escapeHtml(href)}" rel="noopener noreferrer" target="_blank">${escapeHtml(label)}</a></li>`).join('');
     content = `<a class="regional-back" href="${back}">${labels.back}</a><article class="regional-article">${metadata(story)}
       <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(story.photo ?? photos.get(story.id), labels, i)}
       <div class="regional-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
-      <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
-      ${sources ? `<section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section>` : ''}</article>`;
+      <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside></article>`;
   } else {
     const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
     const cards = archive.stories.map(item => {
