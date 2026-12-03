@@ -113,7 +113,8 @@ async function renderRegionalNews(url, env, head) {
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const stories = publishedRegionalStories(rows);
   const photos = selectRegionalPhotos(stories);
-  const story = id ? stories.find(item => item.id === id) : null;
+  const indexed = id ? (await findIndexedStories(env.DB, [id])).get(id) : null;
+  const story = id ? (indexed && isRegional(indexed) ? indexed : stories.find(item => item.id === id)) : null;
   const storyState = story ? (story.cat === 2 ? 'ap' : 'ts') : null;
   const state = storyState ?? (['ap', 'ts'].includes(requestedState) ? requestedState : 'all');
   const missing = Boolean(detailPath && !story);
@@ -126,10 +127,11 @@ async function renderRegionalNews(url, env, head) {
     return `<p class="regional-meta"><span>${region(item)}</span>${time}${item.sourceReport ? ` <span aria-hidden="true">·</span> ${labels.reported}` : ''}</p>`;
   };
 
-  const filtered = state === 'all' ? stories : stories.filter(item => item.cat === (state === 'ap' ? 2 : 3));
-  const lastPage = Math.max(1, Math.ceil(filtered.length / regionalPageSize));
+  const categories = state === 'all' ? [2, 3] : [state === 'ap' ? 2 : 3];
   const requested = Number(url.searchParams.get('page'));
-  const page = Number.isInteger(requested) ? Math.min(lastPage, Math.max(1, requested)) : 1;
+  const archive = detailPath ? { page: Number.isSafeInteger(requested) ? Math.max(1, requested) : 1 }
+    : await archivedNewsPage(env.DB, categories, stories.filter(item => categories.includes(item.cat)), regionalPageSize, requested);
+  const { page, lastPage } = archive;
   const language = escapeHtml(regionalUrl({ id, lang: lang === 'te' ? 'en' : 'te', state, page }));
   const back = escapeHtml(regionalUrl({ lang, state, page }));
 
@@ -140,14 +142,14 @@ async function renderRegionalNews(url, env, head) {
     const sources = story.sources.filter(([, href]) => sourceLink(href)).map(([label, href]) =>
       `<li><a href="${escapeHtml(href)}" rel="noopener noreferrer" target="_blank">${escapeHtml(label)}</a></li>`).join('');
     content = `<a class="regional-back" href="${back}">${labels.back}</a><article class="regional-article">${metadata(story)}
-      <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(photos.get(story.id), labels, i)}
+      <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(story.photo ?? photos.get(story.id), labels, i)}
       <div class="regional-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
       <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
       <section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section></article>`;
   } else {
     const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
-    const cards = filtered.slice((page - 1) * regionalPageSize, page * regionalPageSize).map(item => {
-      const photo = photos.get(item.id);
+    const cards = archive.stories.map(item => {
+      const photo = item.photo ?? photos.get(item.id);
       const image = photo ? `<div class="regional-card-photo">${regionalImage(photo, '', true)}<span>${regionalPhotoLabel(photo, labels)}</span></div>` : '';
       return `<article class="regional-card"><a href="${escapeHtml(regionalUrl({ id: item.id, lang, state, page }))}">
         ${image}<div class="regional-card-copy">

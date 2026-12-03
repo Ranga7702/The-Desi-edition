@@ -49,8 +49,10 @@ async function analyticsReport(env, days) {
     env.DB.prepare('SELECT path, count(*) AS views FROM analytics_views WHERE day BETWEEN ? AND ? GROUP BY path ORDER BY views DESC, path LIMIT 10').bind(start,end),
   ]);
   const byDay = new Map(timeline.results.map(row => [row.day,row.views]));
-  const rows = env.BUCKET && top.results.some(row=>row.path.includes('x-')) ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : [];
-  const titles = new Map((rows ?? []).filter(row=>row.status==='published').map(row=>[row.id,row.title[0]]));
+  const ids = [...new Set(top.results.map(row => row.path.match(/x-[a-f0-9]{32}$/)?.[0]).filter(Boolean))];
+  const indexed = await findIndexedStories(env.DB, ids);
+  const rows = env.BUCKET && ids.some(id => !indexed.has(id)) ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : [];
+  const titles = new Map([...(rows ?? []).filter(row=>row.status==='published'), ...indexed.values()].map(row=>[row.id,row.title[0]]));
   return {
     ...totals.results[0],
     timeline: days.map(day=>({day,views:byDay.get(day)??0})),

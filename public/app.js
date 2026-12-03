@@ -14,6 +14,7 @@ const te = {
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
  'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'From the linked source':'అనుసంధానించిన వార్తా మూలం ఆధారంగా',
+ 'Older stories':'పాత కథనాలు', 'Newer stories':'కొత్త కథనాలు',
  'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
@@ -113,6 +114,10 @@ if (!prefs.area) {
 }
 const usSectionNames = ['us-immigration', 'indians-in-america'];
 const initialSection = usSectionNames.indexOf(new URLSearchParams(location.search).get('section'));
+const initialNewsPage = Number(new URLSearchParams(location.search).get('news-page'));
+let usArchive = null;
+let usMore = [];
+const storyRequests = new Set();
 let filter=initialSection === -1 ? 'all' : initialSection, queue=[], chapter=0, speech, speed=1;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
@@ -139,10 +144,10 @@ const visibleStories = (includeOtherStates = false) => orderByLocation([
  ...publishedStories.filter(story => !story.regional || (filter === 'all' && story.featured === true)), ...editionStories,
 ], includeOtherStates);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
-function sectionHref(category) {
+function sectionHref(category, page = 1) {
  const state = {2: 'ap', 3: 'ts'}[category];
  if (state) return '/ap-ts?state=' + state + (prefs.lang === 'te' ? '&lang=te' : '');
- return '/?section=' + usSectionNames[category];
+ return '/?section=' + usSectionNames[category] + (page > 1 ? '&news-page=' + page : '');
 }
 function trackReaderPage() {
  const path = isDemoEdition ? '/demo-edition' : usSectionNames[filter] ? sectionHref(filter) : '/';
@@ -171,18 +176,25 @@ function render(){
   return `<button data-filter="${category}" class="${active ? 'active' : ''}">${t(label)}</button>`;
  }).join('');
  const editionFeed = isDemoEdition ? editionStories : visibleStories(filter === 1 || filter === 'all');
+ const olderEdition = usArchive?.category === filter ? usArchive : null;
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
+  : olderEdition ? orderByLocation(olderEdition.stories, true)
   : editionFeed.filter(story => matchesSection(story) && (filter !== 'all' || story.featured !== false));
  $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
  $('feed').classList.toggle('single',list.length===1);
  $('feed').classList.toggle('four-stories',list.length===4);
  $('feed').innerHTML = list.map(story => storyCard(story)).join('') ||
   '<p>'+t(filter==='saved'?'Saved stories will appear here.':'No stories match this section.')+'</p>';
+ const page = olderEdition?.page ?? 1;
+ const more = olderEdition ? page < olderEdition.lastPage : usMore[filter];
+ const newer = page > 1 ? `<a href="${sectionHref(filter, page-1)}">${t('Newer stories')}</a>` : '';
+ const older = more ? `<a href="${sectionHref(filter, page+1)}">${t('Older stories')}</a>` : '';
+ $('us-news-pages').innerHTML = isDemoEdition || (!newer && !older) ? '' : `<nav class="regional-pages">${newer}${older}</nav>`;
 
  renderLatestStories(list);
  renderLocationCoverage(list, area);
 
- const archive = isDemoEdition || filter === 'saved' ? []
+ const archive = isDemoEdition || filter === 'saved' || olderEdition ? []
   : orderByLocation(sampleStories).filter(matchesSection);
  $('story-archive').hidden = archive.length === 0;
  $('archive-feed').innerHTML = archive.map(story => storyCard(story, false)).join('');
@@ -256,7 +268,19 @@ function photoCredit(photo) {
  return '<figcaption>'+esc(localized(description))+' · <a href="'+esc(original)+'" target="_blank" rel="noopener">'+esc(author)+'</a> · '+licenseLabel+' · '+t('Resized')+'</figcaption>';
 }
 function storyRoute(){
- const s=stories.find(item=>'#'+item.id===location.hash);
+ const id = location.hash.slice(1);
+ const s=stories.find(item=>item.id===id);
+ if (!s && !isDemoEdition && /^x-[a-f0-9]{32}$/.test(id) && !storyRequests.has(id)) {
+  storyRequests.add(id);
+  fetch('/api/published-stories/'+id).then(async response => {
+   if (!response.ok) return;
+   const data = await response.json();
+   if (data.story && !stories.some(item=>item.id===id)) stories.unshift(data.story);
+   if (location.hash !== '#'+id) return;
+   if (data.url) location.assign(data.url + (prefs.lang === 'te' ? '?lang=te' : ''));
+   else if (!$('dialog').open) storyRoute();
+  }).catch(() => {}).finally(() => storyRequests.delete(id));
+ }
  if(!s || s.regional)return false;
  const editionDate = $('edition-date');
  const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
@@ -433,6 +457,8 @@ document.addEventListener('click',event=>{
    const section = usSectionNames[filter];
    if (section) url.searchParams.set('section', section);
    else url.searchParams.delete('section');
+   url.searchParams.delete('news-page');
+   usArchive = null;
    history.replaceState(null, '', url);
   }
   render();
@@ -482,10 +508,22 @@ if (!isDemoEdition) {
  fetch('/api/published-stories?scope=all').then(async response => {
   if (!response.ok) return;
   const data = await response.json();
-  if (!data.stories.length) return;
+  usMore = data.usMore ?? [];
   publishedStories.push(...data.stories);
-  stories.unshift(...data.stories);
+  const known = new Set(stories.map(story=>story.id));
+  stories.unshift(...data.stories.filter(story=>!known.has(story.id)));
   render();
   if (!$('dialog').open && !storyRoute()) trackReaderPage();
  }).catch(() => {});
+ if (initialSection >= 0 && Number.isSafeInteger(initialNewsPage) && initialNewsPage > 1) {
+  fetch('/api/published-stories?category='+initialSection+'&page='+initialNewsPage).then(async response => {
+   if (!response.ok) return;
+   const data = await response.json();
+   if (filter !== initialSection || !new URLSearchParams(location.search).has('news-page')) return;
+   usArchive = {...data, category:initialSection};
+   const known = new Set(stories.map(story=>story.id));
+   stories.unshift(...data.stories.filter(story=>!known.has(story.id)));
+   render();
+  }).catch(() => {});
+ }
 }

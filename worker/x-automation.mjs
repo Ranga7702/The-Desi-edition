@@ -2,9 +2,9 @@ const AUTOMATION_SETTINGS = 'automation/settings.json';
 const AUTOMATION_ARTICLES = 'automation/stories.json';
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
-const editionDay = () => new Intl.DateTimeFormat('en-CA', {
+const editionDay = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date());
+}).format(date);
 const dayKey = day => 'automation/imports/' + day + '.json';
 const automationError = (error, status) => json({ error }, status);
 const base64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
@@ -168,9 +168,15 @@ async function automationApi(request, url, env) {
   const path = url.pathname.slice('/api/automation/'.length);
   if (path === 'verification') return verifyDrafts(request, env);
   if (path === 'photo') return uploadNewsPhoto(request, env.BUCKET);
+  if (path === 'publication-status' && request.method === 'GET') {
+    return env.DB ? json(await hourlyPublicationStatus(env)) : automationError('Publication storage is unavailable.', 503);
+  }
   if (path === 'drafts' && request.method === 'GET') {
-    const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES);
-    return json({ day: editionDay(), stories: (rows ?? []).slice(0, 60).map(({ id, title, status }) => ({ id, title, status })) });
+    const [indexed, legacy] = await Promise.all([
+      indexedStories(env.DB, [0, 1, 2, 3], 60), readObject(env.BUCKET, AUTOMATION_ARTICLES),
+    ]);
+    const summary = ({ id, title, status }) => ({ id, title, status });
+    return json({ day: editionDay(), stories: [...indexed.map(summary), ...(legacy ?? []).slice(0, 60).map(summary)] });
   }
   if (request.method !== 'POST') return automationError('Use POST to update the editorial queue.', 405);
   if (request.headers.get('Origin') || !isJsonRequest(request)) {
@@ -186,14 +192,20 @@ async function automationApi(request, url, env) {
   } catch {
     return automationError('Send a valid draft batch.', 400);
   }
-  if (payload?.day !== editionDay()) return automationError('Use today’s edition date.', 400);
+  if (path === 'publish' && Number.isSafeInteger(payload?.hour)) {
+    const hour = currentNewsHour();
+    if (payload.hour < hour - 1 || payload.hour > hour || payload.day !== editionDay(new Date(payload.hour * 3600000))) {
+      return automationError('Use the edition date and hour returned for this run.', 400);
+    }
+  } else if (payload?.day !== editionDay()) return automationError('Use today’s edition date.', 400);
   const imported = await readObject(env.BUCKET, dayKey(payload.day));
-  if (path === 'publish' || sourceReport) return publishScheduledStories(env.BUCKET, payload, imported, sourceReport);
+  if (path === 'publish' || sourceReport) return publishScheduledStories(env, payload, imported, sourceReport);
   const articles = await normalizeDrafts(payload.drafts, payload.day, imported);
   if (!articles) return automationError('Supply bilingual drafts with reliable fact sources and any X leads used.', 400);
+  const indexed = await findIndexedStories(env.DB, articles.map(article => article.id));
   return editArticles(env.BUCKET, rows => {
     const inserted = [];
-    const seen = new Set(rows.map(row => row.id));
+    const seen = new Set([...indexed.keys(), ...rows.map(row => row.id)]);
     for (const article of articles) {
       if (seen.has(article.id)) continue;
       rows.unshift(article);
@@ -241,10 +253,10 @@ async function editorAutomation(request, url, env) {
     await writeObject(bucket, AUTOMATION_SETTINGS, { ...encrypted, accounts });
     return json({ configured: true, accounts });
   }
-  return actOnDraft(bucket, payload);
+  return actOnDraft(env, payload);
 }
 
-async function actOnDraft(bucket, payload) {
+async function actOnDraft(env, payload) {
   const action = payload?.action;
   if (!['approve', 'publish', 'dismiss', 'unpublish'].includes(action)
     || !/^x-[a-f0-9]{32}$/.test(payload?.id ?? '')) return automationError('Choose a valid draft.', 400);
@@ -252,7 +264,9 @@ async function actOnDraft(bucket, payload) {
     return automationError('Add a short note about the sources you checked.', 400);
   }
 
-  return editArticles(bucket, stories => {
+  const indexed = await indexedStoryAction(env.DB, payload.id, action);
+  if (indexed) return indexed;
+  return editArticles(env.BUCKET, stories => {
     const item = stories.find(row => row.id === payload.id);
     if (!item) return automationError('Draft not found.', 404);
     if (action === 'publish' && item.status === 'approved') {
@@ -276,9 +290,15 @@ async function actOnDraft(bucket, payload) {
 async function reviewQueue(request, env) {
   if (request.method !== 'GET') return automationError('Use GET to load the approval queue.', 405);
   if (!env.BUCKET) return automationError('Editorial storage is unavailable.', 503);
-  const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES) ?? [];
-  const queue = rows.filter(article => ['review', 'approved', 'needs-review'].includes(article.status));
-  const published = rows.filter(article => article.status === 'published').slice(0, 15);
+  const categories = [0, 1, 2, 3];
+  const [legacy, indexed, unpublished] = await Promise.all([
+    readObject(env.BUCKET, AUTOMATION_ARTICLES), indexedStories(env.DB, categories, 15),
+    indexedStories(env.DB, categories, 15, 0, false),
+  ]);
+  const rows = legacy ?? [];
+  const queue = [...unpublished.map(article => ({ ...article, status: 'approved' })),
+    ...rows.filter(article => ['review', 'approved', 'needs-review'].includes(article.status))];
+  const published = [...indexed, ...rows.filter(article => article.status === 'published')].sort(archiveSort).slice(0, 15);
   return json({ queue, published });
 }
 
@@ -347,32 +367,58 @@ const earlierStoryLocations = {
   'x-5c930ee9ae815a99ba9feead50e348c3': {state:'IL', metro:'chicago'},
 };
 
-async function publishedAutomationStories(env, includeRegional = false) {
+function publicUsStory({ id, cat, title, summary, body, why, sources, publishedOn, location, featured, photo, sourceReport }) {
+  return { id, cat, title, summary, body, why, sources, publishedOn, featured, sourceReport,
+    ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
+      photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
+    location: storyLocation(location ?? earlierStoryLocations[id]) };
+}
+
+async function publishedAutomationStory(env, id) {
+  const indexed = (await findIndexedStories(env.DB, [id])).get(id);
+  const legacy = !indexed && env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
+  const story = indexed ?? legacy?.find(article => article.status === 'published' && article.id === id);
+  if (!story) return automationError('Story unavailable.', 404);
+  if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
+  return json({ story: publicUsStory(story) });
+}
+
+async function publishedAutomationStories(env, query) {
+  const includeRegional = query.get('scope') === 'all';
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const published = (rows ?? []).filter(article => article.status === 'published');
-  const regional = includeRegional ? publishedRegionalStories(published) : [];
+  const regional = publishedRegionalStories(published);
   const regionalIds = new Set(regional.map(article => article.id));
-  const homepage = published.filter(article => article.publication !== 'regional' && !regionalIds.has(article.id))
-    .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn));
-  const entries = includeRegional
-    ? [0, 1, 2, 3].flatMap(cat => homepage.filter(article => article.cat === cat).slice(0, scheduledEditionLimit))
-    : homepage.slice(0, 50);
-  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured, photo, sourceReport }) =>
-    ({ id, cat, title, summary, body, why, sources, publishedOn, featured, sourceReport,
-      ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
-        photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
-      location: storyLocation(location ?? earlierStoryLocations[id]) }));
-  if (includeRegional) {
-    const photos = selectRegionalPhotos(regional);
-    const previews = [2, 3].flatMap(cat => regional.filter(article => article.cat === cat).slice(0, scheduledEditionLimit));
-    stories.push(...previews.map(article => {
-      const { id, cat, title, summary, publishedOn, featured, sourceReport } = article;
-      const photo = photos.get(id);
-      return { id, cat, title, summary, publishedOn, featured, sourceReport, regional: true, ...(photo && {
-        img: photo.file,
-        imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
-      }) };
-    }));
+  const homepage = published.filter(article => article.publication !== 'regional' && !regionalIds.has(article.id));
+  const category = query.get('category');
+  if (category === '0' || category === '1') {
+    const cat = Number(category);
+    const result = await archivedNewsPage(env.DB, [cat], homepage.filter(story => story.cat === cat), usNewsPageSize, Number(query.get('page')));
+    return json({ ...result, stories: result.stories.map(publicUsStory) });
   }
-  return json({ stories });
+  if (!includeRegional) {
+    const indexed = await indexedStories(env.DB, [0, 1], 50);
+    return json({ stories: [...indexed, ...homepage].sort(archiveSort).slice(0, 50).map(publicUsStory) });
+  }
+  const indexed = await Promise.all([0, 1, 2, 3].map(cat => indexedStories(env.DB, [cat], usNewsPageSize + 1)));
+  const stories = [];
+  const usMore = [];
+  const photos = selectRegionalPhotos(regional);
+  for (const [cat, entries] of indexed.entries()) {
+    const legacy = (cat < 2 ? homepage : published).filter(story => story.cat === cat);
+    const latest = [...entries, ...legacy].sort(archiveSort);
+    if (cat < 2) usMore[cat] = latest.length > usNewsPageSize;
+    for (const article of latest.slice(0, usNewsPageSize)) {
+      if (!isRegional(article) || !validStoryBody(article.body)) {
+        stories.push(publicUsStory(article));
+        continue;
+      }
+      const { id, title, summary, publishedOn, featured, sourceReport } = article;
+      const photo = article.photo ?? photos.get(id);
+      stories.push({ id, cat, title, summary, publishedOn, featured, sourceReport, regional: true, ...(photo && {
+        img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
+      }) });
+    }
+  }
+  return json({ stories, usMore });
 }

@@ -39,7 +39,7 @@ const regionalPhotos = Object.fromEntries(photos.map(({id, ...photo}) => {
 }));
 const locationData = assets['/locations.js'].content;
 assets['/app.js'].content = locationData + '\n' + assets['/app.js'].content;
-const workerFiles = ['worker/index.mjs', 'worker/x-automation.mjs', 'worker/scheduled-publication.mjs', 'worker/regional-news.mjs', 'worker/analytics.mjs'];
+const workerFiles = ['worker/index.mjs', 'worker/x-automation.mjs', 'worker/scheduled-publication.mjs', 'worker/news-archive.mjs', 'worker/regional-news.mjs', 'worker/analytics.mjs'];
 const worker = [locationData, ...await Promise.all(workerFiles.map(file => readFile(file, 'utf8')))].join('\n');
 const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};\nconst regionalPhotos = ${JSON.stringify(regionalPhotos)};`;
 await mkdir('dist/server', { recursive: true });

@@ -64,7 +64,11 @@ export default {
     if (url.pathname === '/admin/analytics' || url.pathname === '/admin/analytics/') return serveAnalyticsDashboard(request, url, env);
     if (url.pathname.startsWith('/api/automation/')) return automationApi(request, url, env);
     if (url.pathname === '/api/published-stories' && request.method === 'GET') {
-      return publishedAutomationStories(env, url.searchParams.get('scope') === 'all');
+      return publishedAutomationStories(env, url.searchParams);
+    }
+    const storyId = url.pathname.slice('/api/published-stories/'.length);
+    if (url.pathname.startsWith('/api/published-stories/') && articleId.test(storyId) && request.method === 'GET') {
+      return publishedAutomationStory(env, storyId);
     }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
     const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);

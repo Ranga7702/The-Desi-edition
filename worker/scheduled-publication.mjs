@@ -1,4 +1,3 @@
-const scheduledEditionLimit = 70;
 const newsPhotoLimit = 650 * 1024;
 const newsPhotoKey = /^[a-f0-9]{64}$/;
 const newsPhotoObject = key => `news-photos/${key}.jpg`;
@@ -84,8 +83,14 @@ async function scheduledStoryPhoto(bucket, photo) {
   };
 }
 
-async function publishScheduledStories(bucket, payload, imported, sourceReport = false) {
+async function publishScheduledStories(env, payload, imported, sourceReport = false) {
+  if (!env.DB) return automationError('Publication storage is unavailable.', 503);
   const { day, stories } = payload;
+  const now = currentNewsHour();
+  const hour = sourceReport ? null : (payload.hour ?? now);
+  if (!sourceReport && (!Number.isInteger(hour) || hour < now - 1 || hour > now)) {
+    return automationError('Use the hour returned by the publication status endpoint.', 400);
+  }
   const articles = await normalizeDrafts(stories, day, imported);
   if (!articles?.length || !articles.every((article, i) => {
     const story = stories[i];
@@ -95,47 +100,66 @@ async function publishScheduledStories(bucket, payload, imported, sourceReport =
   })) return automationError(sourceReport ? 'Send up to five complete bilingual reports with source links.'
     : 'Send up to five complete bilingual, source-checked stories with photos.', 400);
 
-  const photos = sourceReport ? [] : await Promise.all(stories.map(story => scheduledStoryPhoto(bucket, story.photo)));
+  const photos = sourceReport ? [] : await Promise.all(stories.map(story => scheduledStoryPhoto(env.BUCKET, story.photo)));
   if (!sourceReport && photos.includes(null)) return automationError('Every story needs an uploaded photo, bilingual caption, and photo credit and license links.', 400);
 
-  return editArticles(bucket, rows => {
-    const existing = new Map(rows.map(article => [article.id, article]));
-    const usedFiles = new Set(rows.flatMap(article => article.photo?.file ? [article.photo.file] : []));
-    const usedOriginals = new Set([...rows.flatMap(article => article.photo ? [article.photo] : []),
-      ...Object.values(regionalPhotos)].filter(photo => photo.sourceUrl).map(photo => canonicalSource(photo.sourceUrl)));
-    let count = rows.filter(article => article.scheduledEdition === day).length;
-    const published = [];
-    const alreadyPublished = [];
-    const skipped = [];
-    for (const [i, article] of articles.entries()) {
-      const prior = existing.get(article.id);
-      const photo = photos[i];
-      const original = photo && canonicalSource(photo.sourceUrl);
-      const photoReused = photo && (usedFiles.has(photo.file) || usedOriginals.has(original));
-      if (prior?.scheduledEdition === day && prior.status === 'published') {
-        alreadyPublished.push(article.id);
-      } else if (prior || count >= scheduledEditionLimit || photoReused) {
-        const reason = prior ? 'existing-story' : count >= scheduledEditionLimit ? 'edition-full' : 'photo-already-used';
-        skipped.push({ id: article.id, reason });
-      } else {
-        const { featured, verificationNote } = stories[i];
-        Object.assign(article, {
-          status: 'published', publishedOn: day, scheduledEdition: day,
-          publication: isRegional(article) ? 'regional' : 'homepage', featured,
-          ...(sourceReport ? { sourceReport: true } : {
-            photo, verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date().toISOString() },
-          }),
-        });
-        rows.unshift(article);
-        existing.set(article.id, article);
-        if (photo) {
-          usedFiles.add(photo.file);
-          usedOriginals.add(original);
-        }
-        published.push({ id: article.id, cat: article.cat, url: isRegional(article) ? `/ap-ts/${article.id}` : `/#${article.id}` });
-        count++;
-      }
+  const legacy = await readObject(env.BUCKET, AUTOMATION_ARTICLES) ?? [];
+  const existing = new Map(legacy.map(article => [article.id, article]));
+  const usedFiles = new Set(legacy.flatMap(article => article.photo?.file ? [article.photo.file] : []));
+  const usedOriginals = new Set([...legacy.flatMap(article => article.photo ? [article.photo] : []),
+    ...Object.values(regionalPhotos)].filter(photo => photo.sourceUrl).map(photo => canonicalSource(photo.sourceUrl)));
+  const published = [];
+  const alreadyPublished = [];
+  const skipped = [];
+  const pending = [];
+  const publishedAt = Date.now();
+  for (const [i, article] of articles.entries()) {
+    const { id } = article;
+    const prior = existing.get(id);
+    const photo = photos[i];
+    const original = photo ? canonicalSource(photo.sourceUrl) : null;
+    if (prior?.scheduledEdition === day && prior.status === 'published') {
+      alreadyPublished.push(id);
+    } else if (prior || (photo && (usedFiles.has(photo.file) || usedOriginals.has(original)))) {
+      skipped.push({ id, reason: prior ? 'existing-story' : 'photo-already-used' });
+    } else {
+      const { featured, verificationNote } = stories[i];
+      Object.assign(article, {
+        status: 'published', publishedOn: day, scheduledEdition: day,
+        publication: isRegional(article) ? 'regional' : 'homepage', featured,
+        ...(sourceReport ? { sourceReport: true } : {
+          photo, verification: { by: 'automation', note: verificationNote.trim(), checkedAt: new Date(publishedAt).toISOString() },
+        }),
+      });
+      pending.push({ article, original });
     }
-    return { published, alreadyPublished, skipped, remaining: scheduledEditionLimit - count };
-  });
+  }
+  const scope = sourceReport ? 'edition_day = ? AND run_hour IS NULL' : 'run_hour = ?';
+  const slot = sourceReport ? day : hour;
+  const legacySourceCount = sourceReport ? legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length : 0;
+  const limit = sourceReport ? Math.max(0, 70 - legacySourceCount) : hourlyStoryLimit;
+  const countSql = `SELECT count(*) AS total FROM scheduled_news WHERE ${scope}`;
+  const insert = env.DB.prepare(`INSERT OR IGNORE INTO scheduled_news
+    (id, category, edition_day, run_hour, published_at, photo_file, photo_original, article)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (${countSql}) < ? RETURNING id`);
+  const countForSlot = env.DB.prepare(countSql).bind(slot);
+  const results = await env.DB.batch([...pending.map(({ article, original }) => insert.bind(
+    article.id, article.cat, day, hour, publishedAt, article.photo?.file ?? null, original, JSON.stringify(article), slot, limit,
+  )), countForSlot]);
+  const count = results.pop().results[0].total;
+  const processed = new Set();
+  for (const [i, { article }] of pending.entries()) {
+    const { id, cat } = article;
+    if (results[i].results.length) {
+      published.push({ id, cat, url: isRegional(article) ? `/ap-ts/${id}` : `/#${id}` });
+      processed.add(id);
+      continue;
+    }
+    const prior = await env.DB.prepare('SELECT edition_day, visible FROM scheduled_news WHERE id = ?').bind(id).first();
+    if (prior?.edition_day === day && prior.visible && !processed.has(id)) alreadyPublished.push(id);
+    else if (!processed.has(id)) skipped.push({ id, reason: prior ? 'existing-story'
+      : count >= limit ? (sourceReport ? 'edition-full' : 'hour-full') : 'photo-already-used' });
+    processed.add(id);
+  }
+  return json({ published, alreadyPublished, skipped, hour, remaining: limit - count });
 }
