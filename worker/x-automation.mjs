@@ -167,6 +167,7 @@ async function automationApi(request, url, env) {
   if (!env.BUCKET) return automationError('Automation storage is unavailable.', 503);
   const path = url.pathname.slice('/api/automation/'.length);
   if (path === 'verification') return verifyDrafts(request, env);
+  if (path === 'photo') return uploadNewsPhoto(request, env.BUCKET);
   if (path === 'drafts' && request.method === 'GET') {
     const rows = await readObject(env.BUCKET, AUTOMATION_ARTICLES);
     return json({ day: editionDay(), stories: (rows ?? []).slice(0, 60).map(({ id, title, status }) => ({ id, title, status })) });
@@ -176,7 +177,7 @@ async function automationApi(request, url, env) {
     return automationError('Use the scheduled editorial service.', 403);
   }
   if (path === 'import') return importDailyPosts(env);
-  if (path !== 'drafts') return automationError('Automation route not found.', 404);
+  if (path !== 'drafts' && path !== 'publish') return automationError('Automation route not found.', 404);
 
   let payload;
   try {
@@ -184,8 +185,9 @@ async function automationApi(request, url, env) {
   } catch {
     return automationError('Send a valid draft batch.', 400);
   }
-  if (payload?.day !== editionDay()) return automationError('Use today’s import date.', 400);
+  if (payload?.day !== editionDay()) return automationError('Use today’s edition date.', 400);
   const imported = await readObject(env.BUCKET, dayKey(payload.day));
+  if (path === 'publish') return publishScheduledStories(env.BUCKET, payload, imported);
   const articles = await normalizeDrafts(payload.drafts, payload.day, imported);
   if (!articles) return automationError('Supply bilingual drafts with reliable fact sources and any X leads used.', 400);
   return editArticles(env.BUCKET, rows => {
@@ -352,18 +354,20 @@ async function publishedAutomationStories(env, includeRegional = false) {
   const homepage = published.filter(article => article.publication !== 'regional' && !regionalIds.has(article.id))
     .sort((first, second) => second.publishedOn.localeCompare(first.publishedOn));
   const entries = includeRegional
-    ? [0, 1, 2, 3].flatMap(cat => homepage.filter(article => article.cat === cat).slice(0, 50))
+    ? [0, 1, 2, 3].flatMap(cat => homepage.filter(article => article.cat === cat).slice(0, scheduledEditionLimit))
     : homepage.slice(0, 50);
-  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured }) =>
+  const stories = entries.map(({ id, cat, title, summary, body, why, sources, publishedOn, location, featured, photo }) =>
     ({ id, cat, title, summary, body, why, sources, publishedOn, featured,
+      ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
+        photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
       location: storyLocation(location ?? earlierStoryLocations[id]) }));
   if (includeRegional) {
     const photos = selectRegionalPhotos(regional);
-    const previews = [2, 3].flatMap(cat => regional.filter(article => article.cat === cat).slice(0, regionalPageSize));
+    const previews = [2, 3].flatMap(cat => regional.filter(article => article.cat === cat).slice(0, scheduledEditionLimit));
     stories.push(...previews.map(article => {
-      const { id, cat, title, summary, publishedOn } = article;
+      const { id, cat, title, summary, publishedOn, featured } = article;
       const photo = photos.get(id);
-      return { id, cat, title, summary, publishedOn, regional: true, ...(photo && {
+      return { id, cat, title, summary, publishedOn, featured, regional: true, ...(photo && {
         img: photo.file,
         imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
       }) };

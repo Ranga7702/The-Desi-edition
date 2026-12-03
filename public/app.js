@@ -12,7 +12,7 @@ const te = {
  'Could not detect your area. Choose an area from the list.':'మీ ప్రాంతాన్ని గుర్తించలేకపోయాం. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
  'No stories match this section.':'ఈ విభాగంలో కథనాలు లేవు.',
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
- 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
+ 'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'From X':'ఎక్స్‌లో వార్తలు','Original X post':'ఎక్స్‌లో అసలు పోస్ట్','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Sources':'మూలాలు','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
@@ -134,7 +134,9 @@ function orderByLocation(list, includeOtherStates = false) {
  return list.filter(story => includeOtherStates || localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
 }
 const matchesSection = story => filter === 'all' || story.cat === filter || story.alsoTopic === filter;
-const visibleStories = (includeOtherStates = false) => orderByLocation([...publishedStories.filter(story => !story.regional), ...editionStories], includeOtherStates);
+const visibleStories = (includeOtherStates = false) => orderByLocation([
+ ...publishedStories.filter(story => !story.regional || (filter === 'all' && story.featured === true)), ...editionStories,
+], includeOtherStates);
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function sectionHref(category) {
  const state = {2: 'ap', 3: 'ts'}[category];
@@ -259,7 +261,8 @@ function storyRoute(){
  const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
  const date = articleDay ? ' · ' + formatEditionDate(articleDay) : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
- const photo = s.img ? '<figure class="story-photo"><img src="/'+s.img+'" alt="">'+photoCredit(s.photo)+'</figure>' : '';
+ const photo = s.img ? '<figure class="story-photo"><img src="/'+esc(s.img)+'" alt="'+esc(s.photo ? localized(s.photo[0]) : '')+'">'
+  +(s.imageLabel ? '<p class="story-image-label">'+t(s.imageLabel)+'</p>' : '')+photoCredit(s.photo)+'</figure>' : '';
  const sources = s.xPost ? [[t('Original X post'), s.xPost], ...s.sources] : s.sources;
  const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
  const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');

@@ -10,7 +10,7 @@ const regionalCopy = {
     read: 'Read full story', back: 'Back to stories', why: 'Why it matters', sources: 'Sources',
     older: 'Older stories', newer: 'Newer stories', empty: 'Verified stories will appear here as they are published.',
     missing: 'Story unavailable', sections: 'Filter by state', pages: 'More stories', alternate: 'తెలుగు',
-    filePhoto: 'File photo', illustrativePhoto: 'Illustrative photo', generatedPhoto: 'AI illustration',
+    eventPhoto: 'Event photo', filePhoto: 'File photo', illustrativePhoto: 'Illustrative photo', generatedPhoto: 'AI illustration',
     resized: 'Resized for display', cropped: 'Cropped and resized',
   },
   te: {
@@ -18,7 +18,7 @@ const regionalCopy = {
     read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?', sources: 'వార్తా మూలాలు',
     older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'ధ్రువీకరించిన కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
     missing: 'కథనం అందుబాటులో లేదు', sections: 'రాష్ట్రాన్ని ఎంచుకోండి', pages: 'మరిన్ని కథనాలు', alternate: 'English',
-    filePhoto: 'పాత చిత్రం', illustrativePhoto: 'ప్రతీకాత్మక చిత్రం', generatedPhoto: 'ఏఐ దృశ్యచిత్రం',
+    eventPhoto: 'కార్యక్రమ దృశ్యం', filePhoto: 'పాత చిత్రం', illustrativePhoto: 'ప్రతీకాత్మక చిత్రం', generatedPhoto: 'ఏఐ దృశ్యచిత్రం',
     resized: 'ప్రదర్శన కోసం పరిమాణం మార్చాం', cropped: 'కత్తిరించి పరిమాణం మార్చాం',
   },
 };
@@ -56,7 +56,7 @@ function selectRegionalPhotos(stories) {
   const selected = new Map();
   const available = new Set(Object.keys(regionalPhotos).filter(id => !regionalPhotos[id].storyId));
   for (const story of stories) {
-    const assigned = assignedRegionalPhotos.get(story.id);
+    const assigned = story.photo ?? assignedRegionalPhotos.get(story.id);
     if (assigned) {
       selected.set(story.id, assigned);
       continue;
@@ -78,6 +78,7 @@ function regionalImage(photo, description, lazy = false) {
 
 function regionalPhotoLabel(photo, labels) {
   if (photo.generated) return labels.generatedPhoto;
+  if (photo.kind === 'event') return labels.eventPhoto;
   return photo.illustrative ? labels.illustrativePhoto : labels.filePhoto;
 }
 

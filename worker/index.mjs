@@ -81,6 +81,7 @@ export default {
     }
 
     const head = method === 'HEAD';
+    if (url.pathname.startsWith('/news-photo/')) return serveNewsPhoto(url.pathname, env.BUCKET, head);
     if (url.pathname === '/ap-ts' || url.pathname.startsWith('/ap-ts/')) {
       return renderRegionalNews(url, env, head);
     }
