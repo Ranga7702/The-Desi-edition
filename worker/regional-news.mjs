@@ -160,10 +160,10 @@ async function renderRegionalNews(url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=regional-photos"></head><body>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=regional-photos">${missing?'':'<script defer src="/analytics.js"></script>'}</head><body>
     <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
     <a class="brand" href="/">The Desi Edition<span>.</span></a></header>
-    <main class="wrap regional-main${story ? ' regional-detail' : ''}">${content}</main>
+    <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>
     <footer class="wrap"><a href="/">The Desi Edition.</a></footer></body></html>`;
   return new Response(head ? null : html, { status: missing ? 404 : 200, headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',

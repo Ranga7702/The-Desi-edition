@@ -141,6 +141,10 @@ function sectionHref(category) {
  if (state) return '/ap-ts?state=' + state + (prefs.lang === 'te' ? '&lang=te' : '');
  return '/?section=' + usSectionNames[category];
 }
+function trackReaderPage() {
+ const path = isDemoEdition ? '/demo-edition' : usSectionNames[filter] ? sectionHref(filter) : '/';
+ window.desiPageView?.(path);
+}
 function formatEditionDate(day) {
  return new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US', {
   dateStyle:'long', timeZone:'UTC'
@@ -250,7 +254,7 @@ function photoCredit(photo) {
 }
 function storyRoute(){
  const s=stories.find(item=>'#'+item.id===location.hash);
- if(!s || s.regional)return;
+ if(!s || s.regional)return false;
  const editionDate = $('edition-date');
  const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
  const date = articleDay ? ' · ' + formatEditionDate(articleDay) : '';
@@ -260,6 +264,8 @@ function storyRoute(){
  const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
  const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');
  open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+article+'<h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p><h3>'+t('Sources')+'</h3><ul>'+sources.map(([label,url])=>'<li>'+sourceAnchor(label,url)+'</li>').join('')+'</ul></article>');
+ window.desiPageView?.((isDemoEdition ? '/demo-edition' : '/') + '#' + s.id);
+ return true;
 }
 function locationOptions() {
  const option = (value,label) => `<option value="${value}">${esc(label)}</option>`;
@@ -426,6 +432,7 @@ document.addEventListener('click',event=>{
    history.replaceState(null, '', url);
   }
   render();
+  trackReaderPage();
  }
  if(b.dataset.save){const id=b.dataset.save;saved=saved.includes(id)?saved.filter(item=>item!==id):[...saved,id];save('edition-saved',saved);render();document.querySelector('[data-save="'+id+'"]')?.focus()}
  if (b.hasAttribute('data-story-language')) {
@@ -446,14 +453,26 @@ $('edition').onclick=$('prefs').onclick=preferences;
 $('play').onclick=player;
 $('desk').onclick=desk;
 $('close').onclick=()=>$('dialog').close();
-$('dialog').addEventListener('close',()=>{if(stories.some(s=>'#'+s.id===location.hash))history.replaceState(null,'',location.pathname+location.search)});
-addEventListener('hashchange',()=>{if(location.hash)storyRoute();else if($('dialog').open)$('dialog').close()});
+$('dialog').addEventListener('close',()=>{
+ if(stories.some(s=>'#'+s.id===location.hash)) {
+  history.replaceState(null,'',location.pathname+location.search);
+  trackReaderPage();
+ }
+});
+addEventListener('hashchange',()=>{
+ if(location.hash)storyRoute();
+ else {
+  if($('dialog').open)$('dialog').close();
+  trackReaderPage();
+ }
+});
 $('wave').innerHTML=[12,21,15,35,49,77,59,33,64,102,137,88,54,81,40,61,52,30,39,22,14,21,10].map(h=>'<i style="height:'+h+'px"></i>').join('');
 if (isDemoEdition) {
  $('demo-edition-link').setAttribute('aria-current', 'page');
  $('reader-main').insertBefore($('news'), $('briefing'));
 }
-render();storyRoute();
+render();
+if (!storyRoute() && (!location.hash || isDemoEdition)) trackReaderPage();
 if (!isDemoEdition) {
  refreshBrowserLocation().catch(() => {});
  fetch('/api/published-stories?scope=all').then(async response => {
@@ -463,6 +482,6 @@ if (!isDemoEdition) {
   publishedStories.push(...data.stories);
   stories.unshift(...data.stories);
   render();
-  if (!$('dialog').open) storyRoute();
+  if (!$('dialog').open && !storyRoute()) trackReaderPage();
  }).catch(() => {});
 }

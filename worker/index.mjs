@@ -60,6 +60,8 @@ function renderHomepageMasthead(body) {
 export default {
   fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/analytics/view') return recordAnalyticsView(request, url, env);
+    if (url.pathname === '/admin/analytics' || url.pathname === '/admin/analytics/') return serveAnalyticsDashboard(request, url, env);
     if (url.pathname.startsWith('/api/automation/')) return automationApi(request, url, env);
     if (url.pathname === '/api/published-stories' && request.method === 'GET') {
       return publishedAutomationStories(env, url.searchParams.get('scope') === 'all');
