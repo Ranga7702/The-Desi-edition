@@ -145,7 +145,7 @@ async function renderRegionalNews(url, env, head) {
       <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(story.photo ?? photos.get(story.id), labels, i)}
       <div class="regional-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
       <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
-      <section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section></article>`;
+      ${sources ? `<section class="regional-sources"><h2>${labels.sources}</h2><ul>${sources}</ul></section>` : ''}</article>`;
   } else {
     const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
     const cards = archive.stories.map(item => {

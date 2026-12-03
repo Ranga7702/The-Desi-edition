@@ -66,6 +66,11 @@ async function serveNewsPhoto(path, bucket, head) {
 }
 
 const containsTelugu = value => /[\u0c00-\u0c7f]/u.test(value);
+const discoveryPublisher = /(^|\.)(indiatimes\.com|thehindu\.com|hindustantimes\.com|indianexpress\.com|financialexpress\.com|newindianexpress\.com|tribuneindia\.com|freepressjournal\.in|mid-day\.com)$/i;
+
+function publicNewsCitation(href) {
+  return sourceLink(href) && !discoveryPublisher.test(new URL(href).hostname.replace(/\.$/, ''));
+}
 
 async function scheduledStoryPhoto(bucket, photo) {
   if (typeof photo?.key !== 'string' || !newsPhotoKey.test(photo.key)
@@ -99,6 +104,10 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
       && (!story.location || (article.cat === 1 && article.location));
   })) return automationError(sourceReport ? 'Send up to five complete bilingual reports with source links.'
     : 'Send up to five complete bilingual, source-checked stories with photos.', 400);
+
+  if (!sourceReport && articles.some(article => article.sources.some(([, href]) => !publicNewsCitation(href)))) {
+    return automationError('Use public citations outside the ten discovery publishers.', 400);
+  }
 
   const photos = sourceReport ? [] : await Promise.all(stories.map(story => scheduledStoryPhoto(env.BUCKET, story.photo)));
   if (!sourceReport && photos.includes(null)) return automationError('Every story needs an uploaded photo, bilingual caption, and photo credit and license links.', 400);
