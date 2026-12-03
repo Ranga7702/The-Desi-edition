@@ -150,7 +150,6 @@ function render(){
  document.documentElement.lang=prefs.lang;
  const editionDate = $('edition-date');
  editionDate.textContent = formatEditionDate(editionDate.dateTime);
- $('account').href=prefs.lang==='te'?'/login?lang=te':'/login';
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  const area = selectedLocation(prefs.area);
  $('metro').textContent = area.label;
@@ -175,9 +174,6 @@ function render(){
 
  renderLatestStories(list);
  renderLocationCoverage(list, area);
- const highlights = isDemoEdition || filter === 'saved' ? [] : orderByLocation(xHighlights).filter(matchesSection);
- $('from-x').hidden = highlights.length === 0;
- $('x-feed').innerHTML = highlights.map(story => storyCard(story, false)).join('');
 
  const archive = isDemoEdition || filter === 'saved' ? []
   : orderByLocation(sampleStories).filter(matchesSection);
@@ -212,11 +208,6 @@ function renderLatestStories(topStories) {
 function renderLocationCoverage(list, area) {
  const coverage = $('location-coverage');
  if (!coverage) return;
- if (!isDemoEdition) {
-  const first = area.state ? $('news') : $('from-x');
-  const second = area.state ? $('from-x') : $('news');
-  if (first.nextElementSibling !== second) $('reader-main').insertBefore(first, second);
- }
  coverage.hidden = isDemoEdition || !area.state || (filter !== 'all' && filter !== 1);
  if (coverage.hidden) return;
  const ranked = list.reduce((best, story) => Math.max(best, localityRank(story)), 0);
@@ -389,11 +380,9 @@ async function detectArea() {
  return metro ? 'metro:' + metro : 'state:' + state;
 }
 
-async function refreshGrantedLocation() {
- if (prefs.locationMode !== 'auto' || !navigator.permissions?.query) return;
- const permission = await navigator.permissions.query({name:'geolocation'});
- if (permission.state !== 'granted' || $('dialog').open) return;
- const area = await detectArea();
+async function refreshBrowserLocation() {
+ if (prefs.locationMode !== 'auto' || $('dialog').open) return;
+ const area = await detectArea().catch(() => 'national');
  if (prefs.locationMode === 'auto' && !$('dialog').open && area !== prefs.area) setNewsArea(area, 'auto');
 }
 
@@ -466,7 +455,7 @@ if (isDemoEdition) {
 }
 render();storyRoute();
 if (!isDemoEdition) {
- refreshGrantedLocation().catch(() => {});
+ refreshBrowserLocation().catch(() => {});
  fetch('/api/published-stories?scope=all').then(async response => {
   if (!response.ok) return;
   const data = await response.json();
