@@ -171,6 +171,7 @@ async function automationApi(request, url, env) {
   if (path === 'publication-status' && request.method === 'GET') {
     return env.DB ? json(await hourlyPublicationStatus(env)) : automationError('Publication storage is unavailable.', 503);
   }
+  if (path === 'publication-attempt') return recordPublicationAttempt(request, env);
   if (path === 'drafts' && request.method === 'GET') {
     const [indexed, legacy] = await Promise.all([
       indexedStories(env.DB, [0, 1, 2, 3], 60), readObject(env.BUCKET, AUTOMATION_ARTICLES),

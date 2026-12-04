@@ -27,6 +27,9 @@
 .analytics-panel th:last-child,.analytics-panel td:last-child{text-align:right;padding-left:10px;white-space:nowrap}
 .analytics-panel td a{text-underline-offset:3px;color:var(--green)}
 .analytics-note{margin-top:18px;font-size:.875rem}
+.analytics-hourly{margin-top:24px}
+.analytics-hourly th+th,.analytics-hourly td{padding-left:10px}
+.analytics-hourly tbody th{font-weight:500}
 .analytics-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:820px){.analytics-panels{grid-template-columns:1fr}}
 @media(max-width:540px){.analytics-main{padding-top:22px}.analytics-metrics{gap:7px}.analytics-metrics>div{padding:10px}.analytics-panel{padding:14px}.analytics-day-label{font-size:.68rem}}

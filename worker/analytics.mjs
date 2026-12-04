@@ -64,6 +64,23 @@ function formatAnalyticsDate(day, month = 'short') {
   return new Intl.DateTimeFormat('en-US', {month, day:'numeric', timeZone:'UTC'}).format(new Date(day));
 }
 
+async function hourlyAnalyticsPanel(db) {
+  const hour = currentNewsHour();
+  const date = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', timeZoneName: 'short',
+  });
+  const hours = await recentNewsHours(db, hour);
+  const rows = hours.map(slot => {
+    const label = date.format(slot.hour * 3600000);
+    return `<tr><th scope="row">${escapeHtml(label)}</th><td>${slot.primary ?? 'No record'}</td>
+      <td>${slot.recovery ?? 'No record'}</td><td>${slot.published} / ${hourlyStoryLimit}${slot.hour === hour ? ' (open)' : ''}</td></tr>`;
+  }).join('');
+  return `<section class="analytics-panel analytics-hourly" aria-labelledby="hourly-heading"><h2 id="hourly-heading">Hourly news publishing</h2>
+    <table aria-label="Publication counts for the last 24 hours"><thead><tr><th scope="col">Edition</th><th scope="col">Main task</th>
+    <th scope="col">Recovery</th><th scope="col">Stories live</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="analytics-note">A task is recorded when it reaches the publishing service.</p></section>`;
+}
+
 async function serveAnalyticsDashboard(request, url, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
   if (!signedIn(request)) {
@@ -77,6 +94,7 @@ async function serveAnalyticsDashboard(request, url, env) {
   const period = [1,7,30].includes(requestedPeriod) ? requestedPeriod : 7;
   const today = editionDay();
   const days = analyticsDays(today,period);
+  const hourly = hourlyAnalyticsPanel(env.DB).catch(() => '<section class="analytics-panel analytics-hourly"><h2>Hourly news publishing</h2><p>Publishing activity is temporarily unavailable.</p></section>');
   let content;
   let status = 200;
   try {
@@ -104,6 +122,6 @@ async function serveAnalyticsDashboard(request, url, env) {
     <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=reader-location"><link rel="stylesheet" href="/analytics.css"></head>
     <body class="analytics-admin"><header class="wrap analytics-mast"><a href="/" class="analytics-brand">The Desi Edition<span>.</span></a><a href="/editorial">Editorial Desk</a></header>
     <main class="wrap analytics-main"><header class="analytics-heading"><div><h1>Site Analytics</h1><p>${range} · U.S. Eastern time</p></div><nav aria-label="Date range" class="analytics-period">${periods}</nav></header>
-    ${content}<p class="analytics-note">Tracking starts when analytics goes live. Unique browsers are counted using an anonymous browser identifier.</p></main></body></html>`,
+    ${content}<p class="analytics-note">Tracking starts when analytics goes live. Unique browsers are counted using an anonymous browser identifier.</p>${await hourly}</main></body></html>`,
   {status,headers:analyticsPrivateHeaders});
 }

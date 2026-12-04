@@ -55,6 +55,49 @@ async function hourlyPublicationStatus(env) {
   return { day, hour, limit: hourlyStoryLimit, remaining: hourlyStoryLimit - count, publishedToday: legacyToday + indexedToday };
 }
 
+async function recordPublicationAttempt(request, env) {
+  if (request.method !== 'POST') return automationError('Use POST to record a publication attempt.', 405);
+  if (request.headers.get('Origin') || !isJsonRequest(request)) return automationError('Use the scheduled editorial service.', 403);
+  if (!env.DB) return automationError('Publication storage is unavailable.', 503);
+  let entry;
+  try {
+    entry = await readSmallJson(request, 512);
+  } catch {
+    return automationError('Send a valid publication attempt.', 400);
+  }
+  const now = currentNewsHour();
+  if (!entry || !['primary', 'recovery'].includes(entry.task) || !['started', 'finished'].includes(entry.event)
+    || !Number.isSafeInteger(entry.hour) || entry.hour > now || entry.hour < now - Number(entry.event === 'finished')) {
+    return automationError('Use the correct hour and task for this publication attempt.', 400);
+  }
+  const time = Date.now();
+  if (entry.event === 'started') {
+    await env.DB.prepare('INSERT OR IGNORE INTO news_publication_attempts (run_hour, task, started_at) VALUES (?, ?, ?)')
+      .bind(entry.hour, entry.task, time).run();
+  } else {
+    const result = await env.DB.prepare(`UPDATE news_publication_attempts SET finished_at = COALESCE(finished_at, ?)
+      WHERE run_hour = ? AND task = ?`).bind(time, entry.hour, entry.task).run();
+    if (!result.meta.changes) return automationError('Record the start of the publication attempt first.', 409);
+  }
+  return json({ hour: entry.hour, task: entry.task, event: entry.event });
+}
+
+async function recentNewsHours(db, hour) {
+  const firstHour = Math.floor(Date.parse('2026-12-03T16:00:00Z') / 3600000);
+  const start = Math.max(firstHour, hour - 23);
+  const [counts, attempts] = await db.batch([
+    db.prepare(`SELECT run_hour, count(*) AS published FROM scheduled_news
+      WHERE run_hour BETWEEN ? AND ? AND visible = 1 AND dismissed = 0 GROUP BY run_hour`).bind(start, hour),
+    db.prepare(`SELECT run_hour, task, finished_at FROM news_publication_attempts
+      WHERE run_hour BETWEEN ? AND ?`).bind(start, hour),
+  ]);
+  const hours = new Map();
+  for (let slot = hour; slot >= start; slot--) hours.set(slot, { hour: slot, published: 0, primary: null, recovery: null });
+  for (const row of counts.results) hours.get(row.run_hour).published = row.published;
+  for (const row of attempts.results) hours.get(row.run_hour)[row.task] = row.finished_at === null ? 'Started' : 'Finished';
+  return [...hours.values()];
+}
+
 async function indexedStoryAction(db, id, action) {
   if (!db) return null;
   const prior = await db.prepare('SELECT visible, dismissed FROM scheduled_news WHERE id = ?').bind(id).first();
