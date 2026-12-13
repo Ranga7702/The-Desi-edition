@@ -155,8 +155,8 @@ async function serveAnalyticsDashboard(request, url, env) {
     `<a href="/admin/analytics?days=${num}"${period===num?' aria-current="page"':''}>${label}</a>`).join('');
   const range = period===1 ? formatAnalyticsDate(today,'long') : `${formatAnalyticsDate(days[0])} – ${formatAnalyticsDate(today)}`;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=reader-location"><link rel="stylesheet" href="/analytics.css?v=visitor-countries"></head>
-    <body class="analytics-admin"><header class="wrap analytics-mast"><a href="/" class="analytics-brand">The Desi Edition<span>.</span></a><a href="/editorial">Editorial Desk</a></header>
+    <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/analytics.css?v=brand-countries"></head>
+    <body class="analytics-admin"><header class="wrap analytics-mast"><a href="/" class="brand analytics-brand" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a><a href="/editorial">Editorial Desk</a></header>
     <main class="wrap analytics-main"><header class="analytics-heading"><div><h1>Site Analytics</h1><p>${range} · U.S. Eastern time</p></div><nav aria-label="Date range" class="analytics-period">${periods}</nav></header>
     ${content}<p class="analytics-note">Tracking starts when analytics goes live. Unique browsers are counted using an anonymous browser identifier.</p>${await hourly}</main></body></html>`,
   {status,headers:analyticsPrivateHeaders});

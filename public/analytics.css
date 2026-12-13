@@ -1,8 +1,8 @@
 .analytics-admin{background:#f7f7f1;min-height:100vh}
 .analytics-mast{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
 .analytics-mast a{color:var(--green);text-underline-offset:4px;font-weight:700}
-.analytics-mast .analytics-brand{color:var(--ink);font:2.05rem/1 var(--serif);text-decoration:none}
-.analytics-brand span{color:#c9502c}
+.analytics-mast .analytics-brand{justify-content:flex-start;gap:8px;margin:0;color:var(--ink);font-size:1.7rem;line-height:1}
+.analytics-mast .analytics-brand img{width:36px}
 .analytics-main{padding:35px 0 48px}
 .analytics-heading{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:24px}
 .analytics-heading h1{font:clamp(3.35rem,7vw,5.4rem)/.98 var(--serif);margin:0 0 .45rem}
