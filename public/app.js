@@ -86,7 +86,9 @@ const xHighlights = [
  }
 ];
 const stories = [...xHighlights, ...editionStories, ...sampleStories];
-const publishedStories = [];
+let publishedStories = [];
+let publishedFeedSnapshot;
+let loadingPublishedFeed = false;
 const defaults = {lang:'en',area:'national',locationMode:'auto',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
@@ -128,6 +130,23 @@ const matchesSection = story => filter === 'all' || story.cat === filter || stor
 const visibleStories = (includeOtherStates = false) => orderByLocation([
  ...publishedStories.filter(story => !story.regional || (filter === 'all' && story.featured === true)), ...editionStories,
 ], includeOtherStates);
+function currentTopStories() {
+ const latestDay = publishedStories.reduce((day, story) => story.publishedOn > day ? story.publishedOn : day, '');
+ if (!latestDay) return orderByLocation(editionStories, true).filter(story => story.featured !== false).slice(0, 4);
+ const ranked = publishedStories.filter(story => story.publishedOn === latestDay).sort((a, b) =>
+  Number(b.featured === true) - Number(a.featured === true)
+  || localityRank(b) - localityRank(a)
+  || (b.publishedAt ?? 0) - (a.publishedAt ?? 0)
+ );
+ const sections = new Set();
+ const picks = ranked.filter(story => {
+  if (sections.has(story.cat)) return false;
+  sections.add(story.cat);
+  return true;
+ });
+ const selected = new Set(picks.map(story => story.id));
+ return [...picks, ...ranked.filter(story => !selected.has(story.id))].slice(0, 4);
+}
 const storySection = story => story.section ? localized(story.section) : t(topics[story.cat]);
 function sectionHref(category, page = 1) {
  const state = {2: 'ap', 3: 'ts'}[category];
@@ -164,6 +183,7 @@ function render(){
  const olderEdition = usArchive?.category === filter ? usArchive : null;
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
   : olderEdition ? orderByLocation(olderEdition.stories, true)
+  : filter === 'all' && !isDemoEdition ? currentTopStories()
   : editionFeed.filter(story => matchesSection(story) && (filter !== 'all' || story.featured !== false));
  $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
  $('feed').classList.toggle('single',list.length===1);
@@ -481,18 +501,36 @@ if (isDemoEdition) {
 }
 render();
 if (!storyRoute() && (!location.hash || isDemoEdition)) trackReaderPage();
+async function refreshPublishedStories() {
+ if (loadingPublishedFeed) return;
+ loadingPublishedFeed = true;
+ try {
+  const response = await fetch('/api/published-stories?scope=all');
+  if (!response.ok) return;
+  const snapshot = await response.text();
+  if (snapshot === publishedFeedSnapshot) return;
+  const data = JSON.parse(snapshot);
+  if (!Array.isArray(data.stories)) return;
+  const firstLoad = publishedFeedSnapshot === undefined;
+  publishedFeedSnapshot = snapshot;
+  usMore = data.usMore ?? [];
+  publishedStories = data.stories;
+  const known = new Set(stories.map(story => story.id));
+  stories.unshift(...publishedStories.filter(story => !known.has(story.id)));
+  render();
+  if (firstLoad && location.hash && !$('dialog').open) storyRoute();
+ } finally {
+  loadingPublishedFeed = false;
+ }
+}
 if (!isDemoEdition) {
  refreshBrowserLocation().catch(() => {});
- fetch('/api/published-stories?scope=all').then(async response => {
-  if (!response.ok) return;
-  const data = await response.json();
-  usMore = data.usMore ?? [];
-  publishedStories.push(...data.stories);
-  const known = new Set(stories.map(story=>story.id));
-  stories.unshift(...data.stories.filter(story=>!known.has(story.id)));
-  render();
-  if (!$('dialog').open && !storyRoute()) trackReaderPage();
- }).catch(() => {});
+ const refreshOnHome = () => {
+  if (filter === 'all' && !document.hidden) refreshPublishedStories().catch(() => {});
+ };
+ refreshPublishedStories().catch(() => {});
+ setInterval(refreshOnHome, 60_000);
+ document.addEventListener('visibilitychange', refreshOnHome);
  if (initialSection >= 0 && Number.isSafeInteger(initialNewsPage) && initialNewsPage > 1) {
   fetch('/api/published-stories?category='+initialSection+'&page='+initialNewsPage).then(async response => {
    if (!response.ok) return;

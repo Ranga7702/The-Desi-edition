@@ -368,8 +368,8 @@ const earlierStoryLocations = {
   'x-5c930ee9ae815a99ba9feead50e348c3': {state:'IL', metro:'chicago'},
 };
 
-function publicUsStory({ id, cat, title, summary, body, why, publishedOn, location, featured, photo }) {
-  return { id, cat, title, summary, body, why, publishedOn, featured,
+function publicUsStory({ id, cat, title, summary, body, why, publishedOn, publishedAt, location, featured, photo }) {
+  return { id, cat, title, summary, body, why, publishedOn, publishedAt, featured,
     ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
       photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
     location: storyLocation(location ?? earlierStoryLocations[id]) };
@@ -414,9 +414,9 @@ async function publishedAutomationStories(env, query) {
         stories.push(publicUsStory(article));
         continue;
       }
-      const { id, title, summary, publishedOn, featured } = article;
+      const { id, title, summary, publishedOn, publishedAt, featured } = article;
       const photo = article.photo ?? photos.get(id);
-      stories.push({ id, cat, title, summary, publishedOn, featured, regional: true, ...(photo && {
+      stories.push({ id, cat, title, summary, publishedOn, publishedAt, featured, regional: true, ...(photo && {
         img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
       }) });
     }
