@@ -27,6 +27,14 @@
 .analytics-panel th:last-child,.analytics-panel td:last-child{text-align:right;padding-left:10px;white-space:nowrap}
 .analytics-panel td a{text-underline-offset:3px;color:var(--green)}
 .analytics-note{margin-top:18px;font-size:.875rem}
+.analytics-geography{margin-top:24px}
+.analytics-geography h2{margin-bottom:6px}
+.analytics-geography h2+.analytics-note{margin:0 0 16px}
+.analytics-geography-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:20px 24px}
+.analytics-market{min-width:0}
+.analytics-market h3{font:1.4rem/1.2 var(--serif);margin:0 0 6px}
+.analytics-market th[scope=row]{font-weight:500;overflow-wrap:anywhere}
+.analytics-market th+th,.analytics-market td{padding-left:10px;text-align:right}
 .analytics-hourly{margin-top:24px}
 .analytics-hourly th+th,.analytics-hourly td{padding-left:10px}
 .analytics-hourly tbody th{font-weight:500}
