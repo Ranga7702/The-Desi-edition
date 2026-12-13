@@ -384,7 +384,7 @@ async function publishedAutomationStory(env, id) {
   return json({ story: publicUsStory(story) });
 }
 
-async function publishedAutomationStories(env, query) {
+async function publishedAutomationStories(env, query, previousETag) {
   const includeRegional = query.get('scope') === 'all';
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const published = (rows ?? []).filter(article => article.status === 'published');
@@ -421,5 +421,12 @@ async function publishedAutomationStories(env, query) {
       }) });
     }
   }
-  return json({ stories, usMore });
+  const body = JSON.stringify({ stories, usMore });
+  const digest = await crypto.subtle.digest('SHA-256', textEncoder.encode(body));
+  const etag = '"' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') + '"';
+  const headers = {
+    'ETag': etag, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
+  };
+  if (previousETag === etag) return new Response(null, { status: 304, headers });
+  return new Response(body, { headers: { ...headers, 'Content-Type': 'application/json' } });
 }

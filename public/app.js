@@ -88,6 +88,7 @@ const xHighlights = [
 const stories = [...xHighlights, ...editionStories, ...sampleStories];
 let publishedStories = [];
 let publishedFeedSnapshot;
+let publishedFeedETag;
 let loadingPublishedFeed = false;
 const defaults = {lang:'en',area:'national',locationMode:'auto',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
@@ -134,8 +135,8 @@ function currentTopStories() {
  const latestDay = publishedStories.reduce((day, story) => story.publishedOn > day ? story.publishedOn : day, '');
  if (!latestDay) return orderByLocation(editionStories, true).filter(story => story.featured !== false).slice(0, 4);
  const ranked = publishedStories.filter(story => story.publishedOn === latestDay).sort((a, b) =>
-  Number(b.featured === true) - Number(a.featured === true)
-  || localityRank(b) - localityRank(a)
+  localityRank(b) - localityRank(a)
+  || Number(b.featured === true) - Number(a.featured === true)
   || (b.publishedAt ?? 0) - (a.publishedAt ?? 0)
  );
  const sections = new Set();
@@ -505,7 +506,9 @@ async function refreshPublishedStories() {
  if (loadingPublishedFeed) return;
  loadingPublishedFeed = true;
  try {
-  const response = await fetch('/api/published-stories?scope=all');
+  const headers = publishedFeedETag ? {'If-None-Match': publishedFeedETag} : {};
+  const response = await fetch('/api/published-stories?scope=all', {headers});
+  if (response.status === 304) return;
   if (!response.ok) return;
   const snapshot = await response.text();
   if (snapshot === publishedFeedSnapshot) return;
@@ -513,6 +516,7 @@ async function refreshPublishedStories() {
   if (!Array.isArray(data.stories)) return;
   const firstLoad = publishedFeedSnapshot === undefined;
   publishedFeedSnapshot = snapshot;
+  publishedFeedETag = response.headers.get('ETag');
   usMore = data.usMore ?? [];
   publishedStories = data.stories;
   const known = new Set(stories.map(story => story.id));
