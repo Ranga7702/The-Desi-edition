@@ -14,7 +14,7 @@ const te = {
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
  'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'Older stories':'పాత కథనాలు', 'Newer stories':'కొత్త కథనాలు',
- 'From X':'ఎక్స్‌లో వార్తలు','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Editorial desk':'సంపాదక విభాగం','Why it matters':'ఇది ఎందుకు ముఖ్యం','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+ 'From X':'ఎక్స్‌లో వార్తలు','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Why it matters':'ఇది ఎందుకు ముఖ్యం','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const sampleStories = [
  {id:'visa-bulletin',cat:0,img:'capitol.jpg',title:['How to read the U.S. Visa Bulletin','అమెరికా వీసా బులెటిన్‌ను ఎలా చదవాలి?'],summary:['Priority dates, filing charts, and where to check which chart applies.','ప్రాధాన్యత తేదీలు, దరఖాస్తు పట్టికలు, వర్తించే పట్టికను ఎక్కడ చూడాలి?'],why:['For families waiting for an employment-based green card, knowing where to look makes it easier to follow changes each month.','ఉద్యోగ ఆధారిత గ్రీన్ కార్డు కోసం వేచి ఉన్న కుటుంబాలు నెలవారీ మార్పులను తెలుసుకోవచ్చు.'],sources:[['U.S. Department of State','https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html'],['USCIS filing charts','https://www.uscis.gov/visabulletininfo']]},
  {id:'community-events',cat:1,location:{state:'VA',metro:'northern-virginia'},img:'community.jpg',title:['Where to find community events in Northern Virginia','ఉత్తర వర్జీనియాలో సామాజిక కార్యక్రమాలు ఎక్కడ చూడాలి?'],summary:['Start with Fairfax County’s public library calendar for local programs and meetups.','స్థానిక కార్యక్రమాల కోసం ఫెయిర్‌ఫ్యాక్స్ కౌంటీ గ్రంథాలయ క్యాలెండర్ చూడండి.'],why:['New arrivals can use public calendars to find gatherings and check registration before heading out.','కొత్తగా వచ్చినవారు స్థానిక కార్యక్రమాలను వెతికి, నమోదు వివరాలను ముందే చూసుకోవచ్చు.'],sources:[['Fairfax County Public Library calendar','https://librarycalendar.fairfaxcounty.gov/']]},
@@ -92,7 +92,7 @@ let publishedFeedETag;
 let loadingPublishedFeed = false;
 const defaults = {lang:'en',area:'national',locationMode:'auto',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]), drafts=restore('edition-drafts',{});
+let prefs=restore('edition-prefs',defaults), saved=restore('edition-saved',[]);
 if (prefs.topicVersion !== 2) {
  prefs = {...prefs, topicVersion:2, topics:prefs.topics.includes(2) ? [...new Set([...prefs.topics, 3])] : prefs.topics};
 }
@@ -443,9 +443,6 @@ function speak(){
  utterance.onerror=()=>{if(speech===utterance)$('audio-note').textContent='Audio could not play. You can read the transcript below.'};
  synth.speak(utterance);
 }
-function desk(){
- open('<h2>Editorial desk</h2><p><a class="primary account-action" href="/editorial'+(prefs.lang==='te'?'?lang=te':'')+'">Open AI drafting desk</a></p><p>Review sample drafts and their sources. Review changes are saved in this browser.</p>'+sampleStories.map(s=>'<section class="draft"><p class="eyebrow">'+esc(drafts[s.id]?.status??'Needs review')+'</p><h3>'+esc(s.title[0])+'</h3><p>'+s.sources.map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+esc(label)+'</a>').join(' · ')+'</p><label>Draft summary<textarea id="draft-'+s.id+'">'+esc(drafts[s.id]?.text??s.summary[0])+'</textarea></label><button class="primary" data-review="'+s.id+'">Approve sample</button></section>').join(''));
-}
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');if(!b)return;
  if (b.dataset.filter !== undefined) {
@@ -469,7 +466,6 @@ document.addEventListener('click',event=>{
   storyRoute();
   $('panel').querySelector('[data-story-language]')?.focus();
  }
- if(b.dataset.review){const id=b.dataset.review;drafts[id]={text:$('draft-'+id).value,status:'Approved'};save('edition-drafts',drafts);desk()}
  if(b.dataset.audio==='play')speak();
  if(b.dataset.audio==='pause'&&window.speechSynthesis){const synth=window.speechSynthesis;if(synth.paused)synth.resume();else synth.pause()}
  if(b.dataset.audio==='next'&&chapter+1<queue.length){chapter++;paintPlayer();speak()}
@@ -480,7 +476,6 @@ function switchLanguage(){prefs.lang=prefs.lang==='en'?'te':'en';save('edition-p
 $('language').onclick=switchLanguage;
 $('edition').onclick=$('prefs').onclick=preferences;
 $('play').onclick=player;
-$('desk').onclick=desk;
 $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('close',()=>{
  if(stories.some(s=>'#'+s.id===location.hash)) {

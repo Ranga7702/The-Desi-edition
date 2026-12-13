@@ -106,7 +106,6 @@ export default {
 
     const { contentType, content, binary } = asset;
     let body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
-    if (isReader && isEditor(request, env)) body = body.replace('data-t="Editorial desk" hidden', 'data-t="Editorial desk"');
     if (isDemoEdition) body = body.replace('<title>The Desi Edition</title>', '<title>Demo Edition | The Desi Edition</title>');
     else if (isReader) body = renderHomepageMasthead(body);
     return new Response(head ? null : body, {
