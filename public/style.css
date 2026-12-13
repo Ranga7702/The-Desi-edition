@@ -168,3 +168,14 @@
 .latest-more summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .latest-more[open] summary{margin-bottom:12px}
 [lang=te] .latest-section-heading h3,[lang=te] .latest-grid h4{font-family:"Noto Sans Telugu",sans-serif;font-size:1.28rem;line-height:1.4}
+
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;width:fit-content;margin:12px auto 0;font:clamp(2.65rem,6.2vw,4.8rem)/.95 var(--serif);letter-spacing:-.045em;text-decoration:none}
+.brand img{display:block;width:clamp(42px,5vw,58px);height:auto;flex:none}
+.brand-copy{display:flex;align-items:baseline;gap:.22em}
+.brand .brand-name{color:var(--ink);font:inherit;line-height:.9}
+.brand .brand-edition{color:#c9502c;font:inherit;line-height:.9}
+.brand-footer{gap:8px;margin:0;font-size:1.6rem;line-height:1}
+.brand-footer img{width:34px}
+.account-mast .brand{margin:22px auto 0}
+.regional-mast .brand{margin:24px auto 28px}
+@media(max-width:680px){.brand{gap:8px;font-size:clamp(1.8rem,8vw,3rem)}.brand-footer{font-size:1.45rem}.regional-mast .brand{margin:20px auto}}
