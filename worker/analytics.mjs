@@ -1,5 +1,7 @@
 const analyticsUuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const analyticsPublicPath = /^(?:\/(?:#(?:[a-z0-9-]{1,100})|\?section=(?:us-immigration|indians-in-america))?|\/demo-edition(?:#[a-z0-9-]{1,100})?|\/ap-ts(?:\/x-[a-f0-9]{32}|\?state=(?:ap|ts))?)$/;
+const analyticsAutomatedAgent = /\b(?:[a-z0-9_-]*(?:bot|crawler|spider)|headlesschrome|lighthouse|google-inspectiontool|feedfetcher-google|facebookexternalhit|curl|wget|python-requests|python-urllib|go-http-client)\b/i;
+const analyticsAutomationSigner = /^"?(?:https:\/\/chatgpt\.com\/?|https:\/\/web-bot-auth\.cloudflare-browser-rendering-[\w-]+\.workers\.dev\/?)"?$/i;
 const analyticsPrivateHeaders = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cache-Control': 'private, no-store',
@@ -12,10 +14,20 @@ function analyticsCountry(country) {
     ? country : null;
 }
 
+function automatedAnalyticsRequest(request) {
+  const agent = request.headers.get('User-Agent')?.trim();
+  const purpose = request.headers.get('Sec-Purpose') ?? request.headers.get('Purpose') ?? '';
+  const signer = request.headers.get('Signature-Agent')?.trim() ?? '';
+  return !agent || analyticsAutomatedAgent.test(agent) || /\b(?:prefetch|prerender)\b/i.test(purpose)
+    || request.cf?.botManagement?.verifiedBot === true || request.headers.has('CF-Brapi-Devtools')
+    || analyticsAutomationSigner.test(signer);
+}
+
 async function recordAnalyticsView(request, url, env) {
   if (request.method !== 'POST') return new Response(null, {status:405, headers:{Allow:'POST'}});
   if (request.headers.get('Origin') !== url.origin || !isJsonRequest(request)) return new Response(null, {status:403});
-  if (isEditor(request, env) || request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1') {
+  if (isEditor(request, env) || request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1'
+      || automatedAnalyticsRequest(request)) {
     return new Response(null, {status:204, headers:{'Cache-Control':'no-store'}});
   }
   let entry;
@@ -30,9 +42,11 @@ async function recordAnalyticsView(request, url, env) {
     return new Response(null, {status:400});
   }
   if (!env.DB) return new Response(null, {status:503});
+  const now = new Date();
+  const country = analyticsCountry(request.cf?.country) ?? analyticsCountry(request.headers.get('CF-IPCountry'));
   await env.DB.prepare(`INSERT OR IGNORE INTO analytics_views
-    (event_id, day, path, visitor_id, country_code) VALUES (?, ?, ?, ?, ?)`)
-    .bind(entry.eventId, editionDay(), entry.path, entry.visitorId ?? null, analyticsCountry(request.cf?.country)).run();
+    (event_id, day, path, visitor_id, country_code, recorded_at) VALUES (?, ?, ?, ?, ?, ?)`)
+    .bind(entry.eventId, editionDay(now), entry.path, entry.visitorId ?? null, country, now.getTime()).run();
   return new Response(null, {status:204, headers:{'Cache-Control':'no-store'}});
 }
 
@@ -51,10 +65,12 @@ function analyticsPageName(path, titles) {
 async function analyticsReport(env, days) {
   const start = days[0];
   const end = days.at(-1);
-  const [totals, timeline, top] = await env.DB.batch([
-    env.DB.prepare('SELECT count(*) AS views, count(DISTINCT visitor_id) AS visitors FROM analytics_views WHERE day BETWEEN ? AND ?').bind(start,end),
-    env.DB.prepare('SELECT day, count(*) AS views FROM analytics_views WHERE day BETWEEN ? AND ? GROUP BY day').bind(start,end),
-    env.DB.prepare('SELECT path, count(*) AS views FROM analytics_views WHERE day BETWEEN ? AND ? GROUP BY path ORDER BY views DESC, path LIMIT 10').bind(start,end),
+  const totalsQuery = 'SELECT count(*) AS views, count(DISTINCT visitor_id) AS visitors FROM analytics_views WHERE day BETWEEN ? AND ?';
+  const [totals, timeline, top, historical] = await env.DB.batch([
+    env.DB.prepare(totalsQuery + ' AND recorded_at IS NOT NULL').bind(start,end),
+    env.DB.prepare('SELECT day, count(*) AS views FROM analytics_views WHERE day BETWEEN ? AND ? AND recorded_at IS NOT NULL GROUP BY day').bind(start,end),
+    env.DB.prepare('SELECT path, count(*) AS views FROM analytics_views WHERE day BETWEEN ? AND ? AND recorded_at IS NOT NULL GROUP BY path ORDER BY views DESC, path LIMIT 10').bind(start,end),
+    env.DB.prepare(totalsQuery + ' AND recorded_at IS NULL').bind(start,end),
   ]);
   const byDay = new Map(timeline.results.map(row => [row.day,row.views]));
   const ids = [...new Set(top.results.map(row => row.path.match(/x-[a-f0-9]{32}$/)?.[0]).filter(Boolean))];
@@ -63,6 +79,7 @@ async function analyticsReport(env, days) {
   const titles = new Map([...(rows ?? []).filter(row=>row.status==='published'), ...indexed.values()].map(row=>[row.id,row.title[0]]));
   return {
     ...totals.results[0],
+    historical: historical.results[0],
     timeline: days.map(day=>({day,views:byDay.get(day)??0})),
     pages: top.results.filter(row=>analyticsPublicPath.test(row.path)).map(row=>({...row,label:analyticsPageName(row.path,titles)})),
   };
@@ -70,7 +87,7 @@ async function analyticsReport(env, days) {
 
 async function analyticsCountries(db, start, end) {
   const {results} = await db.prepare(`SELECT country_code, count(*) AS views, count(DISTINCT visitor_id) AS browsers
-    FROM analytics_views WHERE day BETWEEN ? AND ? AND country_code IS NOT NULL
+    FROM analytics_views WHERE day BETWEEN ? AND ? AND recorded_at IS NOT NULL AND country_code IS NOT NULL
     GROUP BY country_code ORDER BY views DESC, country_code`).bind(start, end).all();
   const formatter = new Intl.DisplayNames('en-US', {type:'region'});
   return results.map(row => ({...row, label:formatter.of(row.country_code)}));
@@ -134,19 +151,23 @@ async function serveAnalyticsDashboard(request, url, env) {
       analyticsReport(env,days),
       analyticsCountries(env.DB,days[0],days.at(-1)).catch(() => null),
     ]);
-    const max = Math.max(1,...data.timeline.map(row=>row.views));
-    const bars = data.timeline.map(({day,views},i)=>{
+    const chart = data.views ? data.timeline.slice(data.timeline.findIndex(row=>row.views > 0)) : [];
+    const max = Math.max(1,...chart.map(row=>row.views));
+    const bars = chart.map(({day,views},i)=>{
       const label = formatAnalyticsDate(day);
-      const tick = days.length<=7 || (i%7===0 && i<days.length-4) || i===days.length-1;
+      const tick = chart.length<=7 || (i%7===0 && i<chart.length-4) || i===chart.length-1;
       return `<li class="analytics-day" title="${label} · ${views.toLocaleString('en-US')} views"><span class="analytics-bar-wrap"><span class="analytics-bar" style="--height:${100*views/max}%"></span></span><span class="analytics-day-label">${tick?label:''}</span><span class="analytics-sr">${label}, ${views} page views</span></li>`;
     }).join('');
-    const metrics = [['Page views',data.views],['Unique browsers',data.visitors],['Views today',data.timeline.at(-1).views]];
+    const metrics = [['Filtered page views',data.views],['Unique browsers',data.visitors],['Filtered views today',data.timeline.at(-1).views]];
+    const historical = data.historical.views
+      ? `<p class="analytics-note">Before bot filtering in this period · ${data.historical.views.toLocaleString('en-US')} page views · ${data.historical.visitors.toLocaleString('en-US')} unique browsers</p>`
+      : '';
     const rows = data.pages.map(({path,views,label})=>`<tr><td><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></td><td>${views.toLocaleString('en-US')}</td></tr>`).join('');
     content = `<dl class="analytics-metrics">${metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value.toLocaleString('en-US')}</dd></div>`).join('')}</dl>
-      <div class="analytics-panels"><section class="analytics-panel"><h2>Daily page views</h2>
-      ${data.views ? `<ol class="analytics-chart" aria-label="Page views by day"${days.length>7?' data-compact':''}>${bars}</ol>` : '<p class="analytics-empty">No visits recorded in this period yet.</p>'}</section>
+      <div class="analytics-panels"><section class="analytics-panel"><h2>Daily filtered page views</h2>
+      ${data.views ? `<ol class="analytics-chart" aria-label="Filtered page views by day"${chart.length>7?' data-compact':''}>${bars}</ol>` : '<p class="analytics-empty">No filtered visits recorded in this period yet.</p>'}</section>
       <section class="analytics-panel"><h2>Most viewed pages</h2>${rows ? `<table><thead><tr><th scope="col">Page</th><th scope="col">Views</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="analytics-empty">Pages will appear here after visits are recorded.</p>'}</section></div>
-      ${analyticsCountriesPanel(countries, data.views)}`;
+      ${analyticsCountriesPanel(countries, data.views)}${historical}`;
   } catch {
     status = 503;
     content = '<p class="analytics-panel" role="status">Analytics is temporarily unavailable.</p>';
@@ -158,6 +179,6 @@ async function serveAnalyticsDashboard(request, url, env) {
     <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/analytics.css?v=brand-countries"></head>
     <body class="analytics-admin"><header class="wrap analytics-mast"><a href="/" class="brand analytics-brand" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a><a href="/editorial">Editorial Desk</a></header>
     <main class="wrap analytics-main"><header class="analytics-heading"><div><h1>Site Analytics</h1><p>${range} · U.S. Eastern time</p></div><nav aria-label="Date range" class="analytics-period">${periods}</nav></header>
-    ${content}<p class="analytics-note">Tracking starts when analytics goes live. Unique browsers are counted using an anonymous browser identifier.</p>${await hourly}</main></body></html>`,
+    ${content}<p class="analytics-note">Filtered totals exclude recognizable bots and automated checks. Each anonymous browser is counted once per period.</p>${await hourly}</main></body></html>`,
   {status,headers:analyticsPrivateHeaders});
 }
