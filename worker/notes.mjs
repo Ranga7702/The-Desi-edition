@@ -3,6 +3,8 @@ const noteStoryPattern = /^[a-z0-9-]{1,90}$/;
 const noteScopes = ['village', 'city', 'state', 'national', 'international'];
 const noteReasons = ['spam', 'harassment', 'private-info', 'other'];
 const notesPageSize = 20;
+const notePhotoLimit = 280 * 1024;
+const noteReplyPolicies = ['everyone', 'author'];
 
 const seedNoteStories = new Map([...sampleStories, ...editionStories, ...xHighlights].map(story => [story.id, story]));
 
@@ -29,7 +31,7 @@ async function notesStoryContexts(env, ids) {
 
 function notesSelect(user) {
   return {
-    sql: `SELECT n.id, n.author_id, n.body, n.parent_id, n.story_id, n.scope, n.area, n.created_at, n.deleted_at,
+    sql: `SELECT n.id, n.author_id, n.body, n.parent_id, n.story_id, n.scope, n.area, n.created_at, n.deleted_at, n.reply_policy, n.photo_key, n.photo_alt,
        p.display_name,
        q.id AS quoted_id, q.body AS quoted_body, qp.display_name AS quoted_name,
        (SELECT count(*) FROM notes r WHERE r.parent_id = n.id AND r.deleted_at IS NULL) AS replies,
@@ -37,12 +39,14 @@ function notesSelect(user) {
        (SELECT count(*) FROM note_reactions r WHERE r.note_id = n.id AND r.kind = 'repost') AS reposts,
        EXISTS(SELECT 1 FROM note_reactions r WHERE r.note_id = n.id AND r.user_id = ? AND r.kind = 'like') AS liked,
        EXISTS(SELECT 1 FROM note_reactions r WHERE r.note_id = n.id AND r.user_id = ? AND r.kind = 'repost') AS reposted,
+       (SELECT count(*) FROM note_bookmarks b WHERE b.note_id = n.id) AS bookmarks,
+       EXISTS(SELECT 1 FROM note_bookmarks b WHERE b.note_id = n.id AND b.user_id = ?) AS bookmarked,
        (SELECT MAX(r.created_at) FROM note_reactions r WHERE r.note_id = n.id AND r.kind = 'repost') AS bumped_at
        FROM notes n
        JOIN note_profiles p ON p.user_id = n.author_id
        LEFT JOIN notes q ON q.id = n.quoted_id AND q.deleted_at IS NULL
        LEFT JOIN note_profiles qp ON qp.user_id = q.author_id`,
-    bind: [user ?? '', user ?? ''],
+    bind: [user ?? '', user ?? '', user ?? ''],
   };
 }
 
@@ -55,6 +59,10 @@ function publicNote(row, viewer, stories) {
       quote: row.quoted_id ? { id: row.quoted_id, author: row.quoted_name, body: row.quoted_body } : null,
       replies: row.replies, likes: row.likes, reposts: row.reposts,
       liked: Boolean(row.liked), reposted: Boolean(row.reposted),
+      bookmarked: Boolean(row.bookmarked), bookmarks: row.bookmarks,
+      replyPolicy: row.reply_policy,
+      canReply: row.reply_policy === 'everyone' || viewer.user === row.author_id,
+      photo: row.photo_key ? { url:'/note-photo/' + row.id, alt:row.photo_alt } : null,
       bumped: row.bumped_at > row.created_at,
       canDelete: Boolean(viewer.moderator || viewer.user === row.author_id),
     }),
@@ -65,13 +73,16 @@ async function readNotes(url, env, viewer) {
   const story = url.searchParams.get('story');
   const thread = url.searchParams.get('thread');
   const scope = url.searchParams.get('scope');
-  const moderation = url.searchParams.get('view') === 'reports';
+  const mode = url.searchParams.get('view');
+  const moderation = mode === 'reports';
+  const saved = mode === 'saved';
   const offset = Number(url.searchParams.get('offset') ?? '0');
   if ((story !== null && !noteStoryPattern.test(story)) || (thread !== null && !noteIdPattern.test(thread))
     || (scope !== null && !noteScopes.includes(scope)) || !Number.isSafeInteger(offset) || offset < 0 || offset > 2000
-    || Number(Boolean(story)) + Number(Boolean(thread)) + Number(moderation) > 1) {
+    || Number(Boolean(story)) + Number(Boolean(thread)) + Number(Boolean(mode)) > 1 || (mode && !moderation && !saved)) {
     return json({ error: 'invalid' }, 400);
   }
+  if (saved && !viewer.user) return json({ error: 'signin' }, 401);
   if (moderation && !viewer.moderator) return json({ error: 'forbidden' }, 403);
 
   const select = notesSelect(viewer.user);
@@ -87,6 +98,10 @@ async function readNotes(url, env, viewer) {
     sort = 'n.created_at ASC, n.id ASC';
   } else if (moderation) {
     where += ' AND EXISTS(SELECT 1 FROM note_reports v WHERE v.note_id = n.id AND v.reviewed_at IS NULL)';
+  } else if (saved) {
+    where += ' AND EXISTS(SELECT 1 FROM note_bookmarks b WHERE b.note_id = n.id AND b.user_id = ?)';
+    sort = '(SELECT b.created_at FROM note_bookmarks b WHERE b.note_id = n.id AND b.user_id = ?) DESC, n.id DESC';
+    values.push(viewer.user, viewer.user);
   } else {
     where += " AND (n.parent_id IS NULL OR EXISTS(SELECT 1 FROM note_reactions v WHERE v.note_id = n.id AND v.kind = 'repost'))";
     if (scope) {
@@ -117,8 +132,10 @@ async function readNotes(url, env, viewer) {
       (reports[report.note_id] ??= []).push({ reason: report.reason, count: report.total });
     }
   }
+  const draftKey = viewer.user ? await crypto.subtle.digest('SHA-256', new TextEncoder().encode('notes:' + viewer.user)) : null;
   return json({
-    viewer: { signedIn: Boolean(viewer.user), name: profile?.display_name ?? null, moderator: viewer.moderator },
+    viewer: { signedIn: Boolean(viewer.user), name: profile?.display_name ?? null, moderator: viewer.moderator,
+      draftKey: draftKey ? Array.from(new Uint8Array(draftKey).subarray(0, 12), byte => byte.toString(16).padStart(2, '0')).join('') : null },
     story: story ? stories[story] : root ? stories[root.story_id] ?? null : null,
     thread: root ? publicNote(root, viewer, stories) : null,
     notes: rows.map(row => publicNote(row, viewer, stories)), reports,
@@ -138,12 +155,16 @@ async function createNote(env, user, data) {
   if (![id, data.parent, data.quote, data.story, data.scope].every(value =>
     value == null || (typeof value === 'string' && value.length > 0))) return json({ error: 'invalid' }, 400);
   const body = cleanNoteText(data.body, 280, true);
+  const replyPolicy = data.replyPolicy ?? 'everyone';
+  const photo = data.photo ?? null;
   const parent = data.parent ?? null;
   const quote = data.quote ?? null;
   let story = data.story ?? null;
   let scope = data.scope ?? null;
   let area = data.area ? cleanNoteText(data.area, 60) : null;
-  if (!noteIdPattern.test(id) || !body || (parent && !noteIdPattern.test(parent)) || (quote && !noteIdPattern.test(quote))
+  if (!noteIdPattern.test(id) || (data.body !== undefined && typeof data.body !== 'string')
+    || (!body && (!photo || data.body?.trim())) || !noteReplyPolicies.includes(replyPolicy)
+    || (parent && !noteIdPattern.test(parent)) || (quote && !noteIdPattern.test(quote))
     || (parent && quote) || (story && !noteStoryPattern.test(story)) || (scope && !noteScopes.includes(scope))
     || (data.area && !area)) return json({ error: 'invalid' }, 400);
 
@@ -151,12 +172,13 @@ async function createNote(env, user, data) {
   const [existing, profile, target] = await Promise.all([
     db.prepare('SELECT author_id FROM notes WHERE id = ?').bind(id).first(),
     db.prepare('SELECT display_name FROM note_profiles WHERE user_id = ?').bind(user).first(),
-    parent || quote ? db.prepare('SELECT id, story_id, scope, area FROM notes WHERE id = ? AND deleted_at IS NULL')
+    parent || quote ? db.prepare('SELECT id, author_id, reply_policy, story_id, scope, area FROM notes WHERE id = ? AND deleted_at IS NULL')
       .bind(parent || quote).first() : null,
   ]);
   if (existing) return existing.author_id === user ? json({ id }) : json({ error: 'invalid' }, 409);
   if ((parent || quote) && !target) return json({ error: 'missing' }, 404);
   if (parent) {
+    if (target.reply_policy === 'author' && target.author_id !== user) return json({ error: 'replyPolicy' }, 403);
     story = target.story_id;
     scope = target.scope;
     area = target.area;
@@ -173,14 +195,48 @@ async function createNote(env, user, data) {
   const now = Date.now();
   const operations = [];
   if (!profile) operations.push(db.prepare('INSERT OR IGNORE INTO note_profiles (user_id, display_name) VALUES (?, ?)').bind(user, name));
+  let photoKey = null;
+  let photoAlt = null;
+  if (photo) {
+    const maxEncodingLength = Math.ceil(notePhotoLimit / 3) * 4;
+    if (typeof photo.jpeg !== 'string' || photo.jpeg.length > maxEncodingLength
+      || !/^[A-Za-z0-9+/]+={0,2}$/.test(photo.jpeg)) return json({ error: 'photo' }, 400);
+    photoAlt = cleanNoteText(photo.alt, 160);
+    if (!photoAlt) return json({ error: 'photoAlt' }, 400);
+    let bytes;
+    try {
+      bytes = Uint8Array.from(atob(photo.jpeg), char => char.charCodeAt(0));
+    } catch {
+      return json({ error: 'photo' }, 400);
+    }
+    const dimensions = jpegDimensions(bytes);
+    if (bytes.length > notePhotoLimit || !dimensions || !(dimensions.width && dimensions.height)
+      || Math.max(dimensions.width, dimensions.height) > 1600) return json({ error: 'photo' }, 400);
+    if (!env.BUCKET) return json({ error: 'storage' }, 503);
+    photoKey = 'note-photos/' + id + '/' + crypto.randomUUID() + '.jpg';
+    await env.BUCKET.put(photoKey, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+  }
   operations.push(db.prepare(`INSERT OR IGNORE INTO notes
-    (id, author_id, story_id, parent_id, quoted_id, body, scope, area, created_at)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+    (id, author_id, story_id, parent_id, quoted_id, body, scope, area, created_at, reply_policy, photo_key, photo_alt)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     WHERE (SELECT count(*) FROM notes WHERE author_id = ? AND created_at > ?) < 8
       AND (? IS NULL OR EXISTS(SELECT 1 FROM notes WHERE id = ? AND deleted_at IS NULL))
-    RETURNING id`).bind(id, user, story, parent, quote, body, scope, area, now, user, now - 60000, target?.id ?? null, target?.id ?? null));
-  const results = await db.batch(operations);
-  if (results.at(-1).results.length) return json({ id }, 201);
+    RETURNING id`).bind(id, user, story, parent, quote, body ?? '', scope, area, now, replyPolicy,
+      photoKey, photoAlt, user, now - 60000, target?.id ?? null, target?.id ?? null));
+  let keptPhoto = false;
+  try {
+    const results = await db.batch(operations);
+    keptPhoto = Boolean(results.at(-1).results.length);
+  } catch (error) {
+    if (photoKey) {
+      const savedPhoto = await db.prepare('SELECT photo_key FROM notes WHERE id = ?').bind(id).first('photo_key');
+      if (savedPhoto === photoKey) return json({id}, 201);
+      await deleteNotePhoto(env, photoKey);
+    }
+    throw error;
+  }
+  if (photoKey && !keptPhoto) await deleteNotePhoto(env, photoKey);
+  if (keptPhoto) return json({ id }, 201);
   const winner = await db.prepare('SELECT author_id FROM notes WHERE id = ?').bind(id).first();
   if (winner) return winner.author_id === user ? json({ id }) : json({ error: 'invalid' }, 409);
   return json({ error: 'later' }, 429);
@@ -190,7 +246,7 @@ async function updateNote(env, viewer, data) {
   const { id, action, active, reason } = data;
   if (typeof id !== 'string' || !noteIdPattern.test(id)) return json({ error: 'invalid' }, 400);
   const db = env.DB;
-  const note = await db.prepare('SELECT author_id FROM notes WHERE id = ? AND deleted_at IS NULL').bind(id).first();
+  const note = await db.prepare('SELECT author_id, photo_key FROM notes WHERE id = ? AND deleted_at IS NULL').bind(id).first();
   if (!note) return json({ error: 'missing' }, 404);
   const now = Date.now();
   if (action === 'like' || action === 'repost') {
@@ -199,6 +255,13 @@ async function updateNote(env, viewer, data) {
       ? db.prepare(`INSERT OR IGNORE INTO note_reactions (note_id, user_id, kind, created_at)
           SELECT id, ?, ?, ? FROM notes WHERE id = ? AND deleted_at IS NULL`).bind(viewer.user, action, now, id)
       : db.prepare('DELETE FROM note_reactions WHERE note_id = ? AND user_id = ? AND kind = ?').bind(id, viewer.user, action);
+    await statement.run();
+  } else if (action === 'bookmark') {
+    if (typeof active !== 'boolean') return json({ error: 'invalid' }, 400);
+    const statement = active
+      ? db.prepare(`INSERT OR IGNORE INTO note_bookmarks (note_id, user_id, created_at)
+          SELECT id, ?, ? FROM notes WHERE id = ? AND deleted_at IS NULL`).bind(viewer.user, now, id)
+      : db.prepare('DELETE FROM note_bookmarks WHERE note_id = ? AND user_id = ?').bind(id, viewer.user);
     await statement.run();
   } else if (action === 'report' && noteReasons.includes(reason)) {
     await db.prepare('INSERT OR IGNORE INTO note_reports (note_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)')
@@ -209,6 +272,7 @@ async function updateNote(env, viewer, data) {
       db.prepare('UPDATE notes SET deleted_at = ?, body = ? WHERE id = ? AND deleted_at IS NULL').bind(now, '', id),
       db.prepare('UPDATE note_reports SET reviewed_at = ? WHERE note_id = ? AND reviewed_at IS NULL').bind(now, id),
     ]);
+    if (note.photo_key) await deleteNotePhoto(env, note.photo_key);
   } else if (action === 'dismiss' && viewer.moderator) {
     await db.prepare('UPDATE note_reports SET reviewed_at = ? WHERE note_id = ? AND reviewed_at IS NULL').bind(now, id).run();
   } else {
@@ -230,7 +294,7 @@ async function notesApi(request, url, env) {
     }
     let data;
     try {
-      data = await readSmallJson(request, 4096);
+      data = await readSmallJson(request, Math.ceil(notePhotoLimit / 3) * 4 + 4096);
     } catch {
       return json({ error: 'invalid' }, 400);
     }
@@ -240,6 +304,27 @@ async function notesApi(request, url, env) {
     console.error('Notes request failed', error?.name ?? 'Error');
     return json({ error: 'storage' }, 503);
   }
+}
+
+async function deleteNotePhoto(env, key) {
+  try {
+    await env.BUCKET?.delete(key);
+  } catch (error) {
+    console.error('Note photo cleanup failed', error?.name ?? 'Error');
+  }
+}
+
+async function serveNotePhoto(env, id, head) {
+  if (!env.DB || !env.BUCKET || !noteIdPattern.test(id)) return new Response(null, {status:404});
+  const key = await env.DB.prepare('SELECT photo_key FROM notes WHERE id = ? AND deleted_at IS NULL')
+    .bind(id).first('photo_key');
+  if (!key) return new Response(null, {status:404});
+  const photo = await (head ? env.BUCKET.head(key) : env.BUCKET.get(key));
+  if (!photo) return new Response(null, {status:404});
+  return new Response(head ? null : photo.body, {headers:{
+    'Content-Type':'image/jpeg', 'Content-Length':String(photo.size),
+    'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
+  }});
 }
 
 function notesWidget(story, lang) {
@@ -261,8 +346,8 @@ function renderNotesPage(url, head) {
   const title = telugu ? 'నోట్స్' : 'Notes';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | The Desi Edition</title>
-    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=1">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=1"></script></head>
+    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=2">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=2"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <div class="notes-mastlinks"><a href="/">${telugu ? 'ముఖపుట' : 'Home'}</a><a href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a></div>

@@ -86,6 +86,7 @@ export default {
     }
 
     const head = method === 'HEAD';
+    if (url.pathname.startsWith('/note-photo/')) return serveNotePhoto(env, url.pathname.slice(12), head);
     if (/^\/notes(?:\/|\/[a-f0-9-]{36})?$/.test(url.pathname)) return renderNotesPage(url, head);
     if (url.pathname.startsWith('/news-photo/')) return serveNewsPhoto(url.pathname, env.BUCKET, head);
     if (url.pathname === '/ap-ts' || url.pathname.startsWith('/ap-ts/')) {

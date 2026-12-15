@@ -18,6 +18,11 @@
    nameError:'Choose a public display name. Use a name instead of your email.',
    storage:'Notes couldn’t load. Please try again.', later:'Give it a minute, then try again.',
    forbidden:'This action is unavailable.', confirm:'Delete this note?', boosted:'Reposted', posted:'Note posted.',
+   composeTitle:'New note', drafts:'Drafts', noDrafts:'No drafts on this device.', saved:'Bookmarks', noSaved:'Your bookmarked notes will appear here.',
+   bookmark:'Bookmark', unbookmark:'Remove bookmark', everyone:'Everyone can reply', author:'Only you can reply', restricted:'Only the author can reply.',
+   audience:'Who can reply', location:'Choose an area', image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
+   imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
+   addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
    shared:'Shared.', remaining:'characters used', selected:'Selected area', status:'Notes status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
   te: {all:'అన్ని ప్రాంతాలు', village:'గ్రామం', city:'నగరం', state:'రాష్ట్రం', national:'జాతీయం', international:'అంతర్జాతీయం',
@@ -35,13 +40,69 @@
    nameError:'అందరికీ కనిపించే పేరు ఇవ్వండి. మీ ఇమెయిల్‌కు బదులు పేరు వాడండి.',
    storage:'నోట్స్ తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.', later:'ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.',
    forbidden:'ఈ చర్య అందుబాటులో లేదు.', confirm:'ఈ నోట్ తొలగించాలా?', boosted:'రీపోస్ట్ చేశారు', posted:'నోట్ పోస్ట్ అయింది.',
+   composeTitle:'కొత్త నోట్', drafts:'డ్రాఫ్ట్‌లు', noDrafts:'ఈ పరికరంలో డ్రాఫ్ట్‌లు లేవు.', saved:'బుక్‌మార్క్‌లు', noSaved:'మీ బుక్‌మార్క్‌లు ఇక్కడ కనిపిస్తాయి.',
+   bookmark:'బుక్‌మార్క్ చేయండి', unbookmark:'బుక్‌మార్క్ తొలగించండి', everyone:'ఎవరైనా స్పందించవచ్చు', author:'మీరు మాత్రమే స్పందించవచ్చు', restricted:'రచయిత మాత్రమే స్పందించగలరు.',
+   audience:'ఎవరు స్పందించవచ్చు', location:'ప్రాంతాన్ని ఎంచుకోండి', image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
+   imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
+   addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
    shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', selected:'ఎంచుకున్న ప్రాంతం', status:'నోట్స్ స్థితి',
    categories:['అమెరికా ఇమిగ్రేషన్','అమెరికాలో భారతీయులు','ఆంధ్రప్రదేశ్','తెలంగాణ']},
  };
- const glyph = {reply:'↳', repost:'⇄', quote:'“', like:'♡', unlike:'♥', share:'↗'};
+ const paths = {
+  reply:'M20 11a7 7 0 0 1-7 7h-2l-4 3 .8-4A7 7 0 0 1 7 5h6a7 7 0 0 1 7 6Z',
+  repost:'m13 7 3-3 3 3m-3-3v11a2 2 0 0 1-2 2h-4m1 0-3 3-3-3m3 3V9a2 2 0 0 1 2-2h4',
+  like:'M12 20c-.8-.7-8-5.5-8-10a4.4 4.4 0 0 1 8-2.7A4.4 4.4 0 0 1 20 10c0 4.5-7.2 9.3-8 10Z',
+  bookmark:'M6 5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20l-6-4-6 4Z',
+  share:'M12 14V4m-4 4 4-4 4 4M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5',
+  image:'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 13 4-4 3 3 4-5 5 6M8 8h.01',
+  camera:'M4 8h4l1.5-3h5L16 8h4v11H4Zm11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  link:'m10 14 4-4m-7 6-1 .9a3 3 0 0 1-4.2-4.2l4.5-4.5a3 3 0 0 1 4.2 0m3 7a3 3 0 0 0 4.2 0l4.5-4.5a3 3 0 0 0-4.2-4.2L17 8',
+  audience:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-7 8h14M12 4c4 4 4 12 0 16-4-4-4-12 0-16Z',
+  location:'M18 10c0 4-6 9-6 9s-6-5-6-9a6 6 0 1 1 12 0Zm-6 0h.01',
+  write:'m5 19 4-.8L19 8l-3-3L5.8 15.1 5 19Zm8.6-11.4 3 3',
+ };
+ const icon = name => `<svg class="notes-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+ const placeScopes = ['village', 'city', 'state'];
  const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
  const lengthOf = value => [...value.normalize('NFC')].length;
+
+ async function noteImage(file) {
+  if (file.size > 24 * 1024 * 1024) throw new Error('photo');
+  const bitmap = await createImageBitmap(file);
+  try {
+   const canvas = document.createElement('canvas');
+   const factor = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
+   canvas.width = Math.max(1, Math.round(bitmap.width * factor));
+   canvas.height = Math.max(1, Math.round(bitmap.height * factor));
+   const context = canvas.getContext('2d', {alpha:false});
+   context.fillStyle = '#fff';
+   context.fillRect(0, 0, canvas.width, canvas.height);
+   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+   for (const quality of [0.84, 0.66, 0.48, 0.30]) {
+    const jpeg = canvas.toDataURL('image/jpeg', quality).split(',')[1];
+    if (jpeg && jpeg.length <= 4 * Math.floor(280 * 1024 / 3)) return jpeg;
+   }
+   throw new Error('photo');
+  } finally {
+   bitmap.close();
+  }
+ }
+
+ function noteBody(value) {
+  return value.split(/(https?:\/\/[^\s<>"']+)/giu).map((piece, index) => {
+   if (index % 2 === 0) return esc(piece);
+   const url = piece.replace(/[.,;!?)]*$/, '');
+   const end = piece.slice(url.length);
+   try {
+    const destination = new URL(url);
+    if (!['http:', 'https:'].includes(destination.protocol)) return esc(piece);
+    return `<a href="${esc(destination.href)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(url)}</a>${esc(end)}`;
+   } catch {
+    return esc(piece);
+   }
+  }).join('');
+ }
 
  function mount(root) {
   if (!root || started.has(root)) return;
@@ -53,13 +114,16 @@
   const story = root.dataset.story || (!embedded && query.get('story')) || '';
   const thread = story ? '' : root.dataset.thread || '';
   const board = root.querySelector('.notes-mount');
-  const drafts = new Map();
+  const sessionDrafts = Object.create(null);
+  const guestDraftKey = 'desi-note-drafts:guest';
+  const guestTransfer = 'desi-note-drafts:signin';
+  const numbers = new Intl.NumberFormat(lang === 'te' ? 'te-IN' : 'en-US', {notation:'compact', maximumFractionDigits:1});
   const localDate = new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-US', {dateStyle:'medium', timeStyle:'short'});
   let scope = !story && !thread && scopes.includes(query.get('scope')) ? query.get('scope') : '';
   let view = '';
   let data = null;
   let items = [];
-  let openComposer = null;
+  let activeComposer = null;
   let sequence = 0;
   const noteUrl = id => '/notes' + (id ? '/' + id : '') + (lang === 'te' ? '?lang=te' : '');
   const signIn = '/signin-with-chatgpt?return_to=' + encodeURIComponent(location.pathname + location.search + location.hash);
@@ -67,7 +131,7 @@
   const storyLink = context => !context ? '' : `<a class="notes-story" href="${esc(context.href + (context.regional && lang === 'te' ? '?lang=te' : ''))}">
     <span>${esc(labels.categories[context.category] ?? labels.read)}</span><strong>${esc(context.title[lang === 'te' ? 1 : 0])}</strong></a>`;
   const status = message => { board.querySelector('.notes-status').textContent = message; };
-  const errors = {invalid:'invalid', place:'placeError', name:'nameError', storage:'storage', later:'later', missing:'missing', forbidden:'forbidden'};
+  const errors = {invalid:'invalid', place:'placeError', name:'nameError', storage:'storage', later:'later', missing:'missing', forbidden:'forbidden', photo:'photoError', photoAlt:'photoAltError', replyPolicy:'restricted'};
 
   async function api(url, payload) {
    const response = await fetch(url, payload ? {
@@ -78,53 +142,96 @@
    return result;
   }
 
-  function composer(key, mode, target) {
-   if (!data?.viewer.signedIn) return `<div class="notes-signin">${loginLink(mode === 'post' ? 'signIn' : 'loginAction')}</div>`;
-   const draft = drafts.get(key) ?? {};
-   const placeScopes = ['village', 'city', 'state'];
-   const selectedScope = draft.scope ?? scope;
-   const placeOptions = scopes.map(item => `<option value="${item}"${(draft.scope ?? scope) === item ? ' selected' : ''}>${labels[item]}</option>`).join('');
-   const placeholder = mode === 'reply' ? labels.replyPrompt : mode === 'quote' ? labels.quotePrompt : labels.prompt;
-   const quickReply = mode === 'reply';
-   const bodyLabel = mode === 'reply' ? labels.reply : mode === 'quote' ? labels.quote : labels.add;
-   return `<form class="notes-composer" data-compose="${esc(key)}" data-mode="${mode}" data-target="${esc(target)}" aria-label="${bodyLabel}">
-    ${data.viewer.name ? '' : `<label class="notes-field">${labels.name}<input name="name" maxlength="80" value="${esc(draft.name)}" required autocomplete="nickname"></label><p class="notes-hint">${labels.hint}</p>`}
-    <label class="notes-field notes-text-field"><span class="notes-sr">${bodyLabel}</span><textarea name="body" rows="${quickReply ? 2 : 3}" placeholder="${placeholder}" required>${esc(draft.body)}</textarea></label>
-    ${!quickReply ? `<div class="notes-fields"><label class="notes-field">${labels.scope}<select name="scope"><option value="">${labels.all}</option>${placeOptions}</select></label>
-      <label class="notes-field">${labels.place}<input name="area" maxlength="120" value="${esc(draft.area)}"${selectedScope ? '' : ' disabled'}${placeScopes.includes(selectedScope) ? ' required' : ''}></label></div>` : ''}
-    <div class="notes-compose-tools"><span class="notes-counter" aria-label="${labels.remaining}">${lengthOf(draft.body ?? '')}/280</span>
-    ${target && !(quickReply && key === 'thread') ? `<button type="button" class="notes-quiet" data-action="cancel">${labels.cancel}</button>` : ''}
-    <button class="notes-primary" type="submit">${quickReply ? labels.reply : labels.post}</button></div></form>`;
+  function draftStorage() {
+   const key = data?.viewer.draftKey;
+   return key ? [localStorage, 'desi-note-drafts:' + key] : [sessionStorage, guestDraftKey];
+  }
+
+  function readDrafts() {
+   const [storage, key] = draftStorage();
+   if (sessionDrafts[key]) return sessionDrafts[key];
+   try { return JSON.parse(storage.getItem(key) ?? '{}') ?? {}; }
+   catch { return {}; }
+  }
+
+  function updateDrafts(next) {
+   const [storage, key] = draftStorage();
+   const kept = Object.fromEntries(Object.entries(next).sort((a,b) => b[1].updated - a[1].updated).slice(0, 8));
+   try {
+    storage.setItem(key, JSON.stringify(kept));
+    delete sessionDrafts[key];
+   } catch {
+    sessionDrafts[key] = kept;
+   }
+  }
+
+  function restoreGuestDraft() {
+   if (!data.viewer.draftKey) return;
+   try {
+    const id = sessionStorage.getItem(guestTransfer);
+    if (!id) return;
+    const guests = JSON.parse(sessionStorage.getItem(guestDraftKey) ?? '{}');
+    const draft = guests[id];
+    if (draft) {
+     updateDrafts({...readDrafts(), [id]:draft});
+     delete guests[id];
+     sessionStorage.setItem(guestDraftKey, JSON.stringify(guests));
+    }
+    sessionStorage.removeItem(guestTransfer);
+   } catch {}
+  }
+
+  function launch(mode, targetNote) {
+   const target = targetNote?.id ?? '';
+   const context = targetNote?.story ?? data.story;
+   const storyId = context?.id ?? story;
+   const drafts = readDrafts();
+   const draft = Object.values(drafts).find(item => item.mode === mode && item.target === target && item.story === storyId)
+    ?? {id:crypto.randomUUID(), mode, target, story:storyId, title:mode === 'quote' || mode === 'reply'
+      ? String(targetNote?.body ?? '').slice(0, 115)
+      : context?.title[lang === 'te' ? 1 : 0], scope, replyPolicy:'everyone', updated:Date.now(), body:''};
+   showComposer(draft);
+  }
+
+  function quickCompose(mode) {
+   const reply = mode === 'reply';
+   return `<button type="button" class="notes-composer-launch" data-action="${reply ? 'thread-reply' : 'compose'}">
+     <span class="notes-launch-icon">${icon(reply ? 'reply' : 'write')}</span><span>${reply ? labels.replyPrompt : labels.prompt}</span>
+     <strong>${reply ? labels.reply : labels.add}</strong></button>`;
   }
 
   function card(note, isThread = false) {
    const url = noteUrl(note.id);
    if (note.deleted) return `<article class="notes-card notes-deleted"><p>${labels.deleted}</p>${note.parent ? `<a href="${noteUrl(note.parent)}">${labels.parent}</a>` : ''}</article>`;
-   const count = (value, selected) => `<span class="notes-count"${selected ? ' data-active="true"' : ''}>${value || ''}</span>`;
+   const count = value => `<span class="notes-count">${value ? numbers.format(value) : ''}</span>`;
    const initials = note.author.trim().split(/\s+/).slice(0, 2).map(word => [...word][0] ?? '').join('');
    const date = new Date(note.createdAt);
    const details = (note.area ? labels[note.scope] + ' · ' + note.area : labels[note.scope]) || '';
-   const action = (key, icon, label, value, selected) => `<button type="button" class="notes-action" data-action="${key}" aria-label="${labels[label]}"
-     ${selected === undefined ? '' : `aria-pressed="${selected}"`} title="${labels[label]}"><span class="notes-icon" aria-hidden="true">${glyph[icon]}</span>${count(value, selected)}</button>`;
+   const action = (key, symbol, label, value, selected) => `<button type="button" class="notes-action" data-action="${key}" aria-label="${labels[label]}"
+     ${typeof selected === 'boolean' ? `aria-pressed="${selected}"` : ''} ${key === 'reply' && !note.canReply ? 'disabled' : ''}
+      title="${key === 'reply' && !note.canReply ? labels.restricted : labels[label]}">${icon(symbol)}${count(value)}</button>`;
    const noteReports = data?.reports?.[note.id] ?? [];
    const reportMenu = (view !== 'reports') ? `<details class="notes-menu"><summary aria-label="${labels.more}" title="${labels.more}">···</summary>
     <div class="notes-menu-sheet"><span>${labels.report}</span>${reasons.map(reason => `<button type="button" data-action="report" data-reason="${reason}">${labels[reason]}</button>`).join('')}
     ${note.canDelete ? `<button type="button" data-action="delete">${labels.remove}</button>` : ''}</div></details>` : '';
-   const active = openComposer?.id === note.id ? openComposer.mode : '';
+   const boost = `<details class="notes-boost"><summary class="notes-action" aria-label="${labels.repost}" title="${labels.repost}" data-active="${note.reposted}">${icon('repost')}${count(note.reposts)}</summary>
+     <div class="notes-menu-sheet"><button type="button" data-action="repost" aria-pressed="${note.reposted}">${note.reposted ? labels.undo : labels.repost}</button>
+     <button type="button" data-action="quote">${labels.quote}</button></div></details>`;
    return `<article class="notes-card${isThread ? ' notes-root' : ''}" data-note="${note.id}">
     ${note.bumped && !embedded && !isThread && !thread && !story && !view ? `<p class="notes-reposted"><span aria-hidden="true">⇄</span> ${labels.boosted}</p>` : ''}
     <div class="notes-card-grid"><div class="notes-avatar" aria-hidden="true">${esc(initials)}</div><div class="notes-card-content">
       <header class="notes-byline"><strong>${esc(note.author)}</strong><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}">${localDate.format(date)}</time></a>${reportMenu}</header>
-      ${details ? `<p class="notes-place">${esc(details)}</p>` : ''}<p class="notes-body" dir="auto">${esc(note.body)}</p>
+      ${details ? `<p class="notes-place">${esc(details)}</p>` : ''}${note.body ? `<p class="notes-body" dir="auto">${noteBody(note.body)}</p>` : ''}
+      ${note.photo ? `<img class="notes-photo" src="${esc(note.photo.url)}" alt="${esc(note.photo.alt)}" loading="lazy">` : ''}
       ${!story && note.story ? storyLink(note.story) : ''}
       ${note.quote ? `<a class="notes-quote" href="${noteUrl(note.quote.id)}"><strong>${esc(note.quote.author)}</strong><span dir="auto">${esc(note.quote.body)}</span></a>` : ''}
       ${isThread && note.parent ? `<a class="notes-parent" href="${noteUrl(note.parent)}">${labels.parent}</a>` : ''}
       ${view === 'reports' ? `<div class="notes-report-controls"><p>${noteReports.map(report => `${labels[report.reason]} · ${report.count}`).join(' / ')}</p>
         <button type="button" data-action="dismiss">${labels.dismiss}</button><button type="button" data-action="delete">${labels.remove}</button></div>` :
-        `<div class="notes-actions">${action('reply','reply','reply',note.replies)}${action('repost','repost',note.reposted ? 'undo' : 'repost',note.reposts,note.reposted)}
-         ${action('quote','quote','quote')}${action('like',note.liked ? 'unlike' : 'like',note.liked ? 'unlike' : 'like',note.likes,note.liked)}
+        `<div class="notes-actions">${action('reply','reply','reply',note.replies)}${boost}
+         ${action('like','like',note.liked ? 'unlike' : 'like',note.likes,note.liked)}
+         ${action('bookmark','bookmark',note.bookmarked ? 'unbookmark' : 'bookmark',note.bookmarks,note.bookmarked)}
          ${action('share','share','share')}</div>`}
-      ${active ? composer(active + ':' + note.id, active, note.id) : ''}
     </div></div></article>`;
   }
 
@@ -137,12 +244,14 @@
     ? `<div class="notes-filters" role="group" aria-label="${labels.selected}">${['', ...scopes].map(key => `<button type="button" data-action="filter" data-scope="${key}" aria-pressed="${key === scope}">${labels[key || 'all']}</button>`).join('')}</div>` : '';
    const showBack = !embedded && (story || thread || view);
    const head = !embedded ? `<div class="notes-feed-header">${showBack ? `<a href="${noteUrl()}">${labels.back}</a>` : `<h2>${labels.newest}</h2>`}
-    ${data.viewer.moderator && !view ? `<button class="notes-secondary" type="button" data-action="moderate">${labels.reports}</button>` : ''}</div>` : '';
-   const topComposer = !view && !data.thread ? composer('top','post','') : '';
+    <div class="notes-head-tools">
+     ${!story && !thread && !view ? `<button class="notes-secondary" type="button" data-action="saved">${icon('bookmark')}${labels.saved}</button>` : ''}
+     ${data.viewer.moderator && !view && !story && !thread ? `<button class="notes-secondary" type="button" data-action="moderate">${labels.reports}</button>` : ''}</div></div>` : '';
+   const topComposer = !view && !data.thread ? quickCompose('post') : '';
    const conversation = data.thread
-    ? `${card(data.thread,true)}${data.thread.deleted ? '' : composer('thread','reply',data.thread.id)}` : '';
-   const blank = view ? labels.noReports : thread ? labels.noReplies : labels.empty;
-   board.innerHTML = `${head}${!embedded && story ? storyLink(data.story) : ''}${filters}${view ? `<h2 class="notes-reports-heading">${labels.reviewing}</h2>` : ''}
+    ? `${card(data.thread,true)}${data.thread.deleted ? '' : data.thread.canReply ? quickCompose('reply') : `<p class="notes-empty">${labels.restricted}</p>`}` : '';
+   const blank = view === 'saved' ? labels.noSaved : view === 'reports' ? labels.noReports : thread ? labels.noReplies : labels.empty;
+   board.innerHTML = `${head}${!embedded && story ? storyLink(data.story) : ''}${filters}${view ? `<h2 class="notes-reports-heading">${view === 'saved' ? labels.saved : labels.reviewing}</h2>` : ''}
     ${topComposer}${conversation}<div class="notes-list">${items.map(item => card(item)).join('') || `<p class="notes-empty">${blank}</p>`}</div>
     ${data.next !== null ? `<button class="notes-secondary notes-more" type="button" data-action="load">${labels.loadMore}</button>` : ''}
     <p class="notes-status" role="status" aria-label="${labels.status}">${esc(message)}</p>`;
@@ -160,6 +269,7 @@
     const response = await api('/api/notes?' + params);
     if (version !== sequence || !board.isConnected) return;
     data = response;
+    restoreGuestDraft();
     items = append ? [...items, ...response.notes.filter(note => !items.some(item => item.id === note.id))] : response.notes;
     paint(message);
    } catch (error) {
@@ -170,54 +280,252 @@
    }
   }
 
-  function saveDraft(form) {
-   const area = form.elements.namedItem('area');
-   const selectedScope = form.elements.namedItem('scope')?.value;
-   if (area) {
-    area.disabled = !selectedScope;
-    area.required = ['village', 'city', 'state'].includes(selectedScope);
-   }
-   const fields = new FormData(form);
-   const key = form.dataset.compose;
-   const draft = drafts.get(key) ?? { id:crypto.randomUUID() };
-   for (const field of ['name','body','scope','area']) {
-    if (fields.has(field)) draft[field] = fields.get(field);
-   }
-   drafts.set(key, draft);
-   const counter = form.querySelector('.notes-counter');
-   const length = lengthOf(draft.body ?? '');
-   counter.textContent = length + '/280';
-   counter.classList.toggle('notes-over-limit', length > 280);
-   form.querySelector('[type="submit"]').disabled = length > 280;
-   return draft;
+  function showComposer(draft) {
+   if (activeComposer?.open) return;
+   const opener = document.activeElement;
+   const dialog = document.createElement('dialog');
+   activeComposer = dialog;
+   dialog.className = 'notes-composer-dialog';
+   dialog.setAttribute('aria-labelledby', 'note-compose-heading');
+   const quickReply = draft.mode === 'reply';
+   const placeholder = quickReply ? labels.replyPrompt : draft.mode === 'quote' ? labels.quotePrompt : labels.prompt;
+   const submitLabel = data.viewer.signedIn ? quickReply ? labels.reply : labels.post : labels.loginAction;
+   const initial = [...(data.viewer.name || 'D')][0];
+   const scopeOptions = scopes.map(item => `<option value="${item}"${draft.scope === item ? ' selected' : ''}>${labels[item]}</option>`).join('');
+   const tool = (symbol, label, action) => `<button class="notes-tool" type="button" data-compose-action="${action}" aria-label="${labels[label]}" title="${labels[label]}">${icon(symbol)}</button>`;
+   dialog.innerHTML = `<form class="notes-compose-shell">
+    <header class="notes-compose-header"><button class="notes-compose-cancel" type="button" data-compose-action="close">${labels.cancel}</button>
+     <h2 id="note-compose-heading">${quickReply ? labels.reply : draft.mode === 'quote' ? labels.quote : labels.composeTitle}</h2>
+     <div class="notes-compose-top-actions"><button class="notes-drafts-button" type="button" data-compose-action="drafts">${labels.drafts}</button>
+      <button class="notes-primary notes-send" type="submit">${submitLabel}</button></div></header>
+    <div class="notes-compose-editor">
+     ${draft.title ? `<p class="notes-compose-context" dir="auto">${esc(draft.title)}</p>` : ''}
+     <div class="notes-compose-text"><div class="notes-avatar" aria-hidden="true">${esc(initial)}</div>
+      <textarea name="body" aria-label="${quickReply ? labels.reply : labels.add}" placeholder="${placeholder}" dir="auto">${esc(draft.body)}</textarea></div>
+     <div class="notes-compose-attachment"></div>
+     ${data.viewer.signedIn && !data.viewer.name ? `<label class="notes-field notes-compose-name">${labels.name}<input name="name" maxlength="80" autocomplete="nickname" value="${esc(draft.name)}" required></label>` : ''}
+    </div>
+    <footer class="notes-compose-footer">
+     <p class="notes-compose-status" role="status"></p>
+     <div class="notes-compose-options"><details class="notes-compose-option">
+      <summary>${icon('audience')}<span data-audience></span></summary>
+      <label class="notes-field">${labels.audience}<select name="replyPolicy">
+       <option value="everyone">${labels.everyone}</option><option value="author"${draft.replyPolicy === 'author' ? ' selected' : ''}>${labels.author}</option>
+      </select></label></details>
+     ${!quickReply ? `<details class="notes-compose-option notes-compose-place"><summary>${icon('location')}<span data-place>${labels.location}</span></summary>
+       <div class="notes-compose-fields"><label class="notes-field">${labels.scope}<select name="scope"><option value="">${labels.all}</option>${scopeOptions}</select></label>
+       <label class="notes-field">${labels.place}<input name="area" maxlength="120" value="${esc(draft.area)}"></label></div></details>` : ''}</div>
+     <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('link','addLink','link')}
+       <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+       <input type="file" name="camera" accept="image/*" capture="environment" hidden>
+       <div class="notes-compose-meter"><span class="notes-meter-ring" aria-hidden="true"></span><output class="notes-counter" aria-label="${labels.remaining}"></output></div>
+     </div>
+    </footer>
+   </form><section class="notes-drafts-panel" hidden></section>`;
+   document.body.append(dialog);
+   const form = dialog.querySelector('form');
+   const bodyInput = form.elements.namedItem('body');
+   const send = form.querySelector('.notes-send');
+   const notice = form.querySelector('.notes-compose-status');
+   const attachment = form.querySelector('.notes-compose-attachment');
+   const replySetting = form.elements.namedItem('replyPolicy');
+   const scopeSetting = form.elements.namedItem('scope');
+   const areaInput = form.elements.namedItem('area');
+   const draftsPanel = dialog.querySelector('.notes-drafts-panel');
+   let pending = false;
+   let readingPhoto = 0;
+   let posted = false;
+   let saveTimer;
+
+   const displayMeter = () => {
+    const length = lengthOf(bodyInput.value);
+    form.querySelector('.notes-counter').textContent = length + '/280';
+    form.querySelector('.notes-compose-meter').classList.toggle('notes-over-limit', length > 280);
+    form.querySelector('.notes-meter-ring').style.setProperty('--notes-fill', Math.min(length / 280, 1) + 'turn');
+    send.disabled = pending || readingPhoto !== 0 || length > 280 || (!bodyInput.value.trim() && !draft.photo);
+    form.querySelector('[data-audience]').textContent = labels[replySetting.value];
+    if (scopeSetting) {
+     const place = scopeSetting.value;
+     areaInput.disabled = !place;
+     areaInput.required = data.viewer.signedIn && placeScopes.includes(place);
+     form.querySelector('[data-place]').textContent = place ? labels[place] : labels.location;
+    }
+   };
+   const remember = () => {
+    clearTimeout(saveTimer);
+    draft.body = bodyInput.value;
+    draft.name = form.elements.namedItem('name')?.value;
+    draft.replyPolicy = replySetting.value;
+    if (scopeSetting) {
+     draft.scope = scopeSetting.value;
+     draft.area = areaInput.value;
+    }
+    draft.updated = Date.now();
+    const all = readDrafts();
+    if (draft.body.trim() || draft.photo) all[draft.id] = draft;
+    else delete all[draft.id];
+    updateDrafts(all);
+   };
+   const paintPhoto = () => {
+    if (!draft.photo) { attachment.textContent = ''; return; }
+    attachment.innerHTML = `<figure class="notes-photo-preview"><img src="data:image/jpeg;base64,${esc(draft.photo.jpeg)}" alt="">
+      <button type="button" class="notes-photo-remove" data-compose-action="remove-photo" aria-label="${labels.removePhoto}">×</button></figure>
+      <label class="notes-field">${labels.photoAlt}<input name="photoAlt" maxlength="160" value="${esc(draft.photo.alt)}"${data.viewer.signedIn ? ' required' : ''}></label>`;
+   };
+   const paintDrafts = () => {
+    const list = Object.values(readDrafts()).sort((a,b) => b.updated - a.updated);
+    draftsPanel.innerHTML = `<header class="notes-compose-header"><button type="button" data-compose-action="resume">${labels.keepEditing}</button><h2>${labels.drafts}</h2></header>
+      <div class="notes-draft-list">${list.map(item => `<div class="notes-draft-row">
+      <button type="button" data-compose-action="open-draft" data-draft="${esc(item.id)}"><strong dir="auto">${esc(item.body.trim().slice(0, 105) || labels.image)}</strong>
+      <span>${esc(item.title || localDate.format(item.updated))}</span></button>
+      <button class="notes-secondary" type="button" data-compose-action="delete-draft" data-draft="${esc(item.id)}">${labels.deleteDraft}</button></div>`).join('')
+       || `<p>${labels.noDrafts}</p>`}</div>`;
+   };
+   const resizeToKeyboard = () => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    dialog.style.setProperty('--notes-visual-height', viewport.height + 'px');
+    dialog.style.setProperty('--notes-visual-top', viewport.offsetTop + 'px');
+   };
+
+   dialog.addEventListener('input', event => {
+    if (event.target.name === 'photoAlt' && draft.photo) draft.photo.alt = event.target.value;
+    displayMeter();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(remember, 250);
+   });
+   dialog.addEventListener('change', async event => {
+    const input = event.target;
+    if (input.type !== 'file') return;
+    const file = input.files?.[0];
+    if (!file) return;
+    const request = Date.now();
+    readingPhoto = request;
+    notice.textContent = labels.imageProcessing;
+    displayMeter();
+    try {
+     const jpeg = await noteImage(file);
+     if (!dialog.isConnected || readingPhoto !== request) return;
+     draft.photo = {jpeg, alt:''};
+     paintPhoto();
+     remember();
+     notice.textContent = '';
+    } catch {
+     if (dialog.isConnected && readingPhoto === request) notice.textContent = labels.photoError;
+    } finally {
+     if (readingPhoto === request) readingPhoto = 0;
+     input.value = '';
+     if (dialog.isConnected) displayMeter();
+    }
+   });
+   dialog.addEventListener('click', event => {
+    const button = event.target.closest('[data-compose-action]');
+    if (!button || pending) return;
+    const action = button.dataset.composeAction;
+    if (action === 'close') dialog.close();
+    else if (action === 'drafts') {
+     remember();
+     paintDrafts();
+     form.hidden = true;
+     draftsPanel.hidden = false;
+     draftsPanel.querySelector('button')?.focus();
+    } else if (action === 'resume') {
+     draftsPanel.hidden = true;
+     form.hidden = false;
+     bodyInput.focus();
+    } else if (action === 'open-draft' || action === 'delete-draft') {
+     const all = readDrafts();
+     const selected = all[button.dataset.draft];
+     if (!selected) return;
+     if (action === 'delete-draft') {
+      delete all[selected.id];
+      updateDrafts(all);
+      if (selected.id === draft.id) {
+       posted = true;
+       dialog.close();
+      } else paintDrafts();
+     } else if (selected.id === draft.id) {
+      draftsPanel.hidden = true;
+      form.hidden = false;
+      bodyInput.focus();
+     } else {
+      dialog.close();
+      showComposer(selected);
+     }
+    } else if (action === 'image' || action === 'camera') form.elements.namedItem(action).click();
+    else if (action === 'remove-photo') {
+     delete draft.photo;
+     paintPhoto();
+     displayMeter();
+     remember();
+    } else if (action === 'link') {
+     const value = window.prompt(labels.addLink)?.trim();
+     if (!value) return;
+     try {
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+      bodyInput.setRangeText(' ' + url.href + ' ', bodyInput.selectionStart, bodyInput.selectionEnd, 'end');
+      bodyInput.focus();
+      displayMeter();
+      remember();
+     } catch {
+      notice.textContent = labels.invalidLink;
+     }
+    }
+   });
+   dialog.addEventListener('cancel', event => { if (pending) event.preventDefault(); });
+   dialog.addEventListener('close', () => {
+    if (!posted) remember();
+    else clearTimeout(saveTimer);
+    window.removeEventListener('pagehide', remember);
+    window.visualViewport?.removeEventListener('resize', resizeToKeyboard);
+    window.visualViewport?.removeEventListener('scroll', resizeToKeyboard);
+    dialog.remove();
+    if (activeComposer === dialog) {
+     activeComposer = null;
+     if (opener?.isConnected) opener.focus({preventScroll:true});
+    }
+    if (!document.querySelector('.notes-composer-dialog[open]')) document.documentElement.classList.remove('notes-composing');
+   });
+   form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (send.disabled) return;
+    remember();
+    if (!data.viewer.signedIn) {
+     try { sessionStorage.setItem(guestTransfer, draft.id); } catch {}
+     location.assign(signIn);
+     return;
+    }
+    pending = true;
+    displayMeter();
+    try {
+     await api('/api/notes', {id:draft.id, action:'post', name:draft.name, body:draft.body, story:draft.story || undefined,
+      scope:draft.scope || undefined, area:draft.area || undefined, replyPolicy:draft.replyPolicy, photo:draft.photo,
+      ...(draft.mode === 'reply' && {parent:draft.target}), ...(draft.mode === 'quote' && {quote:draft.target})});
+     const all = readDrafts();
+     delete all[draft.id];
+     updateDrafts(all);
+     posted = true;
+     dialog.close();
+     await refresh(false, labels.posted);
+    } catch (error) {
+     notice.textContent = labels[errors[error.message] ?? 'storage'];
+    } finally {
+     pending = false;
+     if (dialog.isConnected) displayMeter();
+    }
+   });
+
+   displayMeter();
+   paintPhoto();
+   dialog.showModal();
+   window.addEventListener('pagehide', remember);
+   document.documentElement.classList.add('notes-composing');
+   window.visualViewport?.addEventListener('resize', resizeToKeyboard);
+   window.visualViewport?.addEventListener('scroll', resizeToKeyboard);
+   resizeToKeyboard();
+   bodyInput.focus();
   }
-
-  board.addEventListener('input', event => {
-   const form = event.target.closest('form[data-compose]');
-   if (form) saveDraft(form);
-  });
-  board.addEventListener('submit', async event => {
-   const form = event.target.closest('form[data-compose]');
-   if (!form) return;
-   event.preventDefault();
-   const draft = saveDraft(form);
-   if (lengthOf(draft.body ?? '') > 280) return;
-   const button = form.querySelector('[type="submit"]');
-   button.disabled = true;
-   const {mode, target, compose} = form.dataset;
-   try {
-    await api('/api/notes', { id:draft.id, action:'post', name:draft.name, body:draft.body, story:story || undefined,
-     scope:draft.scope || undefined, area:draft.area || undefined,
-     ...(mode === 'reply' && {parent:target}), ...(mode === 'quote' && {quote:target}) });
-    drafts.delete(compose);
-    openComposer = null;
-    await refresh(false, labels.posted);
-   } catch (error) {
-    status(labels[errors[error.message] ?? 'storage']);
-    button.disabled = false;
-   }
-  });
-
   board.addEventListener('click', async event => {
    const button = event.target.closest('button[data-action]');
    if (!button || !board.contains(button)) return;
@@ -226,6 +534,14 @@
    if (action === 'filter') {
     scope = button.dataset.scope;
     await refresh();
+   } else if (action === 'compose') {
+    launch('post');
+   } else if (action === 'thread-reply' && data.thread?.canReply) {
+    launch('reply', data.thread);
+   } else if (action === 'saved') {
+    if (!data.viewer.signedIn) { location.assign(signIn); return; }
+    view = 'saved';
+    await refresh();
    } else if (action === 'moderate') {
     view = 'reports';
     await refresh();
@@ -233,15 +549,9 @@
     button.disabled = true;
     await refresh(action === 'load');
     button.disabled = false;
-   } else if (action === 'cancel') {
-    openComposer = null;
-    paint();
-   } else if (id && action === 'reply' && data.thread?.id === id) {
-    (board.querySelector('[data-compose="thread"] textarea') ?? board.querySelector('.notes-mount > .notes-signin a'))?.focus();
    } else if (id && (action === 'reply' || action === 'quote')) {
-    openComposer = {id, mode:action};
-    paint();
-    (board.querySelector(`[data-compose="${action}:${id}"] textarea`) ?? board.querySelector(`[data-note="${id}"] .notes-signin a`))?.focus();
+    const note = data.thread?.id === id ? data.thread : items.find(item => item.id === id);
+    if (note && (action !== 'reply' || note.canReply)) launch(action, note);
    } else if (id && action === 'share') {
     const url = new URL(noteUrl(id), location.origin).href;
     try {
@@ -255,7 +565,7 @@
     } catch (error) {
      if (error.name !== 'AbortError') window.prompt(labels.shareTitle, url);
     }
-   } else if (id && ['like','repost','report','delete','dismiss'].includes(action)) {
+   } else if (id && ['like','repost','bookmark','report','delete','dismiss'].includes(action)) {
     if (!data.viewer.signedIn) { location.assign(signIn); return; }
     if (action === 'delete' && !window.confirm(labels.confirm)) return;
     button.disabled = true;
