@@ -375,10 +375,14 @@ function publicUsStory({ id, cat, title, summary, body, why, publishedOn, publis
     location: storyLocation(location ?? earlierStoryLocations[id]) };
 }
 
-async function publishedAutomationStory(env, id) {
+async function findPublishedStory(env, id) {
   const indexed = (await findIndexedStories(env.DB, [id])).get(id);
   const legacy = !indexed && env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
-  const story = indexed ?? legacy?.find(article => article.status === 'published' && article.id === id);
+  return indexed ?? legacy?.find(article => article.status === 'published' && article.id === id);
+}
+
+async function publishedAutomationStory(env, id) {
+  const story = await findPublishedStory(env, id);
   if (!story) return automationError('Story unavailable.', 404);
   if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
   return json({ story: publicUsStory(story) });

@@ -142,7 +142,7 @@ async function renderRegionalNews(url, env, head) {
     content = `<a class="regional-back" href="${back}">${labels.back}</a><article class="regional-article">${metadata(story)}
       <h1 class="regional-heading">${escapeHtml(title)}</h1>${regionalPhotoFigure(story.photo ?? photos.get(story.id), labels, i)}
       <div class="regional-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
-      <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside></article>`;
+      <aside><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside></article>${notesWidget(story.id, lang)}`;
   } else {
     const tabs = ['ap', 'ts'].map(key => `<a href="${escapeHtml(regionalUrl({ lang, state: key }))}"${state === key ? ' aria-current="page"' : ''}>${labels[key]}</a>`).join('');
     const cards = archive.stories.map(item => {
@@ -161,8 +161,8 @@ async function renderRegionalNews(url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}</head><body>
-    <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=1"><script defer src="/notes.js?v=1"></script>':''}</head><body>
+    <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="/notes${lang === 'te' ? '?lang=te' : ''}">${lang === 'te' ? 'నోట్స్' : 'Notes'}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
     <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>
     <footer class="wrap"><a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></footer></body></html>`;
