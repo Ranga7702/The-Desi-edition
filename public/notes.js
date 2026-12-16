@@ -388,7 +388,13 @@
     dialog.style.setProperty('--notes-visual-top', viewport.offsetTop + 'px');
    };
 
+   form.addEventListener('invalid', event => {
+    const disclosure = event.target.closest('details');
+    if (disclosure) disclosure.open = true;
+    if (event.target === areaInput) notice.textContent = labels.placeError;
+   }, true);
    dialog.addEventListener('input', event => {
+    notice.textContent = '';
     if (event.target.name === 'photoAlt' && draft.photo) draft.photo.alt = event.target.value;
     displayMeter();
     clearTimeout(saveTimer);
