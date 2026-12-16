@@ -161,8 +161,8 @@ async function renderRegionalNews(url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=5"><script defer src="/notes.js?v=6"></script>':''}</head><body>
-    <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="/notes${lang === 'te' ? '?lang=te' : ''}">${lang === 'te' ? 'నోట్స్' : 'Notes'}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=5"><script defer src="/notes.js?v=7"></script>':''}</head><body>
+    <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="/bird${lang === 'te' ? '?lang=te' : ''}">Bird</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
     <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>
     <footer class="wrap"><a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></footer></body></html>`;

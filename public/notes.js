@@ -2,63 +2,63 @@
  const reasons = ['spam', 'harassment', 'private-info', 'other'];
  const started = new WeakSet();
  const copy = {
-  en: {notes:'Notes',
-   add:'Write a note', place:'Place name', name:'Public display name', hint:'Your display name will appear on your notes.',
-   prompt:'Share your take on the news…', replyPrompt:'Add to the discussion…', quotePrompt:'Add your take…', post:'Post note',
+  en: {notes:'Bird',
+   add:'Write a post', place:'Place name', name:'Public display name', hint:'Your display name will appear on your posts.',
+   prompt:'Share your take on the news…', replyPrompt:'Add to the discussion…', quotePrompt:'Add your take…', post:'Post',
    reply:'Reply', quote:'Quote', repost:'Repost', undo:'Undo repost', like:'Like', unlike:'Unlike', share:'Share', more:'More',
-   remove:'Delete note', report:'Report', dismiss:'Dismiss reports', reports:'Reports', reviewing:'Reported notes',
-   spam:'Spam', harassment:'Harassment', 'private-info':'Private information', other:'Other', busy:'Loading notes…',
-   empty:'No notes here yet. Start the conversation.', noReplies:'No replies yet.', noReports:'No reports to review.',
-   signIn:'Sign in to post and reply', loginAction:'Sign in to continue', copied:'Note link copied.', shareTitle:'Note link',
-   reported:'Report sent for review.', removed:'Note deleted.', resolved:'Reports dismissed.', missing:'This discussion is unavailable.',
-   deleted:'This note was removed.', back:'All notes', parent:'View parent note', read:'Read story', follow:'Open thread',
-   cancel:'Cancel', newest:'Latest notes', discussion:'Discussion', loadMore:'Load more', retry:'Try again',
+   remove:'Delete post', report:'Report', dismiss:'Dismiss reports', reports:'Reports', reviewing:'Reported posts',
+   spam:'Spam', harassment:'Harassment', 'private-info':'Private information', other:'Other', busy:'Loading Bird…',
+   empty:'No posts here yet. Start the conversation.', noReplies:'No replies yet.', noReports:'No reports to review.',
+   signIn:'Sign in to post and reply', loginAction:'Sign in to continue', copied:'Post link copied.', shareTitle:'Post link',
+   reported:'Report sent for review.', removed:'Post deleted.', resolved:'Reports dismissed.', missing:'This discussion is unavailable.',
+   deleted:'This post was removed.', back:'Back to Bird', parent:'View parent post', read:'Read story', follow:'Open thread',
+   cancel:'Cancel', newest:'Latest posts', discussion:'Discussion', loadMore:'Load more', retry:'Try again',
    invalid:'Enter up to 280 characters and check the required fields.', placeError:'Enter the place you’re posting about.',
    nameError:'Choose a public display name. Use a name instead of your email.',
-   storage:'Notes couldn’t load. Please try again.', later:'Give it a minute, then try again.',
-   forbidden:'This action is unavailable.', confirm:'Delete this note?', boosted:'Reposted', posted:'Note posted.',
-   composeTitle:'New note', drafts:'Drafts', noDrafts:'No drafts on this device.', saved:'Bookmarks', noSaved:'Your bookmarked notes will appear here.',
+   storage:'Bird couldn’t load. Please try again.', later:'Give it a minute, then try again.',
+   forbidden:'This action is unavailable.', confirm:'Delete this post?', boosted:'Reposted', posted:'Posted.',
+   composeTitle:'New post', drafts:'Drafts', noDrafts:'No drafts on this device.', saved:'Bookmarks', noSaved:'Your bookmarked posts will appear here.',
    bookmark:'Bookmark', unbookmark:'Remove bookmark', everyone:'Everyone can reply', author:'Only you can reply', restricted:'Only the author can reply.',
    audience:'Who can reply', location:'Location', useLocation:'Use my location', removeLocation:'Remove location',
    locating:'Finding a nearby place…', locationAdded:'Check the suggested place before posting.',
    locateDenied:'Location access is off. You can enter a place manually.',
    locateUnavailable:'We couldn’t find a nearby place. You can enter it manually.',
-   locationHint:'The place name appears on your note. Your device coordinates stay in this browser.',
-   filterLocation:'Filter by location', filterPlaceholder:'e.g. Hyderabad, Telangana', showLocation:'Show notes',
-   noLocalNotes:'No notes for this location yet.', allNotes:'Show all notes',
+   locationHint:'The place name appears on your post. Your device coordinates stay in this browser.',
+   filterLocation:'Filter by location', filterPlaceholder:'e.g. Hyderabad, Telangana', showLocation:'Show posts',
+   noLocalNotes:'No posts for this location yet.', allNotes:'Show all posts',
    image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
    imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
-   shared:'Shared.', remaining:'characters used', status:'Notes status',
+   shared:'Shared.', remaining:'characters used', status:'Bird status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
-  te: {notes:'నోట్స్',
-   add:'నోట్ రాయండి', place:'ప్రాంతం పేరు', name:'అందరికీ కనిపించే పేరు', hint:'మీ నోట్స్‌పై ఈ పేరు కనిపిస్తుంది.',
-   prompt:'వార్తపై మీ అభిప్రాయాన్ని పంచుకోండి…', replyPrompt:'చర్చలో మీ స్పందన…', quotePrompt:'మీ అభిప్రాయం జోడించండి…', post:'నోట్ పోస్ట్ చేయండి',
+  te: {notes:'Bird',
+   add:'పోస్ట్ రాయండి', place:'ప్రాంతం పేరు', name:'అందరికీ కనిపించే పేరు', hint:'మీ పోస్ట్‌లపై ఈ పేరు కనిపిస్తుంది.',
+   prompt:'వార్తపై మీ అభిప్రాయాన్ని పంచుకోండి…', replyPrompt:'చర్చలో మీ స్పందన…', quotePrompt:'మీ అభిప్రాయం జోడించండి…', post:'పోస్ట్ చేయండి',
    reply:'ప్రత్యుత్తరం', quote:'వ్యాఖ్యతో పంచుకోండి', repost:'రీపోస్ట్', undo:'రీపోస్ట్ రద్దు', like:'ఇష్టం', unlike:'ఇష్టం రద్దు', share:'పంచుకోండి',
-   more:'మరిన్ని', remove:'నోట్ తొలగించండి', report:'ఫిర్యాదు', dismiss:'ఫిర్యాదులు మూసివేయండి', reports:'ఫిర్యాదులు', reviewing:'ఫిర్యాదు చేసిన నోట్స్',
-   spam:'స్పామ్', harassment:'వేధింపులు', 'private-info':'వ్యక్తిగత సమాచారం', other:'ఇతర కారణం', busy:'నోట్స్ తెరుస్తున్నాం…',
-   empty:'ఇక్కడ ఇంకా నోట్స్ లేవు. చర్చను ప్రారంభించండి.', noReplies:'ఇంకా ప్రత్యుత్తరాలు లేవు.', noReports:'సమీక్షించాల్సిన ఫిర్యాదులు లేవు.',
-   signIn:'పోస్ట్ చేయడానికి, స్పందించడానికి సైన్ ఇన్ చేయండి', loginAction:'కొనసాగించడానికి సైన్ ఇన్ చేయండి', copied:'నోట్ లింక్ కాపీ అయింది.', shareTitle:'నోట్ లింక్',
-   reported:'సమీక్ష కోసం ఫిర్యాదు అందింది.', removed:'నోట్ తొలగించాం.', resolved:'ఫిర్యాదులు ముగిశాయి.', missing:'ఈ చర్చ అందుబాటులో లేదు.',
-   deleted:'ఈ నోట్ తొలగించబడింది.', back:'అన్ని నోట్స్', parent:'ముందటి నోట్ చూడండి', read:'వార్త చదవండి', follow:'చర్చ చూడండి',
-   cancel:'రద్దు చేయండి', newest:'తాజా నోట్స్', discussion:'చర్చ', loadMore:'మరిన్ని చూడండి', retry:'మళ్లీ ప్రయత్నించండి',
+   more:'మరిన్ని', remove:'పోస్ట్ తొలగించండి', report:'ఫిర్యాదు', dismiss:'ఫిర్యాదులు మూసివేయండి', reports:'ఫిర్యాదులు', reviewing:'ఫిర్యాదు చేసిన పోస్ట్‌లు',
+   spam:'స్పామ్', harassment:'వేధింపులు', 'private-info':'వ్యక్తిగత సమాచారం', other:'ఇతర కారణం', busy:'Bird తెరుస్తున్నాం…',
+   empty:'ఇక్కడ ఇంకా పోస్ట్‌లు లేవు. చర్చను ప్రారంభించండి.', noReplies:'ఇంకా ప్రత్యుత్తరాలు లేవు.', noReports:'సమీక్షించాల్సిన ఫిర్యాదులు లేవు.',
+   signIn:'పోస్ట్ చేయడానికి, స్పందించడానికి సైన్ ఇన్ చేయండి', loginAction:'కొనసాగించడానికి సైన్ ఇన్ చేయండి', copied:'పోస్ట్ లింక్ కాపీ అయింది.', shareTitle:'పోస్ట్ లింక్',
+   reported:'సమీక్ష కోసం ఫిర్యాదు అందింది.', removed:'పోస్ట్ తొలగించాం.', resolved:'ఫిర్యాదులు ముగిశాయి.', missing:'ఈ చర్చ అందుబాటులో లేదు.',
+   deleted:'ఈ పోస్ట్ తొలగించబడింది.', back:'Birdకు తిరిగి వెళ్లండి', parent:'ముందటి పోస్ట్ చూడండి', read:'వార్త చదవండి', follow:'చర్చ చూడండి',
+   cancel:'రద్దు చేయండి', newest:'తాజా పోస్ట్‌లు', discussion:'చర్చ', loadMore:'మరిన్ని చూడండి', retry:'మళ్లీ ప్రయత్నించండి',
    invalid:'280 అక్షరాల వరకు రాసి అవసరమైన వివరాలు చూడండి.', placeError:'పోస్ట్‌కు సంబంధించిన ప్రాంతం పేరు ఇవ్వండి.',
    nameError:'అందరికీ కనిపించే పేరు ఇవ్వండి. మీ ఇమెయిల్‌కు బదులు పేరు వాడండి.',
-   storage:'నోట్స్ తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.', later:'ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.',
-   forbidden:'ఈ చర్య అందుబాటులో లేదు.', confirm:'ఈ నోట్ తొలగించాలా?', boosted:'రీపోస్ట్ చేశారు', posted:'నోట్ పోస్ట్ అయింది.',
-   composeTitle:'కొత్త నోట్', drafts:'డ్రాఫ్ట్‌లు', noDrafts:'ఈ పరికరంలో డ్రాఫ్ట్‌లు లేవు.', saved:'బుక్‌మార్క్‌లు', noSaved:'మీ బుక్‌మార్క్‌లు ఇక్కడ కనిపిస్తాయి.',
+   storage:'Bird తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.', later:'ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.',
+   forbidden:'ఈ చర్య అందుబాటులో లేదు.', confirm:'ఈ పోస్ట్ తొలగించాలా?', boosted:'రీపోస్ట్ చేశారు', posted:'ప్రచురించాం.',
+   composeTitle:'కొత్త పోస్ట్', drafts:'డ్రాఫ్ట్‌లు', noDrafts:'ఈ పరికరంలో డ్రాఫ్ట్‌లు లేవు.', saved:'బుక్‌మార్క్‌లు', noSaved:'మీ బుక్‌మార్క్ చేసిన పోస్ట్‌లు ఇక్కడ కనిపిస్తాయి.',
    bookmark:'బుక్‌మార్క్ చేయండి', unbookmark:'బుక్‌మార్క్ తొలగించండి', everyone:'ఎవరైనా స్పందించవచ్చు', author:'మీరు మాత్రమే స్పందించవచ్చు', restricted:'రచయిత మాత్రమే స్పందించగలరు.',
    audience:'ఎవరు స్పందించవచ్చు', location:'ప్రదేశం', useLocation:'నా ప్రదేశాన్ని ఉపయోగించండి', removeLocation:'ప్రదేశాన్ని తీసివేయండి',
    locating:'దగ్గరలోని ప్రదేశాన్ని గుర్తిస్తున్నాం…', locationAdded:'పోస్ట్ చేసే ముందు సూచించిన ప్రదేశాన్ని చూసుకోండి.',
    locateDenied:'ప్రదేశాన్ని గుర్తించడానికి అనుమతి లేదు. ప్రదేశం పేరును మీరే నమోదు చేయవచ్చు.',
    locateUnavailable:'దగ్గరలోని ప్రదేశాన్ని గుర్తించలేకపోయాం. పేరును మీరే నమోదు చేయవచ్చు.',
-   locationHint:'మీ నోట్‌పై ప్రదేశం పేరు కనిపిస్తుంది. మీ పరికరం స్థానం వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.',
-   filterLocation:'ప్రదేశం వారీగా నోట్స్', filterPlaceholder:'ఉదా. హైదరాబాద్, తెలంగాణ', showLocation:'నోట్స్ చూపించండి',
-   noLocalNotes:'ఈ ప్రదేశానికి ఇంకా నోట్స్ లేవు.', allNotes:'అన్ని నోట్స్ చూపించండి',
+   locationHint:'మీ పోస్ట్‌పై ప్రదేశం పేరు కనిపిస్తుంది. మీ పరికరం స్థానం వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.',
+   filterLocation:'ప్రదేశాన్ని ఎంచుకోండి', filterPlaceholder:'ఉదా. హైదరాబాద్, తెలంగాణ', showLocation:'పోస్ట్‌లు చూపించండి',
+   noLocalNotes:'ఈ ప్రదేశానికి ఇంకా పోస్ట్‌లు లేవు.', allNotes:'అన్ని పోస్ట్‌లు చూపించండి',
    image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
-   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'నోట్స్ స్థితి',
+   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'Bird స్థితి',
    categories:['అమెరికా ఇమిగ్రేషన్','అమెరికాలో భారతీయులు','ఆంధ్రప్రదేశ్','తెలంగాణ']},
  };
  const paths = {
@@ -195,7 +195,7 @@
   let items = [];
   let activeComposer = null;
   let sequence = 0;
-  const noteUrl = id => '/notes' + (id ? '/' + id : '') + (lang === 'te' ? '?lang=te' : '');
+  const noteUrl = id => '/bird' + (id ? '/' + id : '') + (lang === 'te' ? '?lang=te' : '');
   const signIn = '/signin-with-chatgpt?return_to=' + encodeURIComponent(location.pathname + location.search + location.hash);
   const loginLink = key => `<a class="notes-primary" href="${esc(signIn)}" target="_top">${labels[key]}</a>`;
   const storyLink = context => !context ? '' : `<a class="notes-story" href="${esc(context.href + (context.regional && lang === 'te' ? '?lang=te' : ''))}">
@@ -722,7 +722,7 @@
     const url = new URL(noteUrl(id), location.origin).href;
     try {
      if (navigator.share) {
-      await navigator.share({title:'The Desi Edition · Notes',url});
+      await navigator.share({title:'The Desi Edition · Bird',url});
       status(labels.shared);
      } else {
       await navigator.clipboard.writeText(url);

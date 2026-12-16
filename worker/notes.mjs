@@ -338,8 +338,8 @@ async function serveNotePhoto(env, id, head) {
 
 function notesWidget(story, lang) {
   return `<section class="notes-widget notes-embedded" data-notes data-story="${escapeHtml(story)}">
-    <div class="notes-widget-heading"><h2>${lang === 'te' ? 'ఈ కథనంపై నోట్స్' : 'Notes on this story'}</h2>
-    <a href="/notes?story=${escapeHtml(story)}${lang === 'te' ? '&amp;lang=te' : ''}">${lang === 'te' ? 'చర్చ తెరవండి' : 'Open discussion'}</a></div>
+    <div class="notes-widget-heading"><h2>${lang === 'te' ? 'Birdలో ఈ కథనంపై చర్చ' : 'Discuss on Bird'}</h2>
+    <a href="/bird?story=${escapeHtml(story)}${lang === 'te' ? '&amp;lang=te' : ''}">${lang === 'te' ? 'చర్చ తెరవండి' : 'Open discussion'}</a></div>
     <div class="notes-mount"></div></section>`;
 }
 
@@ -352,11 +352,11 @@ function renderNotesPage(url, head) {
   const toggle = url.pathname + (alternate.size ? '?' + alternate : '');
   const id = url.pathname.split('/')[2] ?? '';
   if (id && !noteIdPattern.test(id)) return new Response(head ? null : 'Page not found', { status: 404 });
-  const title = telugu ? 'నోట్స్' : 'Notes';
+  const title = 'Bird';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | The Desi Edition</title>
     <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=5">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=6"></script></head>
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=7"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>

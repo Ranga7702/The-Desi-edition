@@ -26,6 +26,7 @@ const copy = {
 const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
+const birdPagePath = /^\/(bird|notes)(\/|\/[a-f0-9-]{36})?$/;
 
 function renderAccount(request, url) {
   const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
@@ -87,7 +88,12 @@ export default {
 
     const head = method === 'HEAD';
     if (url.pathname.startsWith('/note-photo/')) return serveNotePhoto(env, url.pathname.slice(12), head);
-    if (/^\/notes(?:\/|\/[a-f0-9-]{36})?$/.test(url.pathname)) return renderNotesPage(url, head);
+    const birdPage = url.pathname.match(birdPagePath);
+    if (birdPage) {
+      if (birdPage[1] === 'bird' && birdPage[2] !== '/') return renderNotesPage(url, head);
+      url.pathname = '/bird' + (birdPage[2] === '/' ? '' : birdPage[2] ?? '');
+      return Response.redirect(url, 308);
+    }
     if (url.pathname.startsWith('/news-photo/')) return serveNewsPhoto(url.pathname, env.BUCKET, head);
     if (url.pathname === '/ap-ts' || url.pathname.startsWith('/ap-ts/')) {
       return renderRegionalNews(url, env, head);

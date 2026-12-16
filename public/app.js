@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const topics = ['US Immigration', 'Indians in America', 'Andhra Pradesh', 'Telangana'];
 const te = {
- 'National':'అమెరికా అంతటా', 'Notes':'నోట్స్', 'Notes on this story':'ఈ కథనంపై నోట్స్', 'Open discussion':'చర్చ తెరవండి',
+ 'National':'అమెరికా అంతటా', 'Discuss on Bird':'Birdలో ఈ కథనంపై చర్చ', 'Open discussion':'చర్చ తెరవండి',
  'Choose news location':'వార్తల కోసం ప్రాంతాన్ని ఎంచుకోండి',
  'News location':'వార్తల ప్రాంతం',
  'Metro areas':'నగర ప్రాంతాలు',
@@ -109,7 +109,7 @@ function render(){
   }
   const active = category === -1 ? filter === 'all' : filter === category;
   return `<button data-filter="${category}" class="${active ? 'active' : ''}">${t(label)}</button>`;
- }).join('') + '<a class="state-section-link" href="/notes'+(prefs.lang === 'te' ? '?lang=te' : '')+'">'+t('Notes')+'</a>';
+ }).join('') + '<a class="state-section-link" href="/bird'+(prefs.lang === 'te' ? '?lang=te' : '')+'">Bird</a>';
  const editionFeed = isDemoEdition ? editionStories : visibleStories(filter === 1 || filter === 'all');
  const olderEdition = usArchive?.category === filter ? usArchive : null;
  const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
@@ -220,8 +220,8 @@ function storyRoute(){
   +(s.imageLabel ? '<p class="story-image-label">'+t(s.imageLabel)+'</p>' : '')+photoCredit(s.photo)+'</figure>' : '';
  const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
  const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');
- const notesHref = '/notes?story=' + encodeURIComponent(s.id) + (prefs.lang === 'te' ? '&amp;lang=te' : '');
- const discussion = '<section class="notes-widget notes-embedded" data-notes data-story="'+esc(s.id)+'"><div class="notes-widget-heading"><h2>'+t('Notes on this story')+'</h2><a href="'+notesHref+'">'+t('Open discussion')+'</a></div><div class="notes-mount"></div></section>';
+ const notesHref = '/bird?story=' + encodeURIComponent(s.id) + (prefs.lang === 'te' ? '&amp;lang=te' : '');
+ const discussion = '<section class="notes-widget notes-embedded" data-notes data-story="'+esc(s.id)+'"><div class="notes-widget-heading"><h2>'+t('Discuss on Bird')+'</h2><a href="'+notesHref+'">'+t('Open discussion')+'</a></div><div class="notes-mount"></div></section>';
  open('<article><div class="article-meta"><p class="eyebrow">'+storySection(s)+date+'</p><button class="outline story-language" data-story-language lang="'+(prefs.lang==='te'?'en':'te')+'">'+switchLabel+'</button></div><h2>'+esc(localized(s.title))+'</h2>'+photo+article+'<h3>'+t('Why it matters')+'</h3><p>'+esc(localized(s.why))+'</p></article>'+discussion);
  window.desiMountNotes?.($('panel').querySelector('[data-notes]'));
  window.desiPageView?.((isDemoEdition ? '/demo-edition' : '/') + '#' + s.id);
