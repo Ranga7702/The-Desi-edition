@@ -22,12 +22,16 @@
 .notes-widget-heading h2{margin:0;font:700 1.15rem/1.4 "DM Sans","Noto Sans Telugu",sans-serif;letter-spacing:0}
 .notes-widget-heading a{color:var(--notes-active);font-size:.88rem;font-weight:700;text-decoration:none}
 .notes-widget-heading a:hover,.notes-language:hover{text-decoration:underline;text-underline-offset:3px}
-.notes-filters{display:flex;gap:clamp(12px,3vw,24px);overflow-x:auto;scrollbar-width:thin;padding:0 17px;border-bottom:1px solid var(--notes-rule)}
-.notes-filters button{position:relative;flex:0 0 auto;min-height:44px;padding:7px 0 8px;color:var(--muted);font-size:.91rem;font-weight:600;white-space:nowrap}
-.notes-filters button:hover,.notes-filters button[aria-pressed="true"]{color:var(--notes-active)}
-.notes-filters button[aria-pressed="true"]{font-weight:700}
-.notes-filters button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 0;height:2px;border-radius:2px;background:var(--notes-active)}
-.notes-filters button:focus-visible{outline-offset:-3px}
+.notes-feed-location{padding-inline:17px;border-bottom:1px solid var(--notes-rule)}
+.notes-feed-location summary{display:flex;align-items:center;gap:8px;min-height:44px;width:fit-content;max-width:100%;color:var(--notes-active);font-size:.92rem;font-weight:700;cursor:pointer;list-style:none}
+.notes-feed-location summary::-webkit-details-marker{display:none}
+.notes-feed-location summary .notes-icon{flex:0 0 auto;width:18px;height:18px}
+.notes-feed-location summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notes-feed-location summary::after{content:"";flex:0 0 5px;height:5px;border-right:1px solid;border-bottom:1px solid;transform:rotate(45deg);margin:0 3px 3px 3px}
+.notes-feed-location[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.notes-feed-location-form{display:grid;gap:9px;max-width:30rem;padding-bottom:12px}
+.notes-feed-location-form .notes-location-actions{justify-content:flex-start}
+.notes-feed-location-form .notes-clear-place{min-height:36px}
 .notes-secondary,.notes-report-controls button{min-height:36px;border:1px solid var(--notes-rule);border-radius:6px;padding:4px 10px;font-size:.85rem;font-weight:700;background:var(--notes-surface)}
 .notes-primary{display:inline-flex;min-height:40px;justify-content:center;align-items:center;border-radius:999px;background:var(--notes-active);color:#fffefa;padding:8px 15px;font-weight:700;text-decoration:none}
 .notes-primary:hover{background:#23574a;color:#fffefa}
@@ -137,7 +141,7 @@ dialog.notes-composer-dialog{padding:0;overflow:hidden;border:1px solid var(--no
 .notes-draft-row span{color:var(--muted);font-size:.85rem}
 @media(min-width:720px){.notes-desk{min-height:calc(100vh - 57px);border-inline:1px solid var(--notes-rule)}}
 @media(max-width:600px){
- .notes-mast,.notes-page-title,.notes-card,.notes-filters,.notes-composer-launch{padding-inline:13px}
+ .notes-mast,.notes-page-title,.notes-card,.notes-feed-location,.notes-composer-launch{padding-inline:13px}
  .notes-embedded :is(.notes-card,.notes-composer-launch){padding-inline:0}
  .notes-card-grid{grid-template-columns:34px minmax(0,1fr);gap:9px}
  .notes-card .notes-avatar{width:34px;height:34px}

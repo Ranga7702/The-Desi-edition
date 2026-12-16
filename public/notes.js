@@ -1,10 +1,9 @@
 (() => {
- const scopes = ['village', 'city', 'state', 'national', 'international'];
  const reasons = ['spam', 'harassment', 'private-info', 'other'];
  const started = new WeakSet();
  const copy = {
-  en: {notes:'Notes', filterAll:'All', all:'All places', village:'Village', city:'City', state:'State', national:'National', international:'International',
-   add:'Write a note', place:'Place name', scope:'Area', name:'Public display name', hint:'Your display name will appear on your notes.',
+  en: {notes:'Notes',
+   add:'Write a note', place:'Place name', name:'Public display name', hint:'Your display name will appear on your notes.',
    prompt:'Share your take on the news…', replyPrompt:'Add to the discussion…', quotePrompt:'Add your take…', post:'Post note',
    reply:'Reply', quote:'Quote', repost:'Repost', undo:'Undo repost', like:'Like', unlike:'Unlike', share:'Share', more:'More',
    remove:'Delete note', report:'Report', dismiss:'Dismiss reports', reports:'Reports', reviewing:'Reported notes',
@@ -25,13 +24,15 @@
    locateDenied:'Location access is off. You can enter a place manually.',
    locateUnavailable:'We couldn’t find a nearby place. You can enter it manually.',
    locationHint:'The place name appears on your note. Your device coordinates stay in this browser.',
+   filterLocation:'Filter by location', filterPlaceholder:'e.g. Hyderabad, Telangana', showLocation:'Show notes',
+   noLocalNotes:'No notes for this location yet.', allNotes:'Show all notes',
    image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
    imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
-   shared:'Shared.', remaining:'characters used', selected:'Selected area', status:'Notes status',
+   shared:'Shared.', remaining:'characters used', status:'Notes status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
-  te: {notes:'నోట్స్', filterAll:'అన్నీ', all:'అన్ని ప్రాంతాలు', village:'గ్రామం', city:'నగరం', state:'రాష్ట్రం', national:'జాతీయం', international:'అంతర్జాతీయం',
-   add:'నోట్ రాయండి', place:'ప్రాంతం పేరు', scope:'ప్రాంతం', name:'అందరికీ కనిపించే పేరు', hint:'మీ నోట్స్‌పై ఈ పేరు కనిపిస్తుంది.',
+  te: {notes:'నోట్స్',
+   add:'నోట్ రాయండి', place:'ప్రాంతం పేరు', name:'అందరికీ కనిపించే పేరు', hint:'మీ నోట్స్‌పై ఈ పేరు కనిపిస్తుంది.',
    prompt:'వార్తపై మీ అభిప్రాయాన్ని పంచుకోండి…', replyPrompt:'చర్చలో మీ స్పందన…', quotePrompt:'మీ అభిప్రాయం జోడించండి…', post:'నోట్ పోస్ట్ చేయండి',
    reply:'ప్రత్యుత్తరం', quote:'వ్యాఖ్యతో పంచుకోండి', repost:'రీపోస్ట్', undo:'రీపోస్ట్ రద్దు', like:'ఇష్టం', unlike:'ఇష్టం రద్దు', share:'పంచుకోండి',
    more:'మరిన్ని', remove:'నోట్ తొలగించండి', report:'ఫిర్యాదు', dismiss:'ఫిర్యాదులు మూసివేయండి', reports:'ఫిర్యాదులు', reviewing:'ఫిర్యాదు చేసిన నోట్స్',
@@ -52,10 +53,12 @@
    locateDenied:'ప్రదేశాన్ని గుర్తించడానికి అనుమతి లేదు. ప్రదేశం పేరును మీరే నమోదు చేయవచ్చు.',
    locateUnavailable:'దగ్గరలోని ప్రదేశాన్ని గుర్తించలేకపోయాం. పేరును మీరే నమోదు చేయవచ్చు.',
    locationHint:'మీ నోట్‌పై ప్రదేశం పేరు కనిపిస్తుంది. మీ పరికరం స్థానం వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.',
+   filterLocation:'ప్రదేశం వారీగా నోట్స్', filterPlaceholder:'ఉదా. హైదరాబాద్, తెలంగాణ', showLocation:'నోట్స్ చూపించండి',
+   noLocalNotes:'ఈ ప్రదేశానికి ఇంకా నోట్స్ లేవు.', allNotes:'అన్ని నోట్స్ చూపించండి',
    image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
-   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', selected:'ఎంచుకున్న ప్రాంతం', status:'నోట్స్ స్థితి',
+   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'నోట్స్ స్థితి',
    categories:['అమెరికా ఇమిగ్రేషన్','అమెరికాలో భారతీయులు','ఆంధ్రప్రదేశ్','తెలంగాణ']},
  };
  const paths = {
@@ -72,7 +75,7 @@
   write:'m5 19 4-.8L19 8l-3-3L5.8 15.1 5 19Zm8.6-11.4 3 3',
  };
  const icon = name => `<svg class="notes-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
- const placeScopes = ['village', 'city', 'state'];
+ const feedPlaceKey = 'desi-notes-feed-place';
  const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
  const lengthOf = value => [...value.normalize('NFC')].length;
@@ -115,7 +118,7 @@
  }
 
  let notePlaces;
- async function nearbyNotePlace(locale) {
+ async function nearbyNotePlace() {
   if (!navigator.geolocation) throw new Error('unavailable');
   const {coords: {latitude, longitude, accuracy}} = await new Promise((resolve, reject) =>
    navigator.geolocation.getCurrentPosition(resolve, reject, {
@@ -151,7 +154,7 @@
   }
   if (!nearest) throw new Error('unavailable');
   const [, , city, country, region] = nearest;
-  const descriptor = region || new Intl.DisplayNames([locale], {type:'region'}).of(country);
+  const descriptor = region || new Intl.DisplayNames(['en'], {type:'region'}).of(country);
   const label = descriptor && descriptor !== city ? city + ', ' + descriptor : city;
   return [...label].length <= 60 ? label : [...city].slice(0, 60).join('');
  }
@@ -182,7 +185,11 @@
    if (minutes < 10080) return relativeDate.format(-Math.floor(minutes / 1440), 'day');
    return shortDate.format(date);
   }
-  let scope = !story && !thread && scopes.includes(query.get('scope')) ? query.get('scope') : '';
+  const canFilterByPlace = !embedded && !story && !thread;
+  let feedPlace = '';
+  if (canFilterByPlace) {
+   try { feedPlace = (localStorage.getItem(feedPlaceKey) ?? '').slice(0, 60); } catch {}
+  }
   let view = '';
   let data = null;
   let items = [];
@@ -252,7 +259,7 @@
    const draft = Object.values(drafts).find(item => item.mode === mode && item.target === target && item.story === storyId)
     ?? {id:crypto.randomUUID(), mode, target, story:storyId, title:mode === 'quote' || mode === 'reply'
       ? String(targetNote?.body ?? '').slice(0, 115)
-      : context?.title[lang === 'te' ? 1 : 0], scope, replyPolicy:'everyone', updated:Date.now(), body:''};
+      : context?.title[lang === 'te' ? 1 : 0], area:mode === 'quote' ? targetNote?.area : '', replyPolicy:'everyone', updated:Date.now(), body:''};
    showComposer(draft);
   }
 
@@ -268,7 +275,7 @@
    const count = value => `<span class="notes-count">${value ? numbers.format(value) : ''}</span>`;
    const initials = note.author.trim().split(/\s+/).slice(0, 2).map(word => [...word][0] ?? '').join('');
    const date = new Date(note.createdAt);
-   const details = (note.area ? labels[note.scope] + ' · ' + note.area : labels[note.scope]) || '';
+   const details = note.area || '';
    const action = (key, symbol, label, value, selected) => `<button type="button" class="notes-action" data-action="${key}" aria-label="${labels[label]}"
      ${typeof selected === 'boolean' ? `aria-pressed="${selected}"` : ''} ${key === 'reply' && !note.canReply ? 'disabled' : ''}
       title="${key === 'reply' && !note.canReply ? labels.restricted : labels[label]}">${icon(symbol)}${count(value)}</button>`;
@@ -302,9 +309,16 @@
     board.innerHTML = `<p class="notes-status" role="status">${esc(message || labels.busy)}</p>${message ? `<button class="notes-secondary" type="button" data-action="retry">${labels.retry}</button>` : ''}`;
     return;
    }
-   const filters = !embedded && !story && !thread && !view
-    ? `<div class="notes-filters" role="group" aria-label="${labels.selected}">${['', ...scopes].map(key =>
-     `<button type="button" data-action="filter" data-scope="${key}" aria-pressed="${key === scope}">${key ? labels[key] : labels.filterAll}</button>`).join('')}</div>` : '';
+   const filters = canFilterByPlace && !view
+    ? `<details class="notes-feed-location"><summary>${icon('location')}<span>${esc(feedPlace || labels.filterLocation)}</span></summary>
+      <form class="notes-feed-location-form">
+       <label class="notes-field">${labels.place}<input name="place" maxlength="60" dir="auto" required value="${esc(feedPlace)}" placeholder="${labels.filterPlaceholder}"></label>
+       <div class="notes-location-actions">
+        <button class="notes-locate" type="button" data-action="locate-feed">${icon('location')}${labels.useLocation}</button>
+        <button class="notes-primary" type="submit">${labels.showLocation}</button>
+        ${feedPlace ? `<button class="notes-clear-place" type="button" data-action="clear-feed-place">${labels.allNotes}</button>` : ''}
+       </div><p class="notes-location-status" role="status"></p>
+      </form></details>` : '';
    const title = root.querySelector('.notes-page-title h1');
    if (title) title.textContent = view === 'saved' ? labels.saved : view === 'reports' ? labels.reviewing : story || thread ? labels.discussion : labels.notes;
    const showBack = !embedded && (story || thread || view);
@@ -319,7 +333,8 @@
    const topComposer = !view && !data.thread ? quickCompose('post') : '';
    const conversation = data.thread
     ? `${card(data.thread,true)}${data.thread.deleted ? '' : data.thread.canReply ? quickCompose('reply') : `<p class="notes-empty">${labels.restricted}</p>`}` : '';
-   const blank = view === 'saved' ? labels.noSaved : view === 'reports' ? labels.noReports : thread ? labels.noReplies : labels.empty;
+   const blank = view === 'saved' ? labels.noSaved : view === 'reports' ? labels.noReports : thread ? labels.noReplies
+    : feedPlace ? labels.noLocalNotes : labels.empty;
    board.innerHTML = `${back}${!embedded && story ? storyLink(data.story) : ''}${filters}
     ${topComposer}${conversation}<div class="notes-list">${items.map(item => card(item)).join('') || `<p class="notes-empty">${blank}</p>`}</div>
     ${data.next !== null ? `<button class="notes-secondary notes-more" type="button" data-action="load">${labels.loadMore}</button>` : ''}
@@ -332,20 +347,22 @@
    if (story) params.set('story', story);
    if (thread) params.set('thread', thread);
    if (view) params.set('view', view);
-   if (scope && !view) params.set('scope', scope);
+   if (feedPlace && !view) params.set('place', feedPlace);
    if (append && data?.next) params.set('offset', data.next);
    try {
     const response = await api('/api/notes?' + params);
-    if (version !== sequence || !board.isConnected) return;
+    if (version !== sequence || !board.isConnected) return false;
     data = response;
     restoreGuestDraft();
     items = append ? [...items, ...response.notes.filter(note => !items.some(item => item.id === note.id))] : response.notes;
     paint(message);
+    return true;
    } catch (error) {
-    if (version !== sequence || !board.isConnected) return;
+    if (version !== sequence || !board.isConnected) return false;
     const message = labels[errors[error.message] ?? 'storage'];
     if (data) status(message);
     else paint(message);
+    return false;
    }
   }
 
@@ -360,7 +377,6 @@
    const placeholder = quickReply ? labels.replyPrompt : draft.mode === 'quote' ? labels.quotePrompt : labels.prompt;
    const submitLabel = data.viewer.signedIn ? quickReply ? labels.reply : labels.post : labels.loginAction;
    const initial = [...(data.viewer.name || 'D')][0];
-   const scopeOptions = scopes.map(item => `<option value="${item}"${draft.scope === item ? ' selected' : ''}>${labels[item]}</option>`).join('');
    const tool = (symbol, label, action) => `<button class="notes-tool" type="button" data-compose-action="${action}" aria-label="${labels[label]}" title="${labels[label]}">${icon(symbol)}</button>`;
    dialog.innerHTML = `<form class="notes-compose-shell">
     <header class="notes-compose-header"><button class="notes-compose-cancel" type="button" data-compose-action="close">${labels.cancel}</button>
@@ -386,8 +402,7 @@
        <button class="notes-locate" type="button" data-compose-action="locate">${icon('location')}${labels.useLocation}</button>
        <p class="notes-location-hint">${labels.locationHint}</p>
        <p class="notes-location-status" role="status"></p>
-       <label class="notes-field">${labels.scope}<select name="scope"><option value="">${labels.all}</option>${scopeOptions}</select></label>
-       <label class="notes-field">${labels.place}<input name="area" maxlength="120" value="${esc(draft.area)}"></label>
+       <label class="notes-field">${labels.place}<input name="area" maxlength="60" dir="auto" value="${esc(draft.area)}"></label>
        <div class="notes-location-actions"><button class="notes-clear-place" type="button" data-compose-action="clear-place" hidden>${labels.removeLocation}</button>
         <span class="notes-place-credit"><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div></details>` : ''}</div>
      <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('link','addLink','link')}
@@ -404,7 +419,6 @@
    const notice = form.querySelector('.notes-compose-status');
    const attachment = form.querySelector('.notes-compose-attachment');
    const replySetting = form.elements.namedItem('replyPolicy');
-   const scopeSetting = form.elements.namedItem('scope');
    const areaInput = form.elements.namedItem('area');
    const draftsPanel = dialog.querySelector('.notes-drafts-panel');
    const locationStatus = form.querySelector('.notes-location-status');
@@ -422,11 +436,9 @@
     form.querySelector('.notes-meter-ring').style.setProperty('--notes-fill', Math.min(length / 280, 1) + 'turn');
     send.disabled = pending || readingPhoto !== 0 || length > 280 || (!bodyInput.value.trim() && !draft.photo);
     form.querySelector('[data-audience]').textContent = labels[replySetting.value];
-    if (scopeSetting) {
-     const place = scopeSetting.value;
-     areaInput.disabled = !place;
-     areaInput.required = data.viewer.signedIn && placeScopes.includes(place);
-     const placeLabel = (place && areaInput.value.trim()) || labels[place] || labels.location;
+    if (areaInput) {
+     const place = areaInput.value.trim();
+     const placeLabel = place || labels.location;
      const placeSummary = form.querySelector('[data-place]');
      placeSummary.textContent = placeLabel;
      placeSummary.title = placeLabel;
@@ -438,9 +450,9 @@
     draft.body = bodyInput.value;
     draft.name = form.elements.namedItem('name')?.value;
     draft.replyPolicy = replySetting.value;
-    if (scopeSetting) {
-     draft.scope = scopeSetting.value;
-     draft.area = areaInput.value;
+    if (areaInput) {
+     draft.area = areaInput.value.trim();
+     draft.scope = draft.area ? 'city' : '';
     }
     draft.updated = Date.now();
     const all = readDrafts();
@@ -477,7 +489,7 @@
    }, true);
    dialog.addEventListener('input', event => {
     notice.textContent = '';
-    if (event.target === scopeSetting || event.target === areaInput) {
+    if (event.target === areaInput) {
      placeRevision++;
      locationStatus.textContent = '';
     }
@@ -520,9 +532,8 @@
      button.disabled = true;
      locationStatus.textContent = labels.locating;
      try {
-      const place = await nearbyNotePlace(locale);
+      const place = await nearbyNotePlace();
       if (!dialog.open || revision !== placeRevision) return;
-      scopeSetting.value = 'city';
       areaInput.value = place;
       locationStatus.textContent = labels.locationAdded;
       displayMeter();
@@ -536,7 +547,6 @@
      }
     } else if (action === 'clear-place') {
      placeRevision++;
-     scopeSetting.value = '';
      areaInput.value = '';
      locationStatus.textContent = '';
      displayMeter();
@@ -618,7 +628,7 @@
     displayMeter();
     try {
      await api('/api/notes', {id:draft.id, action:'post', name:draft.name, body:draft.body, story:draft.story || undefined,
-      scope:draft.scope || undefined, area:draft.area || undefined, replyPolicy:draft.replyPolicy, photo:draft.photo,
+      scope:draft.scope || undefined, area:areaInput ? draft.area : undefined, replyPolicy:draft.replyPolicy, photo:draft.photo,
       ...(draft.mode === 'reply' && {parent:draft.target}), ...(draft.mode === 'quote' && {quote:draft.target})});
      const all = readDrafts();
      delete all[draft.id];
@@ -644,14 +654,52 @@
    resizeToKeyboard();
    bodyInput.focus();
   }
+  async function setFeedPlace(place) {
+   const previous = feedPlace;
+   feedPlace = place;
+   if (await refresh() === false) {
+    if (feedPlace === place) feedPlace = previous;
+    return;
+   }
+   if (feedPlace !== place) return;
+   try {
+    if (place) localStorage.setItem(feedPlaceKey, place);
+    else localStorage.removeItem(feedPlaceKey);
+   } catch {}
+   board.querySelector('.notes-feed-location summary')?.focus({preventScroll:true});
+  }
+
+  root.addEventListener('submit', event => {
+   const form = event.target;
+   if (!form.matches('.notes-feed-location-form')) return;
+   event.preventDefault();
+   const place = form.elements.namedItem('place').value.trim();
+   if (place) setFeedPlace(place);
+  });
+
   root.addEventListener('click', async event => {
    const button = event.target.closest('button[data-action]');
    if (!button || !root.contains(button)) return;
    const action = button.dataset.action;
    const id = button.closest('[data-note]')?.dataset.note;
-   if (action === 'filter') {
-    scope = button.dataset.scope;
-    await refresh();
+   if (action === 'locate-feed') {
+    const form = button.form;
+    const feedback = form.querySelector('.notes-location-status');
+    const place = form.elements.namedItem('place');
+    const before = place.value;
+    feedback.textContent = labels.locating;
+    button.disabled = true;
+    try {
+     const result = await nearbyNotePlace();
+     if (form.isConnected && form.closest('details').open && place.value === before) await setFeedPlace(result);
+     else feedback.textContent = '';
+    } catch (error) {
+     feedback.textContent = error?.code === 1 ? labels.locateDenied : labels.locateUnavailable;
+    } finally {
+     button.disabled = false;
+    }
+   } else if (action === 'clear-feed-place') {
+    await setFeedPlace('');
    } else if (action === 'compose') {
     launch('post');
    } else if (action === 'thread-reply' && data.thread?.canReply) {
