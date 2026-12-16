@@ -20,7 +20,12 @@
    forbidden:'This action is unavailable.', confirm:'Delete this note?', boosted:'Reposted', posted:'Note posted.',
    composeTitle:'New note', drafts:'Drafts', noDrafts:'No drafts on this device.', saved:'Bookmarks', noSaved:'Your bookmarked notes will appear here.',
    bookmark:'Bookmark', unbookmark:'Remove bookmark', everyone:'Everyone can reply', author:'Only you can reply', restricted:'Only the author can reply.',
-   audience:'Who can reply', location:'Choose an area', image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
+   audience:'Who can reply', location:'Location', useLocation:'Use my location', removeLocation:'Remove location',
+   locating:'Finding a nearby place…', locationAdded:'Check the suggested place before posting.',
+   locateDenied:'Location access is off. You can enter a place manually.',
+   locateUnavailable:'We couldn’t find a nearby place. You can enter it manually.',
+   locationHint:'The place name appears on your note. Your device coordinates stay in this browser.',
+   image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
    imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
    shared:'Shared.', remaining:'characters used', selected:'Selected area', status:'Notes status',
@@ -42,7 +47,12 @@
    forbidden:'ఈ చర్య అందుబాటులో లేదు.', confirm:'ఈ నోట్ తొలగించాలా?', boosted:'రీపోస్ట్ చేశారు', posted:'నోట్ పోస్ట్ అయింది.',
    composeTitle:'కొత్త నోట్', drafts:'డ్రాఫ్ట్‌లు', noDrafts:'ఈ పరికరంలో డ్రాఫ్ట్‌లు లేవు.', saved:'బుక్‌మార్క్‌లు', noSaved:'మీ బుక్‌మార్క్‌లు ఇక్కడ కనిపిస్తాయి.',
    bookmark:'బుక్‌మార్క్ చేయండి', unbookmark:'బుక్‌మార్క్ తొలగించండి', everyone:'ఎవరైనా స్పందించవచ్చు', author:'మీరు మాత్రమే స్పందించవచ్చు', restricted:'రచయిత మాత్రమే స్పందించగలరు.',
-   audience:'ఎవరు స్పందించవచ్చు', location:'ప్రాంతాన్ని ఎంచుకోండి', image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
+   audience:'ఎవరు స్పందించవచ్చు', location:'ప్రదేశం', useLocation:'నా ప్రదేశాన్ని ఉపయోగించండి', removeLocation:'ప్రదేశాన్ని తీసివేయండి',
+   locating:'దగ్గరలోని ప్రదేశాన్ని గుర్తిస్తున్నాం…', locationAdded:'పోస్ట్ చేసే ముందు సూచించిన ప్రదేశాన్ని చూసుకోండి.',
+   locateDenied:'ప్రదేశాన్ని గుర్తించడానికి అనుమతి లేదు. ప్రదేశం పేరును మీరే నమోదు చేయవచ్చు.',
+   locateUnavailable:'దగ్గరలోని ప్రదేశాన్ని గుర్తించలేకపోయాం. పేరును మీరే నమోదు చేయవచ్చు.',
+   locationHint:'మీ నోట్‌పై ప్రదేశం పేరు కనిపిస్తుంది. మీ పరికరం స్థానం వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.',
+   image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
    shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', selected:'ఎంచుకున్న ప్రాంతం', status:'నోట్స్ స్థితి',
@@ -102,6 +112,48 @@
     return esc(piece);
    }
   }).join('');
+ }
+
+ let notePlaces;
+ async function nearbyNotePlace(locale) {
+  if (!navigator.geolocation) throw new Error('unavailable');
+  const {coords: {latitude, longitude, accuracy}} = await new Promise((resolve, reject) =>
+   navigator.geolocation.getCurrentPosition(resolve, reject, {
+    enableHighAccuracy:false, timeout:10000, maximumAge:120000,
+   }));
+  if (![latitude, longitude, accuracy].every(Number.isFinite) || Math.abs(latitude) > 90
+   || Math.abs(longitude) > 180 || accuracy < 0 || accuracy > 15000) throw new Error('unavailable');
+
+  if (!notePlaces) {
+   notePlaces = fetch('/note-places.json?v=1').then(response => {
+    if (!response.ok) throw new Error('unavailable');
+    return response.json();
+   }).catch(error => {
+    notePlaces = undefined;
+    throw error;
+   });
+  }
+  const {places} = await notePlaces;
+  const longitudeScale = Math.cos(latitude * Math.PI / 180);
+  let maximumDistance = 20;
+  let nearest;
+  for (const place of places) {
+   const north = place[0] - latitude;
+   if (north < -0.181) continue;
+   if (north > 0.181) break;
+   const gap = Math.abs(place[1] - longitude);
+   const east = Math.min(gap, 360 - gap) * longitudeScale;
+   const distance = 111.2 * Math.hypot(north, east);
+   if (distance < maximumDistance) {
+    nearest = place;
+    maximumDistance = distance;
+   }
+  }
+  if (!nearest) throw new Error('unavailable');
+  const [, , city, country, region] = nearest;
+  const descriptor = region || new Intl.DisplayNames([locale], {type:'region'}).of(country);
+  const label = descriptor && descriptor !== city ? city + ', ' + descriptor : city;
+  return [...label].length <= 60 ? label : [...city].slice(0, 60).join('');
  }
 
  function mount(root) {
@@ -330,8 +382,14 @@
        <option value="everyone">${labels.everyone}</option><option value="author"${draft.replyPolicy === 'author' ? ' selected' : ''}>${labels.author}</option>
       </select></label></details>
      ${!quickReply ? `<details class="notes-compose-option notes-compose-place"><summary>${icon('location')}<span data-place>${labels.location}</span></summary>
-       <div class="notes-compose-fields"><label class="notes-field">${labels.scope}<select name="scope"><option value="">${labels.all}</option>${scopeOptions}</select></label>
-       <label class="notes-field">${labels.place}<input name="area" maxlength="120" value="${esc(draft.area)}"></label></div></details>` : ''}</div>
+       <div class="notes-compose-fields">
+       <button class="notes-locate" type="button" data-compose-action="locate">${icon('location')}${labels.useLocation}</button>
+       <p class="notes-location-hint">${labels.locationHint}</p>
+       <p class="notes-location-status" role="status"></p>
+       <label class="notes-field">${labels.scope}<select name="scope"><option value="">${labels.all}</option>${scopeOptions}</select></label>
+       <label class="notes-field">${labels.place}<input name="area" maxlength="120" value="${esc(draft.area)}"></label>
+       <div class="notes-location-actions"><button class="notes-clear-place" type="button" data-compose-action="clear-place" hidden>${labels.removeLocation}</button>
+        <span class="notes-place-credit"><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div></details>` : ''}</div>
      <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('link','addLink','link')}
        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
        <input type="file" name="camera" accept="image/*" capture="environment" hidden>
@@ -349,6 +407,9 @@
    const scopeSetting = form.elements.namedItem('scope');
    const areaInput = form.elements.namedItem('area');
    const draftsPanel = dialog.querySelector('.notes-drafts-panel');
+   const locationStatus = form.querySelector('.notes-location-status');
+   const clearPlace = form.querySelector('.notes-clear-place');
+   let placeRevision = 0;
    let pending = false;
    let readingPhoto = 0;
    let posted = false;
@@ -365,7 +426,11 @@
      const place = scopeSetting.value;
      areaInput.disabled = !place;
      areaInput.required = data.viewer.signedIn && placeScopes.includes(place);
-     form.querySelector('[data-place]').textContent = place ? labels[place] : labels.location;
+     const placeLabel = (place && areaInput.value.trim()) || labels[place] || labels.location;
+     const placeSummary = form.querySelector('[data-place]');
+     placeSummary.textContent = placeLabel;
+     placeSummary.title = placeLabel;
+     clearPlace.hidden = !place;
     }
    };
    const remember = () => {
@@ -412,6 +477,10 @@
    }, true);
    dialog.addEventListener('input', event => {
     notice.textContent = '';
+    if (event.target === scopeSetting || event.target === areaInput) {
+     placeRevision++;
+     locationStatus.textContent = '';
+    }
     if (event.target.name === 'photoAlt' && draft.photo) draft.photo.alt = event.target.value;
     displayMeter();
     clearTimeout(saveTimer);
@@ -441,12 +510,38 @@
      if (dialog.isConnected) displayMeter();
     }
    });
-   dialog.addEventListener('click', event => {
+   dialog.addEventListener('click', async event => {
     const button = event.target.closest('[data-compose-action]');
     if (!button || pending) return;
     const action = button.dataset.composeAction;
     if (action === 'close') dialog.close();
-    else if (action === 'drafts') {
+    else if (action === 'locate') {
+     const revision = ++placeRevision;
+     button.disabled = true;
+     locationStatus.textContent = labels.locating;
+     try {
+      const place = await nearbyNotePlace(locale);
+      if (!dialog.open || revision !== placeRevision) return;
+      scopeSetting.value = 'city';
+      areaInput.value = place;
+      locationStatus.textContent = labels.locationAdded;
+      displayMeter();
+      remember();
+     } catch (error) {
+      if (dialog.open && revision === placeRevision) {
+       locationStatus.textContent = error?.code === 1 ? labels.locateDenied : labels.locateUnavailable;
+      }
+     } finally {
+      button.disabled = false;
+     }
+    } else if (action === 'clear-place') {
+     placeRevision++;
+     scopeSetting.value = '';
+     areaInput.value = '';
+     locationStatus.textContent = '';
+     displayMeter();
+     remember();
+    } else if (action === 'drafts') {
      remember();
      paintDrafts();
      form.hidden = true;

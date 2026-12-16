@@ -114,7 +114,8 @@ export default {
     return new Response(head ? null : body, {
       headers: {
         'Content-Type': contentType,
-        'Cache-Control': isEditorial || isReader ? 'private, no-store' : 'private, max-age=300',
+        'Cache-Control': isEditorial || isReader ? 'private, no-store'
+          : url.pathname === '/note-places.json' ? 'public, max-age=86400' : 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',
       },
     });

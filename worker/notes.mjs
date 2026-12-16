@@ -346,8 +346,8 @@ function renderNotesPage(url, head) {
   const title = telugu ? 'నోట్స్' : 'Notes';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | The Desi Edition</title>
-    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=3">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=4"></script></head>
+    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=4">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=5"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>

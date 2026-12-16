@@ -147,3 +147,16 @@ dialog.notes-composer-dialog{padding:0;overflow:hidden;border:1px solid var(--no
  .notes-compose-header{padding-inline:13px}
  .notes-compose-toolbar{padding-bottom:max(3px,env(safe-area-inset-bottom))}
 }
+.notes-compose-place{max-width:60%}
+.notes-compose-place .notes-compose-fields{width:min(286px,calc(100vw - 28px))}
+.notes-locate{display:flex;align-items:center;gap:7px;text-align:start;min-height:42px;padding:6px 9px;border-radius:6px;background:var(--notes-soft);color:var(--notes-active);font-weight:700;font-size:.88rem}
+.notes-locate:hover{color:var(--notes-active);background:#e0ece3}
+.notes-locate:disabled{opacity:.55;cursor:default}
+.notes-locate svg{width:17px;height:17px;flex:0 0 auto}
+.notes-location-hint,.notes-location-status{margin:0;font-size:.8rem;line-height:1.35}
+.notes-location-hint{color:var(--muted)}
+.notes-location-status:empty{display:none}
+.notes-location-actions{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.notes-location-actions a,.notes-clear-place{color:var(--notes-active);font-size:.8rem;text-decoration:underline;text-underline-offset:2px}
+.notes-place-credit{margin-inline-start:auto;font-size:.8rem}
+.notes-clear-place{padding:3px 0;text-align:start}
