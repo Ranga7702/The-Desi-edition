@@ -346,15 +346,15 @@ function renderNotesPage(url, head) {
   const title = telugu ? 'నోట్స్' : 'Notes';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | The Desi Edition</title>
-    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=2">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=3"></script></head>
+    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=3">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=4"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
-      <div class="notes-mastlinks"><a href="/">${telugu ? 'ముఖపుట' : 'Home'}</a><a href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a></div>
+      <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>
     </header>
     <main class="wrap notes-main" data-analytics-page="/notes">
-      <header class="notes-hero"><h1>${title}</h1><p>${telugu ? 'వార్తలపై మీ అభిప్రాయాలను పంచుకోండి.' : 'Discuss the news with other readers.'}</p></header>
       <section class="notes-widget notes-desk" data-notes data-thread="${id}">
+        <header class="notes-page-title"><h1>${title}</h1><div class="notes-page-tools"></div></header>
         <div class="notes-mount"></div>
       </section>
     </main>

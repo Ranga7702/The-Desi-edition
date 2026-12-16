@@ -3,7 +3,7 @@
  const reasons = ['spam', 'harassment', 'private-info', 'other'];
  const started = new WeakSet();
  const copy = {
-  en: {all:'All places', village:'Village', city:'City', state:'State', national:'National', international:'International',
+  en: {notes:'Notes', filterAll:'All', all:'All places', village:'Village', city:'City', state:'State', national:'National', international:'International',
    add:'Write a note', place:'Place name', scope:'Area', name:'Public display name', hint:'Your display name will appear on your notes.',
    prompt:'Share your take on the news…', replyPrompt:'Add to the discussion…', quotePrompt:'Add your take…', post:'Post note',
    reply:'Reply', quote:'Quote', repost:'Repost', undo:'Undo repost', like:'Like', unlike:'Unlike', share:'Share', more:'More',
@@ -25,7 +25,7 @@
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
    shared:'Shared.', remaining:'characters used', selected:'Selected area', status:'Notes status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
-  te: {all:'అన్ని ప్రాంతాలు', village:'గ్రామం', city:'నగరం', state:'రాష్ట్రం', national:'జాతీయం', international:'అంతర్జాతీయం',
+  te: {notes:'నోట్స్', filterAll:'అన్నీ', all:'అన్ని ప్రాంతాలు', village:'గ్రామం', city:'నగరం', state:'రాష్ట్రం', national:'జాతీయం', international:'అంతర్జాతీయం',
    add:'నోట్ రాయండి', place:'ప్రాంతం పేరు', scope:'ప్రాంతం', name:'అందరికీ కనిపించే పేరు', hint:'మీ నోట్స్‌పై ఈ పేరు కనిపిస్తుంది.',
    prompt:'వార్తపై మీ అభిప్రాయాన్ని పంచుకోండి…', replyPrompt:'చర్చలో మీ స్పందన…', quotePrompt:'మీ అభిప్రాయం జోడించండి…', post:'నోట్ పోస్ట్ చేయండి',
    reply:'ప్రత్యుత్తరం', quote:'వ్యాఖ్యతో పంచుకోండి', repost:'రీపోస్ట్', undo:'రీపోస్ట్ రద్దు', like:'ఇష్టం', unlike:'ఇష్టం రద్దు', share:'పంచుకోండి',
@@ -118,7 +118,18 @@
   const guestDraftKey = 'desi-note-drafts:guest';
   const guestTransfer = 'desi-note-drafts:signin';
   const numbers = new Intl.NumberFormat(lang === 'te' ? 'te-IN' : 'en-US', {notation:'compact', maximumFractionDigits:1});
-  const localDate = new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-US', {dateStyle:'medium', timeStyle:'short'});
+  const locale = lang === 'te' ? 'te-IN' : 'en-US';
+  const localDate = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeStyle:'short'});
+  const shortDate = new Intl.DateTimeFormat(locale, {month:'short', day:'numeric'});
+  const relativeDate = new Intl.RelativeTimeFormat(locale, {numeric:'auto',style:'narrow'});
+  function noteTime(date) {
+   const minutes = Math.max(0, Math.floor((Date.now() - date) / 60000));
+   if (!minutes) return lang === 'te' ? 'ఇప్పుడే' : 'Now';
+   if (minutes < 60) return relativeDate.format(-minutes, 'minute');
+   if (minutes < 1440) return relativeDate.format(-Math.floor(minutes / 60), 'hour');
+   if (minutes < 10080) return relativeDate.format(-Math.floor(minutes / 1440), 'day');
+   return shortDate.format(date);
+  }
   let scope = !story && !thread && scopes.includes(query.get('scope')) ? query.get('scope') : '';
   let view = '';
   let data = null;
@@ -195,9 +206,8 @@
 
   function quickCompose(mode) {
    const reply = mode === 'reply';
-   return `<button type="button" class="notes-composer-launch" data-action="${reply ? 'thread-reply' : 'compose'}">
-     <span class="notes-launch-icon">${icon(reply ? 'reply' : 'write')}</span><span>${reply ? labels.replyPrompt : labels.prompt}</span>
-     <strong>${reply ? labels.reply : labels.add}</strong></button>`;
+   return `<button type="button" class="notes-composer-launch" data-action="${reply ? 'thread-reply' : 'compose'}" aria-label="${reply ? labels.reply : labels.add}">
+     <span class="notes-launch-icon">${icon(reply ? 'reply' : 'write')}</span><span>${reply ? labels.replyPrompt : labels.prompt}</span></button>`;
   }
 
   function card(note, isThread = false) {
@@ -220,7 +230,7 @@
    return `<article class="notes-card${isThread ? ' notes-root' : ''}" data-note="${note.id}">
     ${note.bumped && !embedded && !isThread && !thread && !story && !view ? `<p class="notes-reposted"><span aria-hidden="true">⇄</span> ${labels.boosted}</p>` : ''}
     <div class="notes-card-grid"><div class="notes-avatar" aria-hidden="true">${esc(initials)}</div><div class="notes-card-content">
-      <header class="notes-byline"><strong>${esc(note.author)}</strong><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}">${localDate.format(date)}</time></a>${reportMenu}</header>
+      <header class="notes-byline"><strong>${esc(note.author)}</strong><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}" title="${esc(localDate.format(date))}">${noteTime(date)}</time></a>${reportMenu}</header>
       ${details ? `<p class="notes-place">${esc(details)}</p>` : ''}${note.body ? `<p class="notes-body" dir="auto">${noteBody(note.body)}</p>` : ''}
       ${note.photo ? `<img class="notes-photo" src="${esc(note.photo.url)}" alt="${esc(note.photo.alt)}" loading="lazy">` : ''}
       ${!story && note.story ? storyLink(note.story) : ''}
@@ -241,17 +251,24 @@
     return;
    }
    const filters = !embedded && !story && !thread && !view
-    ? `<div class="notes-filters" role="group" aria-label="${labels.selected}">${['', ...scopes].map(key => `<button type="button" data-action="filter" data-scope="${key}" aria-pressed="${key === scope}">${labels[key || 'all']}</button>`).join('')}</div>` : '';
+    ? `<div class="notes-filters" role="group" aria-label="${labels.selected}">${['', ...scopes].map(key =>
+     `<button type="button" data-action="filter" data-scope="${key}" aria-pressed="${key === scope}">${key ? labels[key] : labels.filterAll}</button>`).join('')}</div>` : '';
+   const title = root.querySelector('.notes-page-title h1');
+   if (title) title.textContent = view === 'saved' ? labels.saved : view === 'reports' ? labels.reviewing : story || thread ? labels.discussion : labels.notes;
    const showBack = !embedded && (story || thread || view);
-   const head = !embedded ? `<div class="notes-feed-header">${showBack ? `<a href="${noteUrl()}">${labels.back}</a>` : `<h2>${labels.newest}</h2>`}
-    <div class="notes-head-tools">
-     ${!story && !thread && !view ? `<button class="notes-secondary" type="button" data-action="saved">${icon('bookmark')}${labels.saved}</button>` : ''}
-     ${data.viewer.moderator && !view && !story && !thread ? `<button class="notes-secondary" type="button" data-action="moderate">${labels.reports}</button>` : ''}</div></div>` : '';
+   const showTools = !embedded && !story && !thread && !view;
+   const tools = root.querySelector('.notes-page-tools');
+   if (tools && !tools.firstChild && showTools) {
+    tools.innerHTML = `<button class="notes-icon-button" type="button" data-action="saved" aria-label="${labels.saved}" title="${labels.saved}">${icon('bookmark')}</button>
+     ${data.viewer.moderator ? `<button class="notes-secondary" type="button" data-action="moderate">${labels.reports}</button>` : ''}`;
+   }
+   if (tools) tools.hidden = !showTools;
+   const back = showBack ? `<a class="notes-back" href="${noteUrl()}">${labels.back}</a>` : '';
    const topComposer = !view && !data.thread ? quickCompose('post') : '';
    const conversation = data.thread
     ? `${card(data.thread,true)}${data.thread.deleted ? '' : data.thread.canReply ? quickCompose('reply') : `<p class="notes-empty">${labels.restricted}</p>`}` : '';
    const blank = view === 'saved' ? labels.noSaved : view === 'reports' ? labels.noReports : thread ? labels.noReplies : labels.empty;
-   board.innerHTML = `${head}${!embedded && story ? storyLink(data.story) : ''}${filters}${view ? `<h2 class="notes-reports-heading">${view === 'saved' ? labels.saved : labels.reviewing}</h2>` : ''}
+   board.innerHTML = `${back}${!embedded && story ? storyLink(data.story) : ''}${filters}
     ${topComposer}${conversation}<div class="notes-list">${items.map(item => card(item)).join('') || `<p class="notes-empty">${blank}</p>`}</div>
     ${data.next !== null ? `<button class="notes-secondary notes-more" type="button" data-action="load">${labels.loadMore}</button>` : ''}
     <p class="notes-status" role="status" aria-label="${labels.status}">${esc(message)}</p>`;
@@ -295,7 +312,7 @@
    const tool = (symbol, label, action) => `<button class="notes-tool" type="button" data-compose-action="${action}" aria-label="${labels[label]}" title="${labels[label]}">${icon(symbol)}</button>`;
    dialog.innerHTML = `<form class="notes-compose-shell">
     <header class="notes-compose-header"><button class="notes-compose-cancel" type="button" data-compose-action="close">${labels.cancel}</button>
-     <h2 id="note-compose-heading">${quickReply ? labels.reply : draft.mode === 'quote' ? labels.quote : labels.composeTitle}</h2>
+     <h2 class="notes-sr" id="note-compose-heading">${quickReply ? labels.reply : draft.mode === 'quote' ? labels.quote : labels.composeTitle}</h2>
      <div class="notes-compose-top-actions"><button class="notes-drafts-button" type="button" data-compose-action="drafts">${labels.drafts}</button>
       <button class="notes-primary notes-send" type="submit">${submitLabel}</button></div></header>
     <div class="notes-compose-editor">
@@ -532,9 +549,9 @@
    resizeToKeyboard();
    bodyInput.focus();
   }
-  board.addEventListener('click', async event => {
+  root.addEventListener('click', async event => {
    const button = event.target.closest('button[data-action]');
-   if (!button || !board.contains(button)) return;
+   if (!button || !root.contains(button)) return;
    const action = button.dataset.action;
    const id = button.closest('[data-note]')?.dataset.note;
    if (action === 'filter') {
