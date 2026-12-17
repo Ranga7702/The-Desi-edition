@@ -361,7 +361,7 @@ function renderNotesPage(url, head) {
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>
     </header>
-    <main class="wrap notes-main" data-analytics-page="/notes">
+    <main class="wrap notes-main" data-analytics-page="/bird">
       <section class="notes-widget notes-desk" data-notes data-thread="${id}">
         <header class="notes-page-title"><h1>${title}</h1><div class="notes-page-tools"></div></header>
         <div class="notes-mount"></div>
