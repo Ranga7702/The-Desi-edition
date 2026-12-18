@@ -89,8 +89,8 @@ function validStoryBody(body) {
     && body[1].every(paragraph => /[\u0c00-\u0c7f]/u.test(paragraph));
 }
 
-async function normalizeDrafts(items, day, imported) {
-  if (!Array.isArray(items) || items.length > 5) return null;
+async function normalizeDrafts(items, day, imported, limit = 5) {
+  if (!Array.isArray(items) || items.length > limit) return null;
   const knownPostUrls = new Set((imported?.posts ?? []).map(post => post.url));
   const output = [];
   for (const item of items) {

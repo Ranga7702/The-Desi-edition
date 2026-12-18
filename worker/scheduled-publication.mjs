@@ -93,17 +93,19 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   const { day, stories } = payload;
   const now = currentNewsHour();
   const hourly = !sourceReport || payload.hour !== undefined;
+  const releaseTogether = sourceReport && !hourly && payload.releaseTogether === true;
   const hour = hourly ? (payload.hour ?? now) : null;
   if (hourly && (!Number.isInteger(hour) || hour < now - 1 || hour > now)) {
     return automationError('Use the hour returned by the publication status endpoint.', 400);
   }
-  const articles = await normalizeDrafts(stories, day, imported);
+  const articles = await normalizeDrafts(stories, day, imported, releaseTogether ? hourlyStoryLimit : 5);
   if (!articles?.length || !articles.every((article, i) => {
     const story = stories[i];
     return validStoryBody(article.body) && [article.title, article.summary, article.why].every(pair => containsTelugu(pair[1]))
       && typeof story.featured === 'boolean' && (sourceReport || boundedText(story.verificationNote, 700))
       && (!story.location || (article.cat === 1 && article.location));
-  })) return automationError(sourceReport ? 'Send up to five complete bilingual reports with source links.'
+  })) return automationError(releaseTogether ? 'Send up to 30 complete bilingual reports with source links.'
+    : sourceReport ? 'Send up to five complete bilingual reports with source links.'
     : 'Send up to five complete bilingual, source-checked stories with photos.', 400);
 
   if (!sourceReport && articles.some(article => article.sources.some(([, href]) => !publicNewsCitation(href)))) {
@@ -151,6 +153,33 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   const legacySourceCount = hourly ? 0 : legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length;
   const limit = hourly ? hourlyStoryLimit : Math.max(0, 70 - legacySourceCount);
   const countSql = `SELECT count(*) AS total FROM scheduled_news WHERE ${scope}`;
+  if (releaseTogether) {
+    const records = pending.map(({ article, original }) => ({
+      id: article.id, category: article.cat, photoFile: article.photo?.file ?? null,
+      photoOriginal: original, article: JSON.stringify(article),
+    }));
+    if (records.length !== articles.length || new Set(records.map(record => record.id)).size !== records.length) {
+      return automationError('Each report in the edition release must be new and have its own source link.', 409);
+    }
+    // A single insert keeps the whole batch private if any report conflicts or the edition is full.
+    const statement = env.DB.prepare(`WITH edition_batch AS (
+      SELECT value->>'id' AS id, value->>'category' AS category, value->>'photoFile' AS photo_file,
+        value->>'photoOriginal' AS photo_original, value->>'article' AS article FROM json_each(?)
+      )
+      INSERT INTO scheduled_news (id, category, edition_day, run_hour, published_at, photo_file, photo_original, article)
+      SELECT id, category, ?, NULL, ?, photo_file, photo_original, article FROM edition_batch
+      WHERE (${countSql}) <= ?
+        AND NOT EXISTS (SELECT 1 FROM scheduled_news existing JOIN edition_batch draft ON existing.id = draft.id)
+      RETURNING id`).bind(JSON.stringify(records), day, publishedAt, day, limit - records.length);
+    const [{ results }, tally] = await env.DB.batch([statement, env.DB.prepare(countSql).bind(day)]);
+    if (results.length !== articles.length) {
+      return automationError('The edition release needs space for every report and must not contain published stories.', 409);
+    }
+    return json({
+      published: articles.map(({ id, cat }) => ({ id, cat, url: isRegional({ cat }) ? `/ap-ts/${id}` : `/#${id}` })),
+      alreadyPublished, skipped, hour, remaining: limit - tally.results[0].total,
+    });
+  }
   const insert = env.DB.prepare(`INSERT OR IGNORE INTO scheduled_news
     (id, category, edition_day, run_hour, published_at, photo_file, photo_original, article)
     SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (${countSql}) < ? RETURNING id`);
