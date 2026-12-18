@@ -26,9 +26,10 @@
    locationHint:'The place name appears on your post. Your device coordinates stay in this browser.',
    filterLocation:'Filter by location', filterPlaceholder:'e.g. Hyderabad, Telangana', showLocation:'Show posts',
    noLocalNotes:'No posts for this location yet.', allNotes:'Show all posts',
-   image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
+   image:'Photo', attach:'Attach photo or document', attachmentType:'Choose a photo, PDF, or Word document.',
+   photoAlt:'Describe the photo', removePhoto:'Remove photo',
    imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
-   document:'Attach PDF or Word document', documentLimit:'Choose a PDF or Word document up to 2 MB.',
+   documentLimit:'Choose a PDF or Word document up to 2 MB.',
    documentError:'This file couldn’t be added. Choose a valid PDF or Word document.',
    documentProcessing:'Preparing document…', removeDocument:'Remove document', downloadDocument:'Download document',
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
@@ -58,9 +59,10 @@
    locationHint:'మీ పోస్ట్‌పై ప్రదేశం పేరు కనిపిస్తుంది. మీ పరికరం స్థానం వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి.',
    filterLocation:'ప్రదేశాన్ని ఎంచుకోండి', filterPlaceholder:'ఉదా. హైదరాబాద్, తెలంగాణ', showLocation:'పోస్ట్‌లు చూపించండి',
    noLocalNotes:'ఈ ప్రదేశానికి ఇంకా పోస్ట్‌లు లేవు.', allNotes:'అన్ని పోస్ట్‌లు చూపించండి',
-   image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
+   image:'ఫోటో', attach:'ఫోటో లేదా పత్రాన్ని జోడించండి', attachmentType:'ఫోటో, PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
+   photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
-   document:'PDF లేదా Word పత్రాన్ని జోడించండి', documentLimit:'2 MB లోపు PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
+   documentLimit:'2 MB లోపు PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
    documentError:'ఈ ఫైల్‌ను జోడించలేకపోయాం. సరైన PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
    documentProcessing:'పత్రాన్ని సిద్ధం చేస్తున్నాం…', removeDocument:'పత్రాన్ని తొలగించండి', downloadDocument:'పత్రాన్ని డౌన్‌లోడ్ చేయండి',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
@@ -73,8 +75,6 @@
   like:'M12 20c-.8-.7-8-5.5-8-10a4.4 4.4 0 0 1 8-2.7A4.4 4.4 0 0 1 20 10c0 4.5-7.2 9.3-8 10Z',
   bookmark:'M6 5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20l-6-4-6 4Z',
   share:'M12 14V4m-4 4 4-4 4 4M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5',
-  image:'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 13 4-4 3 3 4-5 5 6M8 8h.01',
-  camera:'M4 8h4l1.5-3h5L16 8h4v11H4Zm11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   document:'m20 11-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8',
   download:'M12 4v11m-4-4 4 4 4-4M5 16v3h14v-3',
   link:'m10 14 4-4m-7 6-1 .9a3 3 0 0 1-4.2-4.2l4.5-4.5a3 3 0 0 1 4.2 0m3 7a3 3 0 0 0 4.2 0l4.5-4.5a3 3 0 0 0-4.2-4.2L17 8',
@@ -87,6 +87,9 @@
  const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
  const lengthOf = value => [...value.normalize('NFC')].length;
+ const documentName = /\.(pdf|docx?)$/i;
+ const photoName = /\.(jpe?g|png|webp|hei[cf])$/i;
+ const photoType = /^image\/(jpeg|png|webp|hei[cf])$/i;
 
  async function noteImage(file) {
   if (file.size > 24 * 1024 * 1024) throw new Error('photo');
@@ -111,7 +114,7 @@
  }
 
  function noteDocument(file) {
-  if (!/\.(pdf|docx?)$/i.test(file.name) || [...file.name.normalize('NFC')].length > 160
+  if ([...file.name.normalize('NFC')].length > 160
    || !file.size || file.size > 2 * 1024 * 1024) throw new Error('documentLimit');
   return new Promise((resolve, reject) => {
    const reader = new FileReader();
@@ -427,10 +430,8 @@
        <label class="notes-field">${labels.place}<input name="area" maxlength="60" dir="auto" value="${esc(draft.area)}"></label>
        <div class="notes-location-actions"><button class="notes-clear-place" type="button" data-compose-action="clear-place" hidden>${labels.removeLocation}</button>
         <span class="notes-place-credit"><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div></details>` : ''}</div>
-     <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('document','document','document')}${tool('link','addLink','link')}
-       <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
-       <input type="file" name="camera" accept="image/*" capture="environment" hidden>
-       <input type="file" name="document" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+     <div class="notes-compose-toolbar">${tool('document','attach','attach')}${tool('link','addLink','link')}
+       <input type="file" name="attachment" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
        <div class="notes-compose-meter"><span class="notes-meter-ring" aria-hidden="true"></span><output class="notes-counter" aria-label="${labels.remaining}"></output></div>
      </div>
     </footer>
@@ -440,6 +441,7 @@
    const bodyInput = form.elements.namedItem('body');
    const send = form.querySelector('.notes-send');
    const notice = form.querySelector('.notes-compose-status');
+   const attachmentInput = form.elements.namedItem('attachment');
    const attachment = form.querySelector('.notes-compose-attachment');
    const documentAttachment = form.querySelector('.notes-compose-document');
    const replySetting = form.elements.namedItem('replyPolicy');
@@ -528,16 +530,18 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(remember, 250);
    });
-   dialog.addEventListener('change', async event => {
-    const input = event.target;
-    if (input.type !== 'file') return;
-    const file = input.files?.[0];
+   attachmentInput.addEventListener('change', async () => {
+    const file = attachmentInput.files?.[0];
+    attachmentInput.value = '';
     if (!file) return;
-    const isDocument = input.name === 'document';
+    const isDocument = documentName.test(file.name);
+    if (!isDocument && !photoName.test(file.name) && !photoType.test(file.type)) {
+     notice.textContent = labels.attachmentType;
+     return;
+    }
     const kind = isDocument ? 'document' : 'photo';
     const request = Symbol();
     attachmentReads.set(kind, request);
-    input.value = '';
     notice.textContent = isDocument ? labels.documentProcessing : labels.imageProcessing;
     displayMeter();
     try {
@@ -617,7 +621,7 @@
       dialog.close();
       showComposer(selected);
      }
-    } else if (['image', 'camera', 'document'].includes(action)) form.elements.namedItem(action).click();
+    } else if (action === 'attach') attachmentInput.click();
     else if (action === 'remove-photo' || action === 'remove-document') {
      const kind = action === 'remove-photo' ? 'photo' : 'document';
      attachmentReads.delete(kind);
