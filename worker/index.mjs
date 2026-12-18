@@ -88,6 +88,7 @@ export default {
 
     const head = method === 'HEAD';
     if (url.pathname.startsWith('/note-photo/')) return serveNotePhoto(env, url.pathname.slice(12), head);
+    if (url.pathname.startsWith('/note-document/')) return serveNoteDocument(env, url.pathname.slice(15), head);
     const birdPage = url.pathname.match(birdPagePath);
     if (birdPage) {
       if (birdPage[1] === 'bird' && birdPage[2] !== '/') return renderNotesPage(url, head);

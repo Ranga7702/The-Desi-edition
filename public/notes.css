@@ -60,6 +60,12 @@
 .notes-quote{margin-top:7px;font-size:.9rem}
 .notes-quote>span{white-space:pre-wrap}
 .notes-photo{display:block;width:min(100%,520px);height:auto;max-height:460px;object-fit:contain;object-position:left;border-radius:10px;background:var(--notes-soft);margin-block:8px}
+.notes-document{display:flex;align-items:center;gap:9px;width:fit-content;max-width:min(100%,520px);min-height:44px;box-sizing:border-box;margin-block:8px;padding:0 10px;border:1px solid var(--notes-rule);border-radius:8px;background:var(--notes-soft);color:var(--notes-active);font-size:.9rem;font-weight:600}
+.notes-document .notes-icon{flex:none;width:18px;height:18px}
+.notes-document span{min-width:0;overflow-wrap:anywhere}
+a.notes-document:hover{text-decoration:underline}
+.notes-document-remove{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-7px;border-radius:7px;color:var(--notes-active);font-size:1.25rem}
+.notes-document-remove:hover{background:var(--notes-rule)}
 .notes-parent{display:inline-block;margin-top:6px;color:var(--notes-active);font-size:.87rem;text-underline-offset:3px}
 .notes-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;max-width:470px;margin-top:2px}
 .notes-action{display:inline-flex;align-items:center;justify-content:flex-start;gap:5px;min-width:37px;min-height:44px;padding:0 5px;border-radius:7px;color:var(--muted);font-size:.86rem}
@@ -107,7 +113,7 @@ dialog.notes-composer-dialog{padding:0;overflow:hidden;border:1px solid var(--no
 .notes-composer-dialog .notes-field{display:grid;gap:4px;margin:0;min-width:0;font-weight:700;font-size:.86rem}
 .notes-composer-dialog input:not([type="file"]),.notes-composer-dialog select{min-height:36px;min-width:0;width:100%;padding:5px 7px;background:var(--notes-surface);color:var(--ink);border:1px solid #aebdb1;border-radius:6px}
 .notes-composer-dialog :is(input,select,summary):focus-visible{outline:2px solid #9f4829;outline-offset:2px}
-.notes-composer-dialog .notes-compose-name,.notes-compose-attachment{margin-left:50px}
+.notes-composer-dialog .notes-compose-name,.notes-compose-attachment,.notes-compose-document{margin-left:50px}
 .notes-composer-dialog .notes-compose-name{margin-top:10px;max-width:330px}
 .notes-compose-attachment:empty{display:none}
 .notes-compose-attachment{max-width:330px}

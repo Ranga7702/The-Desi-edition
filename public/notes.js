@@ -28,6 +28,9 @@
    noLocalNotes:'No posts for this location yet.', allNotes:'Show all posts',
    image:'Add a photo', camera:'Take a photo', photoAlt:'Describe the photo', removePhoto:'Remove photo',
    imageProcessing:'Preparing photo…', photoError:'This photo couldn’t be added. Choose another image.', photoAltError:'Add a short description of the photo.',
+   document:'Attach PDF or Word document', documentLimit:'Choose a PDF or Word document up to 2 MB.',
+   documentError:'This file couldn’t be added. Choose a valid PDF or Word document.',
+   documentProcessing:'Preparing document…', removeDocument:'Remove document', downloadDocument:'Download document',
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
    shared:'Shared.', remaining:'characters used', status:'Bird status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
@@ -57,6 +60,9 @@
    noLocalNotes:'ఈ ప్రదేశానికి ఇంకా పోస్ట్‌లు లేవు.', allNotes:'అన్ని పోస్ట్‌లు చూపించండి',
    image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
+   document:'PDF లేదా Word పత్రాన్ని జోడించండి', documentLimit:'2 MB లోపు PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
+   documentError:'ఈ ఫైల్‌ను జోడించలేకపోయాం. సరైన PDF లేదా Word పత్రాన్ని ఎంచుకోండి.',
+   documentProcessing:'పత్రాన్ని సిద్ధం చేస్తున్నాం…', removeDocument:'పత్రాన్ని తొలగించండి', downloadDocument:'పత్రాన్ని డౌన్‌లోడ్ చేయండి',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
    shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'Bird స్థితి',
    categories:['అమెరికా ఇమిగ్రేషన్','అమెరికాలో భారతీయులు','ఆంధ్రప్రదేశ్','తెలంగాణ']},
@@ -69,6 +75,8 @@
   share:'M12 14V4m-4 4 4-4 4 4M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5',
   image:'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 13 4-4 3 3 4-5 5 6M8 8h.01',
   camera:'M4 8h4l1.5-3h5L16 8h4v11H4Zm11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  document:'m20 11-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8',
+  download:'M12 4v11m-4-4 4 4 4-4M5 16v3h14v-3',
   link:'m10 14 4-4m-7 6-1 .9a3 3 0 0 1-4.2-4.2l4.5-4.5a3 3 0 0 1 4.2 0m3 7a3 3 0 0 0 4.2 0l4.5-4.5a3 3 0 0 0-4.2-4.2L17 8',
   audience:'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-7 8h14M12 4c4 4 4 12 0 16-4-4-4-12 0-16Z',
   location:'M18 10c0 4-6 9-6 9s-6-5-6-9a6 6 0 1 1 12 0Zm-6 0h.01',
@@ -100,6 +108,17 @@
   } finally {
    bitmap.close();
   }
+ }
+
+ function noteDocument(file) {
+  if (!/\.(pdf|docx?)$/i.test(file.name) || [...file.name.normalize('NFC')].length > 160
+   || !file.size || file.size > 2 * 1024 * 1024) throw new Error('documentLimit');
+  return new Promise((resolve, reject) => {
+   const reader = new FileReader();
+   reader.onload = () => resolve({name:file.name, base64:reader.result.split(',')[1]});
+   reader.onerror = reader.onabort = () => reject(new Error('documentError'));
+   reader.readAsDataURL(file);
+  });
  }
 
  function noteBody(value) {
@@ -201,7 +220,7 @@
   const storyLink = context => !context ? '' : `<a class="notes-story" href="${esc(context.href + (context.regional && lang === 'te' ? '?lang=te' : ''))}">
     <span>${esc(labels.categories[context.category] ?? labels.read)}</span><strong>${esc(context.title[lang === 'te' ? 1 : 0])}</strong></a>`;
   const status = message => { board.querySelector('.notes-status').textContent = message; };
-  const errors = {invalid:'invalid', place:'placeError', name:'nameError', storage:'storage', later:'later', missing:'missing', forbidden:'forbidden', photo:'photoError', photoAlt:'photoAltError', replyPolicy:'restricted'};
+  const errors = {invalid:'invalid', place:'placeError', name:'nameError', storage:'storage', later:'later', missing:'missing', forbidden:'forbidden', photo:'photoError', photoAlt:'photoAltError', document:'documentError', replyPolicy:'restricted'};
 
   async function api(url, payload) {
    const response = await fetch(url, payload ? {
@@ -292,6 +311,8 @@
       <header class="notes-byline"><strong>${esc(note.author)}</strong><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}" title="${esc(localDate.format(date))}">${noteTime(date)}</time></a>${reportMenu}</header>
       ${details ? `<p class="notes-place">${esc(details)}</p>` : ''}${note.body ? `<p class="notes-body" dir="auto">${noteBody(note.body)}</p>` : ''}
       ${note.photo ? `<img class="notes-photo" src="${esc(note.photo.url)}" alt="${esc(note.photo.alt)}" loading="lazy">` : ''}
+      ${note.document ? `<a class="notes-document" href="${esc(note.document.url)}" download="${esc(note.document.name)}" title="${labels.downloadDocument}">
+       ${icon('download')}<span dir="auto">${esc(note.document.name)}</span></a>` : ''}
       ${!story && note.story ? storyLink(note.story) : ''}
       ${note.quote ? `<a class="notes-quote" href="${noteUrl(note.quote.id)}"><strong>${esc(note.quote.author)}</strong><span dir="auto">${esc(note.quote.body)}</span></a>` : ''}
       ${isThread && note.parent ? `<a class="notes-parent" href="${noteUrl(note.parent)}">${labels.parent}</a>` : ''}
@@ -388,6 +409,7 @@
      <div class="notes-compose-text"><div class="notes-avatar" aria-hidden="true">${esc(initial)}</div>
       <textarea name="body" aria-label="${quickReply ? labels.reply : labels.add}" placeholder="${placeholder}" dir="auto">${esc(draft.body)}</textarea></div>
      <div class="notes-compose-attachment"></div>
+     <div class="notes-compose-document"></div>
      ${data.viewer.signedIn && !data.viewer.name ? `<label class="notes-field notes-compose-name">${labels.name}<input name="name" maxlength="80" autocomplete="nickname" value="${esc(draft.name)}" required></label>` : ''}
     </div>
     <footer class="notes-compose-footer">
@@ -405,9 +427,10 @@
        <label class="notes-field">${labels.place}<input name="area" maxlength="60" dir="auto" value="${esc(draft.area)}"></label>
        <div class="notes-location-actions"><button class="notes-clear-place" type="button" data-compose-action="clear-place" hidden>${labels.removeLocation}</button>
         <span class="notes-place-credit"><a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div></details>` : ''}</div>
-     <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('link','addLink','link')}
+     <div class="notes-compose-toolbar">${tool('image','image','image')}${tool('camera','camera','camera')}${tool('document','document','document')}${tool('link','addLink','link')}
        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
        <input type="file" name="camera" accept="image/*" capture="environment" hidden>
+       <input type="file" name="document" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
        <div class="notes-compose-meter"><span class="notes-meter-ring" aria-hidden="true"></span><output class="notes-counter" aria-label="${labels.remaining}"></output></div>
      </div>
     </footer>
@@ -418,6 +441,7 @@
    const send = form.querySelector('.notes-send');
    const notice = form.querySelector('.notes-compose-status');
    const attachment = form.querySelector('.notes-compose-attachment');
+   const documentAttachment = form.querySelector('.notes-compose-document');
    const replySetting = form.elements.namedItem('replyPolicy');
    const areaInput = form.elements.namedItem('area');
    const draftsPanel = dialog.querySelector('.notes-drafts-panel');
@@ -425,7 +449,7 @@
    const clearPlace = form.querySelector('.notes-clear-place');
    let placeRevision = 0;
    let pending = false;
-   let readingPhoto = 0;
+   const attachmentReads = new Map();
    let posted = false;
    let saveTimer;
 
@@ -434,7 +458,8 @@
     form.querySelector('.notes-counter').textContent = length + '/280';
     form.querySelector('.notes-compose-meter').classList.toggle('notes-over-limit', length > 280);
     form.querySelector('.notes-meter-ring').style.setProperty('--notes-fill', Math.min(length / 280, 1) + 'turn');
-    send.disabled = pending || readingPhoto !== 0 || length > 280 || (!bodyInput.value.trim() && !draft.photo);
+    send.disabled = pending || attachmentReads.size > 0 || length > 280
+     || (!bodyInput.value.trim() && !draft.photo && !draft.document);
     form.querySelector('[data-audience]').textContent = labels[replySetting.value];
     if (areaInput) {
      const place = areaInput.value.trim();
@@ -456,7 +481,7 @@
     }
     draft.updated = Date.now();
     const all = readDrafts();
-    if (draft.body.trim() || draft.photo) all[draft.id] = draft;
+    if (draft.body.trim() || draft.photo || draft.document) all[draft.id] = draft;
     else delete all[draft.id];
     updateDrafts(all);
    };
@@ -466,11 +491,16 @@
       <button type="button" class="notes-photo-remove" data-compose-action="remove-photo" aria-label="${labels.removePhoto}">×</button></figure>
       <label class="notes-field">${labels.photoAlt}<input name="photoAlt" maxlength="160" value="${esc(draft.photo.alt)}"${data.viewer.signedIn ? ' required' : ''}></label>`;
    };
+   const paintDocument = () => {
+    documentAttachment.innerHTML = draft.document ? `<div class="notes-document">
+     ${icon('document')}<span dir="auto">${esc(draft.document.name)}</span>
+     <button class="notes-document-remove" type="button" data-compose-action="remove-document" aria-label="${labels.removeDocument}">×</button></div>` : '';
+   };
    const paintDrafts = () => {
     const list = Object.values(readDrafts()).sort((a,b) => b.updated - a.updated);
     draftsPanel.innerHTML = `<header class="notes-compose-header"><button type="button" data-compose-action="resume">${labels.keepEditing}</button><h2>${labels.drafts}</h2></header>
       <div class="notes-draft-list">${list.map(item => `<div class="notes-draft-row">
-      <button type="button" data-compose-action="open-draft" data-draft="${esc(item.id)}"><strong dir="auto">${esc(item.body.trim().slice(0, 105) || labels.image)}</strong>
+      <button type="button" data-compose-action="open-draft" data-draft="${esc(item.id)}"><strong dir="auto">${esc(item.body.trim().slice(0, 105) || item.document?.name || labels.image)}</strong>
       <span>${esc(item.title || localDate.format(item.updated))}</span></button>
       <button class="notes-secondary" type="button" data-compose-action="delete-draft" data-draft="${esc(item.id)}">${labels.deleteDraft}</button></div>`).join('')
        || `<p>${labels.noDrafts}</p>`}</div>`;
@@ -503,23 +533,30 @@
     if (input.type !== 'file') return;
     const file = input.files?.[0];
     if (!file) return;
-    const request = Date.now();
-    readingPhoto = request;
-    notice.textContent = labels.imageProcessing;
+    const isDocument = input.name === 'document';
+    const kind = isDocument ? 'document' : 'photo';
+    const request = Symbol();
+    attachmentReads.set(kind, request);
+    input.value = '';
+    notice.textContent = isDocument ? labels.documentProcessing : labels.imageProcessing;
     displayMeter();
     try {
-     const jpeg = await noteImage(file);
-     if (!dialog.isConnected || readingPhoto !== request) return;
-     draft.photo = {jpeg, alt:''};
-     paintPhoto();
+     const value = isDocument ? await noteDocument(file) : {jpeg:await noteImage(file), alt:''};
+     if (!dialog.open || attachmentReads.get(kind) !== request) return;
+     draft[kind] = value;
+     if (isDocument) paintDocument();
+     else paintPhoto();
      remember();
      notice.textContent = '';
-    } catch {
-     if (dialog.isConnected && readingPhoto === request) notice.textContent = labels.photoError;
+    } catch (error) {
+     if (dialog.open && attachmentReads.get(kind) === request) {
+      notice.textContent = isDocument
+       ? labels[error.message === 'documentLimit' ? 'documentLimit' : 'documentError']
+       : labels.photoError;
+     }
     } finally {
-     if (readingPhoto === request) readingPhoto = 0;
-     input.value = '';
-     if (dialog.isConnected) displayMeter();
+     if (attachmentReads.get(kind) === request) attachmentReads.delete(kind);
+     if (dialog.open) displayMeter();
     }
    });
    dialog.addEventListener('click', async event => {
@@ -580,10 +617,14 @@
       dialog.close();
       showComposer(selected);
      }
-    } else if (action === 'image' || action === 'camera') form.elements.namedItem(action).click();
-    else if (action === 'remove-photo') {
-     delete draft.photo;
-     paintPhoto();
+    } else if (['image', 'camera', 'document'].includes(action)) form.elements.namedItem(action).click();
+    else if (action === 'remove-photo' || action === 'remove-document') {
+     const kind = action === 'remove-photo' ? 'photo' : 'document';
+     attachmentReads.delete(kind);
+     delete draft[kind];
+     if (kind === 'document') paintDocument();
+     else paintPhoto();
+     notice.textContent = '';
      displayMeter();
      remember();
     } else if (action === 'link') {
@@ -628,7 +669,7 @@
     displayMeter();
     try {
      await api('/api/notes', {id:draft.id, action:'post', name:draft.name, body:draft.body, story:draft.story || undefined,
-      scope:draft.scope || undefined, area:areaInput ? draft.area : undefined, replyPolicy:draft.replyPolicy, photo:draft.photo,
+      scope:draft.scope || undefined, area:areaInput ? draft.area : undefined, replyPolicy:draft.replyPolicy, photo:draft.photo, document:draft.document,
       ...(draft.mode === 'reply' && {parent:draft.target}), ...(draft.mode === 'quote' && {quote:draft.target})});
      const all = readDrafts();
      delete all[draft.id];
@@ -646,6 +687,7 @@
 
    displayMeter();
    paintPhoto();
+   paintDocument();
    dialog.showModal();
    window.addEventListener('pagehide', remember);
    document.documentElement.classList.add('notes-composing');
