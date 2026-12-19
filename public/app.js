@@ -14,7 +14,7 @@ const te = {
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
  'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'Older stories':'పాత కథనాలు', 'Newer stories':'కొత్త కథనాలు',
- 'From X':'ఎక్స్‌లో వార్తలు','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం రోజువారీ వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Why it matters':'ఇది ఎందుకు ముఖ్యం','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Save':'సేవ్','Repost':'రీపోస్ట్','Like':'లైక్','Share':'షేర్','Discuss':'చర్చ','Back':'వెనక్కి','Back to feed':'ఫీడ్‌కు వెనక్కి','Related stories':'సంబంధిత కథనాలు','Saved stories':'సేవ్ చేసిన వార్తలు','Regional news':'ప్రాంతీయ వార్తలు','View all':'అన్నీ చూడండి','Sources':'ఆధారాలు','Live audio':'ప్రత్యక్ష ఆడియో','Paused':'ఆగింది','Play chapter':'విభాగం వినండి','Pause / resume':'ఆపండి / కొనసాగించండి','Next chapter':'తదుపరి వార్త','Transcript':'వచన సారాంశం','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
+ 'From X':'ఎక్స్‌లో వార్తలు','From the archive':'పాత కథనాలు','Demo Edition':'నమూనా సంచిక','Account':'ఖాతా','Saved':'సేవ్ చేసినవి','A daily read for Indians in America':'అమెరికాలోని భారతీయుల కోసం రోజువారీ వార్తలు','THE DAILY BRIEFING':'రోజువారీ వార్తలు','The Morning Briefing':'ఉదయ వార్తలు','Hear the stories in this edition in English or Telugu.':'ఈ సంచికలోని వార్తలను ఇంగ్లీష్ లేదా తెలుగులో వినండి.','Play briefing':'వార్తలు వినండి','Personalize':'మీ ఎంపికలు','Top Stories':'ముఖ్య వార్తలు','US Immigration':'అమెరికా ఇమిగ్రేషన్','Indians in America':'అమెరికాలో భారతీయులు','Andhra Pradesh':'ఆంధ్రప్రదేశ్','Telangana':'తెలంగాణ','Why it matters':'ఇది ఎందుకు ముఖ్యం','Resized':'పరిమాణం మార్చిన చిత్రం','Save story':'వార్తను సేవ్ చేయండి','Save':'సేవ్','Back':'వెనక్కి','Back to feed':'ఫీడ్‌కు వెనక్కి','Related stories':'సంబంధిత కథనాలు','Saved stories':'సేవ్ చేసిన వార్తలు','Regional news':'ప్రాంతీయ వార్తలు','View all':'అన్నీ చూడండి','Sources':'ఆధారాలు','Live audio':'ప్రత్యక్ష ఆడియో','Paused':'ఆగింది','Play chapter':'విభాగం వినండి','Pause / resume':'ఆపండి / కొనసాగించండి','Next chapter':'తదుపరి వార్త','Transcript':'వచన సారాంశం','Saved stories will appear here.':'సేవ్ చేసిన వార్తలు ఇక్కడ కనిపిస్తాయి.','Choose Northern Virginia to see local coverage.':'స్థానిక వార్తల కోసం ఉత్తర వర్జీనియా ఎంచుకోండి.'};
 const stories = [...xHighlights, ...editionStories, ...sampleStories];
 let publishedStories = [];
 let publishedFeedSnapshot;
@@ -23,7 +23,9 @@ let loadingPublishedFeed = false;
 const browserLang = (navigator.languages ?? [navigator.language]).some(l => /^te\b/i.test(String(l ?? ''))) ? 'te' : 'en';
 const defaults = {lang:browserLang,area:'national',locationMode:'auto',topics:[0,1,2,3],topicVersion:2};
 function restore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-let prefs={...defaults,...restore('edition-prefs',{})}, saved=restore('edition-saved',[]), reposted=restore('edition-reposted',[]), liked=restore('edition-liked',[]);
+const storyActions = window.desiStoryActions;
+let prefs={...defaults,...restore('edition-prefs',{})};
+let saved = storyActions.saved();
 if (!Array.isArray(prefs.topics)) prefs.topics = defaults.topics;
 if (prefs.topicVersion !== 2) {
  prefs = {...prefs, topicVersion:2, topics:prefs.topics.includes(2) ? [...new Set([...prefs.topics, 3])] : prefs.topics};
@@ -263,6 +265,31 @@ function renderSavedSidePanel() {
     }).join('')}</ul>` + (items.length > 3 ? `<button type="button" class="x-side-more-btn" data-trigger="saved">${t('View all')} (${items.length})</button>` : '')
    : `<p class="x-side-empty">${t('Saved stories will appear here.')}</p>`);
 }
+async function loadSavedStoryPreviews() {
+ const known = new Set(stories.map(story => story.id));
+ const missing = saved.filter(id => /^x-[a-f0-9]{32}$/.test(id) && !known.has(id) && !storyRequests.has(id));
+ if (!missing.length) return;
+ const results = await Promise.all(missing.map(async id => {
+  storyRequests.add(id);
+  try {
+   const response = await fetch('/api/articles/' + id);
+   return response.ok ? (await response.json()).story : null;
+  } catch {
+   return null;
+  } finally {
+   storyRequests.delete(id);
+  }
+ }));
+ const loaded = new Set(stories.map(story => story.id));
+ for (const story of results) {
+  if (story && !loaded.has(story.id)) {
+   loaded.add(story.id);
+   stories.push(story);
+  }
+ }
+ if (filter === 'saved') render();
+ else renderSavedSidePanel();
+}
 function renderRightPanels(area) {
  renderSavedSidePanel();
  const regional = $('right-regional-panel');
@@ -317,54 +344,6 @@ function renderLocationCoverage(list, area) {
  }
 }
 const xVerifiedBadge = size => `<svg class="x-verified-badge" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#143b32"/><path d="m8.8 12.3 2.1 2.1 4.5-4.8" fill="none" stroke="#fffefa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const xHeartPaths = {
- on:'M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
- off:'M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
-};
-const xBookmarkPaths = {
- on:'M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5z',
- off:'M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z',
-};
-function triggerIconPop(el) {
- if (!el) return;
- el.classList.remove('is-pop');
- el.offsetWidth;
- el.classList.add('is-pop');
-}
-function syncStoryAction(attr, id, active, paths, triggerBtn) {
- document.querySelectorAll(`[${attr}="${id}"]`).forEach(el => {
-  el.setAttribute('aria-pressed', String(active));
-  if (el.classList.contains('x-archive-save')) {
-   el.textContent = active ? '♥' : '♡';
-  } else if (paths) {
-   const p = el.querySelector('path');
-   if (p) p.setAttribute('d', active ? paths.on : paths.off);
-  }
- });
- triggerIconPop(triggerBtn);
- if (attr === 'data-save') renderSavedSidePanel();
-}
-function storyActionBar(story, title, href, compactReply = false) {
- const isSaved = saved.includes(story.id);
- const isReposted = reposted.includes(story.id);
- const isLiked = liked.includes(story.id);
- const xIcon = d => `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
- const replyIcon = xIcon('M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z');
- const repostIcon = xIcon('M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z');
- const likeIcon = xIcon(isLiked ? xHeartPaths.on : xHeartPaths.off);
- const bookmarkIcon = xIcon(isSaved ? xBookmarkPaths.on : xBookmarkPaths.off);
- const shareIcon = xIcon('M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z');
- const replyControl = compactReply
-  ? `<button type="button" class="x-feed-action x-feed-reply" data-focus-bird aria-label="${t('Discuss')}"><span class="x-feed-halo">${replyIcon}</span></button>`
-  : `<a class="x-feed-action x-feed-reply" href="${href}" aria-label="${t('Discuss')}"><span class="x-feed-halo">${replyIcon}</span></a>`;
- return `<div class="x-feed-actions">
-  ${replyControl}
-  <button type="button" class="x-feed-action x-feed-repost" data-repost="${story.id}" aria-label="${t('Repost')}" aria-pressed="${isReposted}"><span class="x-feed-halo">${repostIcon}</span></button>
-  <button type="button" class="x-feed-action x-feed-like" data-like="${story.id}" aria-label="${t('Like')}" aria-pressed="${isLiked}"><span class="x-feed-halo">${likeIcon}</span></button>
-  <button type="button" class="bookmark x-feed-action x-feed-bookmark" data-save="${story.id}" aria-label="${t('Save story')}" aria-pressed="${isSaved}"><span class="x-feed-halo">${bookmarkIcon}</span></button>
-  <button type="button" class="x-feed-action x-feed-share" data-share="${story.id}" data-share-title="${title}" data-share-url="${esc(href)}" aria-label="${t('Share')}"><span class="x-feed-halo">${shareIcon}</span></button>
- </div>`;
-}
 function storyCard(story, withPhoto = true, compact = false) {
  const href = storyUrl(story);
  const heading = compact ? 'h4' : 'h3';
@@ -389,7 +368,8 @@ function storyCard(story, withPhoto = true, compact = false) {
    </header>
    <a class="story-preview" href="${href}"><${heading}>${title}</${heading}><p class="summary">${esc(localized(story.summary))}</p></a>
    ${photo}
-   ${storyActionBar(story, title, href)}
+   ${storyActions.render({id:story.id, title:localized(story.title), href, lang:prefs.lang,
+    commentHref:story.regional ? href + '#story-discussion' : href})}
   </div>
  </article>`;
 }
@@ -472,7 +452,7 @@ async function storyRoute(skipScroll = false){
  const paragraphs = s.body ? localized(s.body) : [localized(s.summary)];
  const article = paragraphs.map(paragraph => '<p>'+esc(paragraph)+'</p>').join('');
  const notesHref = '/bird?story=' + encodeURIComponent(s.id) + (prefs.lang === 'te' ? '&amp;lang=te' : '');
- const discussion = '<section class="notes-widget notes-embedded" data-notes data-story="'+esc(s.id)+'"><div class="notes-widget-heading"><h2>'+t('Discuss on Bird')+'</h2><a href="'+notesHref+'">'+t('Open discussion')+'</a></div><div class="notes-mount"></div></section>';
+ const discussion = '<section id="story-discussion" class="notes-widget notes-embedded" data-notes data-story="'+esc(s.id)+'"><div class="notes-widget-heading"><h2>'+t('Discuss on Bird')+'</h2><a href="'+notesHref+'">'+t('Open discussion')+'</a></div><div class="notes-mount"></div></section>';
  const sameTopic = stories.filter(item => item.id !== s.id && !item.regional && (item.cat === s.cat || item.alsoTopic === s.cat));
  const others = stories.filter(item => item.id !== s.id && !item.regional && !sameTopic.includes(item));
  const relatedList = [...sameTopic, ...others].slice(0, 3);
@@ -497,7 +477,8 @@ async function storyRoute(skipScroll = false){
    ${photo}
    <aside class="x-story-why"><h3>${t('Why it matters')}</h3><p>${esc(localized(s.why))}</p></aside>
    <div class="x-story-meta-bar">${metaItems}</div>
-   ${storyActionBar(s, title, storyUrl(s), true)}
+   ${storyActions.render({id:s.id, title:localized(s.title), href:storyUrl(s), lang:prefs.lang,
+    commentHref:'#story-discussion', compose:true})}
   </article>
   ${discussion}
   ${relatedHtml}
@@ -731,7 +712,7 @@ document.addEventListener('click',event=>{
     }
     const langQuery = prefs.lang === 'te' ? '?lang=te' : '';
     const nextPath = regionalPathMatch
-     ? linkUrl.pathname + (linkUrl.search || langQuery)
+     ? linkUrl.pathname + (linkUrl.search || langQuery) + linkUrl.hash
      : '/article/' + encodeURIComponent(targetId) + langQuery;
     clearTimeout(selectingStoryTimer);
     selectingStoryTimer = setTimeout(() => {
@@ -769,37 +750,6 @@ document.addEventListener('click',event=>{
   closeStoryView();
   trackReaderPage();
  }
- if(b.hasAttribute('data-focus-bird')){
-  $('story-view')?.querySelector('.notes-composer-launch')?.click();
- }
- if(b.dataset.save){
-  const id=b.dataset.save;
-  const active=!saved.includes(id);
-  saved=active?[...saved,id]:saved.filter(item=>item!==id);
-  save('edition-saved',saved);
-  if (filter==='saved' && !active) render();
-  else syncStoryAction('data-save',id,active,xBookmarkPaths,b);
- }
- if(b.dataset.repost){
-  const id=b.dataset.repost;
-  const active=!reposted.includes(id);
-  reposted=active?[...reposted,id]:reposted.filter(item=>item!==id);
-  save('edition-reposted',reposted);
-  syncStoryAction('data-repost',id,active,null,b);
- }
- if(b.dataset.like){
-  const id=b.dataset.like;
-  const active=!liked.includes(id);
-  liked=active?[...liked,id]:liked.filter(item=>item!==id);
-  save('edition-liked',liked);
-  syncStoryAction('data-like',id,active,xHeartPaths,b);
- }
- if(b.dataset.share){
-  triggerIconPop(b);
-  const shareUrl = new URL(b.dataset.shareUrl, location.href).toString();
-  if (navigator.share) navigator.share({title: b.dataset.shareTitle, url: shareUrl}).catch(() => {});
-  else navigator.clipboard?.writeText(shareUrl).then(() => { b.classList.add('is-copied'); setTimeout(() => b.classList.remove('is-copied'), 1200); }).catch(() => {});
- }
  if (b.hasAttribute('data-story-language')) {
   switchLanguage();
   storyRoute(true);
@@ -812,11 +762,18 @@ document.addEventListener('click',event=>{
  if(b.dataset.audio==='speed'){speed=speed===1?1.25:speed===1.25?1.5:1;paintPlayer();speak()}
  if(b.dataset.audio==='stop')resetPlayer();
 });
+document.addEventListener('desi-saved-stories-change', () => {
+ saved = storyActions.saved();
+ if (filter === 'saved') render();
+ else renderSavedSidePanel();
+ loadSavedStoryPreviews();
+});
 $('saved').onclick=()=>{
  clearArticleLocation();
  closeStoryView();
  filter=filter==='saved'?'all':'saved';
  render();
+ if (filter==='saved') loadSavedStoryPreviews();
 };
 function switchLanguage(){prefs.lang=prefs.lang==='en'?'te':'en';save('edition-prefs',prefs);resetPlayer();render()}
 $('language').onclick=switchLanguage;
@@ -868,6 +825,7 @@ async function refreshPublishedStories() {
   const known = new Set(stories.map(story => story.id));
   stories.unshift(...publishedStories.filter(story => !known.has(story.id)));
   render();
+  if (firstLoad) loadSavedStoryPreviews();
   if (firstLoad && requestedArticleId() && $('story-view')?.hidden) storyRoute();
  } finally {
   loadingPublishedFeed = false;

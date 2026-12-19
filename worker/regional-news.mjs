@@ -180,19 +180,27 @@ async function renderRegionalNews(url, env, head) {
         ${regionalPhotoFigure(story.photo ?? photos.get(story.id), labels, i)}
         <div class="x-story-page-body">${story.body[i].map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</div>
         <aside class="x-story-why"><h2>${labels.why}</h2><p>${escapeHtml(story.why[i])}</p></aside>
-      </article>${notesWidget(story.id, lang)}</div>`;
+        ${renderStoryActions({
+          id: story.id, title, href: regionalUrl({ id: story.id, lang }), lang,
+          commentHref: '#story-discussion', compose: true,
+        })}
+      </article><div id="story-discussion">${notesWidget(story.id, lang)}</div></div>`;
   } else {
     const cards = archive.stories.map((item, index) => {
       const photo = item.photo ?? photos.get(item.id);
       const image = photo ? `<div class="story-card-photo">${regionalImage(photo, '', index > 0)}<span>${regionalPhotoLabel(photo, labels)}</span></div>` : '';
-      const href = escapeHtml(regionalUrl({ id: item.id, lang, state, page }));
+      const href = regionalUrl({ id: item.id, lang, state, page });
       return `<article class="story x-feed-post${photo ? '' : ' text-only'}">
         ${avatar}<div class="x-feed-content">
           <header class="x-feed-head"><strong class="x-feed-name">The Desi Edition</strong>${metadata(item)}</header>
-          <a class="story-preview" href="${href}">
+          <a class="story-preview" href="${escapeHtml(href)}">
             <h2>${escapeHtml(item.title[i])}</h2><p class="summary">${escapeHtml(item.summary[i])}</p>${image}
             <span class="regional-open-story">${labels.read}</span>
           </a>
+          ${renderStoryActions({
+            id: item.id, title: item.title[i], href: regionalUrl({ id: item.id, lang }), lang,
+            commentHref: href + '#story-discussion',
+          })}
         </div>
       </article>`;
     }).join('');
@@ -209,7 +217,7 @@ async function renderRegionalNews(url, env, head) {
   const mastDate = `<time datetime="${day}" data-reader-today>${formattedDay}</time>`;
   const account = '<span class="auth-slot" data-auth-slot></span>';
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=regional-editions-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=story-actions-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/story-actions.js?v=1"></script>'}
     <script defer src="/reader-time.js?v=2"></script><script defer src="/auth.js?v=dev-release-1"></script>${story?'<link rel="stylesheet" href="/notes.css?v=dev-release-1"><script defer src="/notes.js?v=dev-release-1"></script>':''}</head>
     <body class="x-app-body regional-edition${story ? ' is-reading-story' : ''}">
       <header class="x-mobile-mast">

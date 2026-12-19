@@ -274,7 +274,8 @@
 
 /* Story Card Micro-interactions */
 .x-feed-actions{display:flex;align-items:center;justify-content:space-between;max-width:460px;margin:6px 0 -4px -8px}
-.x-app-body .story.x-feed-post .bookmark{position:static;right:auto;bottom:auto;padding:0;font-size:.84rem}
+.x-app-body .x-feed-actions .bookmark{position:static;right:auto;bottom:auto;padding:0;font-size:.84rem}
+#story-discussion{scroll-margin-top:62px}
 .x-feed-action{display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:36px;padding:0;border-radius:9999px;color:#536471;font-size:.82rem;text-decoration:none;transition:color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
 .x-feed-action:active .x-feed-halo{transform:scale(.88)}
 .x-feed-halo{display:grid;place-items:center;width:34px;height:34px;border-radius:9999px;transition:background-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}

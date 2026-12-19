@@ -375,6 +375,12 @@ function publicUsStory({ id, cat, title, summary, body, why, publishedOn, publis
     location: storyLocation(location ?? earlierStoryLocations[id]) };
 }
 
+function publicRegionalPreview({ id, cat, title, summary, publishedOn, publishedAt, featured }, photo) {
+  return { id, cat, title, summary, publishedOn, publishedAt, featured, regional: true, ...(photo && {
+    img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
+  }) };
+}
+
 async function findPublishedStory(env, id) {
   const indexed = (await findIndexedStories(env.DB, [id])).get(id);
   const legacy = !indexed && env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
@@ -389,7 +395,9 @@ async function publishedArticleById(env, id) {
   if (!articleId.test(id)) return automationError('Story unavailable.', 404);
   const story = await findPublishedStory(env, id);
   if (!story) return automationError('Story unavailable.', 404);
-  if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
+  if (isRegional(story) && validStoryBody(story.body)) {
+    return json({ url: `/ap-ts/${id}`, story: publicRegionalPreview(story, story.photo) });
+  }
   return json({ story: publicUsStory(story) });
 }
 
@@ -430,11 +438,7 @@ async function publishedAutomationStories(env, query, previousETag) {
         stories.push(publicUsStory(article));
         continue;
       }
-      const { id, title, summary, publishedOn, publishedAt, featured } = article;
-      const photo = article.photo ?? photos.get(id);
-      stories.push({ id, cat, title, summary, publishedOn, publishedAt, featured, regional: true, ...(photo && {
-        img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
-      }) });
+      stories.push(publicRegionalPreview(article, article.photo ?? photos.get(article.id)));
     }
   }
   const body = JSON.stringify({ stories, usMore });

@@ -42,7 +42,7 @@ const locationData = assets['/locations.js'].content;
 const storySeeds = await readFile('worker/story-seeds.mjs', 'utf8');
 assets['/app.js'].content = [locationData, storySeeds, assets['/app.js'].content].join('\n');
 const workerFiles = ['worker/index.mjs', 'worker/auth.mjs', 'worker/x-automation.mjs', 'worker/scheduled-publication.mjs', 'worker/news-archive.mjs', 'worker/regional-news.mjs', 'worker/analytics.mjs', 'worker/notes.mjs'];
-const worker = [locationData, storySeeds, ...await Promise.all(workerFiles.map(file => readFile(file, 'utf8')))].join('\n');
+const worker = [locationData, storySeeds, assets['/story-actions.js'].content, ...await Promise.all(workerFiles.map(file => readFile(file, 'utf8')))].join('\n');
 const declarations = `const assets = Object.assign(Object.create(null), ${JSON.stringify(assets)});\nconst accountPage = ${JSON.stringify(accountPage)};\nconst reviewBatch = ${JSON.stringify(reviewBatch)};\nconst regionalPhotos = ${JSON.stringify(regionalPhotos)};`;
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', worker.replace(
