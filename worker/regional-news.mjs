@@ -123,7 +123,11 @@ async function renderRegionalNews(url, env, head) {
   const dateFormat = new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-US', {dateStyle:'long', timeZone:'UTC'});
   const metadata = item => {
     const date = new Date(item.publishedOn);
-    const time = Number.isNaN(date.valueOf()) ? '' : ` <span aria-hidden="true">·</span> <time datetime="${escapeHtml(item.publishedOn)}">${dateFormat.format(date)}</time>`;
+    const stamp = new Date(item.publishedAt);
+    const hasStamp = Number.isFinite(item.publishedAt) && !Number.isNaN(stamp.valueOf());
+    const dateTime = hasStamp ? stamp.toISOString() : item.publishedOn;
+    const fallback = Number.isNaN(date.valueOf()) ? stamp : date;
+    const time = Number.isNaN(fallback.valueOf()) ? '' : ` <span aria-hidden="true">·</span> <time datetime="${escapeHtml(dateTime)}"${hasStamp ? ' data-reader-time' : ''}>${dateFormat.format(fallback)}</time>`;
     return `<p class="regional-meta"><span>${region(item)}</span>${time}</p>`;
   };
 
@@ -161,7 +165,7 @@ async function renderRegionalNews(url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=6"><script defer src="/notes.js?v=10"></script>':''}</head><body>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/reader-time.js?v=1"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=6"><script defer src="/notes.js?v=10"></script>':''}</head><body>
     <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><a href="/bird${lang === 'te' ? '?lang=te' : ''}">Bird</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a></div>
     <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>

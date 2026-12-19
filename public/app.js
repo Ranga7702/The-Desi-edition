@@ -42,6 +42,7 @@ const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
+const readerTime = window.desiReaderTime;
 function selectedLocation(value) {
  const [kind, id] = value.split(':');
  if (kind === 'metro' && Object.hasOwn(metros, id)) return {state:metros[id][1], metro:id, label:metros[id][0]};
@@ -52,7 +53,8 @@ function localityRank(story) {
  const area = selectedLocation(prefs.area);
  if (!area.state || !story.location) return 0;
  if (story.location.state !== area.state) return -1;
- return area.metro && area.metro === story.location.metro ? 2 : 1;
+ if (area.metro && area.metro === story.location.metro) return 3;
+ return story.location.metro ? 1 : 2;
 }
 function orderByLocation(list, includeOtherStates = false) {
  return list.filter(story => includeOtherStates || localityRank(story) >= 0).sort((a,b) => localityRank(b) - localityRank(a));
@@ -62,9 +64,10 @@ const visibleStories = (includeOtherStates = false) => orderByLocation([
  ...publishedStories.filter(story => !story.regional || (filter === 'all' && story.featured === true)), ...editionStories,
 ], includeOtherStates);
 function currentTopStories() {
- const latestDay = publishedStories.reduce((day, story) => story.publishedOn > day ? story.publishedOn : day, '');
+ const dayOf = story => readerTime.day(story.publishedAt) || story.publishedOn;
+ const latestDay = publishedStories.reduce((day, story) => dayOf(story) > day ? dayOf(story) : day, '');
  if (!latestDay) return orderByLocation(editionStories, true).filter(story => story.featured !== false).slice(0, 4);
- const ranked = publishedStories.filter(story => story.publishedOn === latestDay).sort((a, b) =>
+ const ranked = publishedStories.filter(story => dayOf(story) === latestDay).sort((a, b) =>
   localityRank(b) - localityRank(a)
   || Number(b.featured === true) - Number(a.featured === true)
   || (b.publishedAt ?? 0) - (a.publishedAt ?? 0)
@@ -88,15 +91,18 @@ function trackReaderPage() {
  const path = isDemoEdition ? '/demo-edition' : usSectionNames[filter] ? sectionHref(filter) : '/';
  window.desiPageView?.(path);
 }
-function formatEditionDate(day) {
- return new Intl.DateTimeFormat(prefs.lang === 'te' ? 'te-IN' : 'en-US', {
-  dateStyle:'long', timeZone:'UTC'
- }).format(new Date(day));
+function readerDateMarkup(value) {
+ const label = readerTime.label(value, prefs.lang);
+ return label ? `<time datetime="${esc(value)}">${esc(label)}</time>` : '';
+}
+function updateMastheadDate() {
+ const editionDate = $('edition-date');
+ if (!isDemoEdition) editionDate.dateTime = readerTime.day(Date.now());
+ editionDate.textContent = readerTime.label(editionDate.dateTime, prefs.lang);
 }
 function render(){
  document.documentElement.lang=prefs.lang;
- const editionDate = $('edition-date');
- editionDate.textContent = formatEditionDate(editionDate.dateTime);
+ updateMastheadDate();
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
  const area = selectedLocation(prefs.area);
  $('metro').textContent = area.label;
@@ -167,12 +173,12 @@ function renderLocationCoverage(list, area) {
  if (coverage.hidden) return;
  const ranked = list.reduce((best, story) => Math.max(best, localityRank(story)), 0);
  if (prefs.lang === 'te') {
-  coverage.textContent = ranked === 2 ? area.label + ' పరిసర ప్రాంత వార్తలు ముందు ఉన్నాయి.'
-   : ranked === 1 ? states[area.state] + ' రాష్ట్ర వార్తలు ముందు ఉన్నాయి.'
+  coverage.textContent = ranked === 3 ? area.label + ' పరిసర ప్రాంత వార్తలు ముందు ఉన్నాయి.'
+   : ranked > 0 ? states[area.state] + ' రాష్ట్ర వార్తలు ముందు ఉన్నాయి.'
      : area.label + ' ప్రాంత కథనాలు అందుబాటులోకి వచ్చే వరకు జాతీయ వార్తలు చూపిస్తున్నాం.';
  } else {
-  coverage.textContent = ranked === 2 ? 'Stories near ' + area.label + ' appear first.'
-   : ranked === 1 ? states[area.state] + ' stories appear first.'
+  coverage.textContent = ranked === 3 ? 'Stories near ' + area.label + ' appear first.'
+   : ranked > 0 ? states[area.state] + ' stories appear first.'
      : 'Showing national coverage while we look for stories near ' + area.label + '.';
  }
 }
@@ -184,10 +190,12 @@ function storyCard(story, withPhoto = true, compact = false) {
   ? `<a class="story-card-photo" href="${href}" aria-label="${title}"><img src="/${esc(story.img)}" alt=""${compact ? ' loading="lazy"' : ''}>${story.imageLabel ? `<span>${t(story.imageLabel)}</span>` : ''}</a>`
   : '';
  const isSaved = saved.includes(story.id);
+ const published = readerDateMarkup(readerTime.storyStamp(story));
  return `<article class="story${photo ? '' : ' text-only'}">${photo}<div>
   ${compact ? '' : `<p class="eyebrow">${storySection(story)}</p>`}
   <a class="story-preview" href="${href}"><${heading}>${title}</${heading}>
-  <p class="summary">${esc(localized(story.summary))}</p></a></div>
+  <p class="summary">${esc(localized(story.summary))}</p></a>
+  ${published ? `<p class="story-published">${published}</p>` : ''}</div>
   <button class="bookmark" data-save="${story.id}" aria-label="${t('Save story')}" aria-pressed="${isSaved}">${isSaved ? '♥' : '♡'}</button></article>`;
 }
 function open(html){$('panel').innerHTML=html;if(!$('dialog').open)$('dialog').showModal()}
@@ -213,8 +221,9 @@ function storyRoute(){
  }
  if(!s || s.regional)return false;
  const editionDate = $('edition-date');
- const articleDay = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : s.publishedOn;
- const date = articleDay ? ' · ' + formatEditionDate(articleDay) : '';
+ const stamp = editionStories.includes(s) ? (editionDate.dataset.archiveDate ?? editionDate.dateTime) : readerTime.storyStamp(s);
+ const time = readerDateMarkup(stamp);
+ const date = time ? ' · ' + time : '';
  const switchLabel = prefs.lang === 'te' ? 'English' : 'తెలుగు';
  const photo = s.img ? '<figure class="story-photo"><img src="/'+esc(s.img)+'" alt="'+esc(s.photo ? localized(s.photo[0]) : '')+'">'
   +(s.imageLabel ? '<p class="story-image-label">'+t(s.imageLabel)+'</p>' : '')+photoCredit(s.photo)+'</figure>' : '';
@@ -458,7 +467,9 @@ async function refreshPublishedStories() {
 if (!isDemoEdition) {
  refreshBrowserLocation().catch(() => {});
  const refreshOnHome = () => {
-  if (filter === 'all' && !document.hidden) refreshPublishedStories().catch(() => {});
+  if (document.hidden) return;
+  updateMastheadDate();
+  if (filter === 'all') refreshPublishedStories().catch(() => {});
  };
  refreshPublishedStories().catch(() => {});
  setInterval(refreshOnHome, 60_000);
