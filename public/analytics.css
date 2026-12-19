@@ -10,7 +10,8 @@
 .analytics-period{display:flex;justify-content:start;gap:4px;flex-wrap:wrap;border:1px solid var(--line);border-radius:26px;padding:4px;background:#fdfcf7}
 .analytics-period a{padding:7px 13px;border-radius:20px;color:var(--green);font-weight:650;font-size:.875rem;text-decoration:none;white-space:nowrap}
 .analytics-period a[aria-current]{background:var(--green);color:white}
-.analytics-metrics{margin:0 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.analytics-metrics{margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:14px}
+.analytics-counting-note{margin:0 0 18px;color:var(--muted);font-size:.875rem}
 .analytics-metrics>div,.analytics-panel{border:1px solid var(--line);border-radius:12px;background:#fffdf8;padding:22px;min-width:0}
 .analytics-metrics dt{font-size:.9rem;font-weight:650;color:var(--muted)}
 .analytics-metrics dd{font:clamp(2.6rem,5vw,4rem)/1 var(--serif);margin:9px 0 0;color:var(--green);overflow-wrap:anywhere}

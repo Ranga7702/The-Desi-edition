@@ -115,9 +115,9 @@ function analyticsCountriesPanel(countries, totalViews, visitsByCountry) {
     ? `${number(countries.reduce((total, row) => total + row.views, 0))} of ${number(totalViews)} page views had a country estimate.`
     : 'Country reporting is temporarily unavailable.';
   return `<section class="analytics-panel analytics-countries" aria-labelledby="countries-heading">
-    <h2 id="countries-heading">Visits by country</h2><p class="analytics-note">${summary}</p>
+    <h2 id="countries-heading">User visits by country</h2><p class="analytics-note">${summary}</p>
     ${rows ? `<table aria-labelledby="countries-heading"><thead><tr><th scope="col">Country</th>
-      <th scope="col">Page views</th><th scope="col">Visits</th></tr></thead><tbody>${rows}</tbody></table>
+      <th scope="col">Page views</th><th scope="col">User visits</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="analytics-note">A visit’s country is estimated from the connection used on its first page view.</p>`
       : countries ? '<p class="analytics-empty">Country data will appear here as new visits are recorded.</p>' : ''}
   </section>`;
@@ -181,12 +181,15 @@ async function serveAnalyticsDashboard(request, url, env) {
       if (day === today) visitsToday += visits;
       visitsByCountry.set(country_code, (visitsByCountry.get(country_code) ?? 0) + visits);
     }
-    const metrics = [['Visits',totalVisits],['Visits today',visitsToday],['Filtered page views',data.views]];
+    const metrics = [['User visits today',visitsToday]];
+    if (period > 1) metrics.push([`User visits in the last ${period} days`,totalVisits]);
+    metrics.push(['Filtered page views',data.views]);
     const historical = data.historical.views
       ? `<p class="analytics-note">Page views before bot filtering · ${data.historical.views.toLocaleString('en-US')}</p>`
       : '';
     const rows = data.pages.map(({path,views,label})=>`<tr><td><a href="${escapeHtml(path)}">${escapeHtml(label)}</a></td><td>${views.toLocaleString('en-US')}</td></tr>`).join('');
     content = `<dl class="analytics-metrics">${metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value.toLocaleString('en-US')}</dd></div>`).join('')}</dl>
+      <p class="analytics-counting-note">Each session counts as one user visit. A return after 30 minutes of inactivity counts as a new user visit. Filtered totals exclude recognizable bots and automated checks.</p>
       <div class="analytics-panels"><section class="analytics-panel"><h2>Daily filtered page views</h2>
       ${data.views ? `<ol class="analytics-chart" aria-label="Filtered page views by day"${chart.length>7?' data-compact':''}>${bars}</ol>` : '<p class="analytics-empty">No filtered visits recorded in this period yet.</p>'}</section>
       <section class="analytics-panel"><h2>Most viewed pages</h2>${rows ? `<table><thead><tr><th scope="col">Page</th><th scope="col">Views</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="analytics-empty">Pages will appear here after visits are recorded.</p>'}</section></div>
@@ -199,9 +202,9 @@ async function serveAnalyticsDashboard(request, url, env) {
     `<a href="/admin/analytics?days=${num}"${period===num?' aria-current="page"':''}>${label}</a>`).join('');
   const range = period===1 ? formatAnalyticsDate(today,'long') : `${formatAnalyticsDate(days[0])} – ${formatAnalyticsDate(today)}`;
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/analytics.css?v=brand-countries"></head>
+    <title>Site Analytics | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/analytics.css?v=user-visits"></head>
     <body class="analytics-admin"><header class="wrap analytics-mast"><a href="/" class="brand analytics-brand" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a><a href="/editorial">Editorial Desk</a></header>
     <main class="wrap analytics-main"><header class="analytics-heading"><div><h1>Site Analytics</h1><p>${range} · U.S. Eastern time</p></div><nav aria-label="Date range" class="analytics-period">${periods}</nav></header>
-    ${content}<p class="analytics-note">Visits group page views that share an anonymous ID. A visit starts after 30 minutes of inactivity. Filtered totals exclude recognizable bots and automated checks.</p>${await hourly}</main></body></html>`,
+    ${content}${await hourly}</main></body></html>`,
   {status,headers:analyticsPrivateHeaders});
 }
