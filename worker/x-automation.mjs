@@ -381,6 +381,18 @@ async function findPublishedStory(env, id) {
   return indexed ?? legacy?.find(article => article.status === 'published' && article.id === id);
 }
 
+const seedArticleMap = new Map([...editionStories, ...sampleStories, ...xHighlights].map(story => [story.id, story]));
+
+async function publishedArticleById(env, id) {
+  const seed = seedArticleMap.get(id);
+  if (seed) return json({ story: seed });
+  if (!articleId.test(id)) return automationError('Story unavailable.', 404);
+  const story = await findPublishedStory(env, id);
+  if (!story) return automationError('Story unavailable.', 404);
+  if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
+  return json({ story: publicUsStory(story) });
+}
+
 async function publishedAutomationStory(env, id) {
   const story = await findPublishedStory(env, id);
   if (!story) return automationError('Story unavailable.', 404);

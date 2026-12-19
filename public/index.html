@@ -1,15 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An English and Telugu news briefing for Indians in the United States."><title>The Desi Edition</title><link rel="stylesheet" href="/style.css?v=reader-time"><script defer src="/analytics.js?v=filtered-visits"></script><link rel="stylesheet" href="/notes.css?v=6"><script defer src="/notes.js?v=10"></script><script defer src="/reader-time.js?v=1"></script><script defer src="/app.js?v=reader-time"></script></head>
-<body><header class="mast wrap"><div class="utility"><span class="edition-stamp"><a id="demo-edition-link" href="/demo-edition" data-t="Demo Edition">Demo Edition</a><time id="edition-date" datetime="2026-12-01">December 1, 2026</time></span><div><button id="saved">♡ <span data-t="Saved">Saved</span></button><button id="edition" aria-haspopup="dialog">◎ <span id="metro">National</span></button></div></div><a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a><p class="tag" data-t="A daily read for Indians in America">A daily read for Indians in America</p><nav id="nav" aria-label="Sections"></nav></header>
-<main class="wrap" id="reader-main"><section class="brief" id="briefing" aria-labelledby="brief-title"><div><p class="eyebrow" data-t="THE DAILY BRIEFING">THE DAILY BRIEFING</p><h1 id="brief-title" data-t="The Morning Briefing">The Morning Briefing</h1><p data-t="Hear the stories in this edition in English or Telugu.">Hear the stories in this edition in English or Telugu.</p><div class="brief-actions"><button id="play" class="primary">▶ <span data-t="Play briefing">Play briefing</span></button><button id="prefs" class="outline" data-t="Personalize">Personalize</button></div><div id="player" hidden></div></div><div class="art" aria-hidden="true"><div class="orbit"></div><div class="wave" id="wave"></div></div></section>
-<section class="news" id="news"><div class="section-title"><h2 id="feed-title">Top Stories</h2><button id="language" aria-label="Switch language">English / తెలుగు</button></div><p id="location-coverage" class="location-coverage" hidden></p><div id="feed" class="feed"></div><div id="us-news-pages"></div></section>
-<section class="latest-news" id="latest-news" aria-labelledby="latest-title" hidden>
-  <div class="section-title"><h2 id="latest-title" data-t="Latest News">Latest News</h2></div>
-  <div id="latest-sections"></div>
-</section>
-<section class="story-archive" id="story-archive" aria-labelledby="archive-title" hidden>
-  <div class="section-title"><h2 id="archive-title" data-t="From the archive">From the archive</h2></div>
-  <div class="compact-feed" id="archive-feed"></div>
-</section></main>
-<footer class="wrap"><a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></footer>
-<dialog id="dialog"><div class="dialog-head"><button id="close" aria-label="Close">✕</button></div><div id="panel"></div></dialog></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="An English and Telugu news briefing for Indians in the United States."><title>The Desi Edition</title><link rel="stylesheet" href="/style.css?v=dev-release-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1"><script defer src="/analytics.js?v=filtered-visits"></script><link rel="stylesheet" href="/notes.css?v=dev-release-1"><script defer src="/auth.js?v=dev-release-1"></script><script defer src="/notes.js?v=dev-release-1"></script><script defer src="/reader-time.js?v=1"></script><script defer src="/app.js?v=dev-release-1"></script></head>
+<body class="x-app-body">
+  <header class="x-mobile-mast">
+    <div class="x-mobile-mast-row">
+      <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="34" height="30" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
+      <div class="x-mobile-mast-actions">
+        <button type="button" class="x-icon-pill" data-trigger="saved" aria-label="Saved">♡</button>
+        <button type="button" class="x-icon-pill" data-trigger="edition" aria-label="Choose news location">◎</button>
+        <span class="auth-slot" data-auth-slot></span>
+      </div>
+    </div>
+    <div class="x-mobile-edition">
+      <p class="tag x-mobile-tag" data-t="A daily read for Indians in America">A daily read for Indians in America</p>
+      <time id="mobile-edition-date" datetime="2026-12-01">December 1, 2026</time>
+    </div>
+  </header>
+
+  <div class="x-shell">
+    <aside class="x-left-rail" aria-label="Primary">
+      <div class="x-rail-top">
+        <a class="brand x-rail-brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="32" height="28" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
+        <nav id="rail-nav" class="x-rail-nav" aria-label="Quick sections"></nav>
+        <button type="button" class="x-rail-post-btn" data-trigger="play"><span data-t="Play briefing">Play briefing</span></button>
+      </div>
+      <div class="x-rail-account">
+        <span class="auth-slot" data-auth-slot></span>
+      </div>
+    </aside>
+
+    <main id="reader-main" class="x-center-feed">
+      <nav id="nav" aria-label="Sections"></nav>
+      <section class="news" id="news">
+        <div class="section-title">
+          <h2 id="feed-title">Top Stories</h2>
+          <button id="language" aria-label="Switch language">English / తెలుగు</button>
+        </div>
+        <p id="location-coverage" class="location-coverage" hidden></p>
+        <div id="feed" class="feed"></div>
+        <div id="us-news-pages"></div>
+      </section>
+      <section class="latest-news" id="latest-news" aria-labelledby="latest-title" hidden>
+        <div class="section-title"><h2 id="latest-title" data-t="Latest News">Latest News</h2></div>
+        <div id="latest-sections"></div>
+      </section>
+      <section class="x-story-page" id="story-view" hidden></section>
+    </main>
+
+    <aside class="x-right-rail" aria-label="Edition details and archive">
+      <div class="x-side-card x-utility-card">
+        <p class="tag x-side-tagline" data-t="A daily read for Indians in America">A daily read for Indians in America</p>
+        <div class="x-utility-row">
+          <span class="edition-stamp"><time id="edition-date" datetime="2026-12-01">December 1, 2026</time></span>
+        </div>
+        <div class="x-utility-buttons">
+          <button id="saved" type="button">♡ <span data-t="Saved">Saved</span></button>
+          <button id="edition" type="button" aria-haspopup="dialog">◎ <span id="metro">National</span></button>
+        </div>
+      </div>
+
+      <section class="brief x-side-card" id="briefing" aria-labelledby="brief-title">
+        <div class="x-brief-copy">
+          <p class="eyebrow" data-t="THE DAILY BRIEFING">THE DAILY BRIEFING</p>
+          <h1 id="brief-title" data-t="The Morning Briefing">The Morning Briefing</h1>
+          <p data-t="Hear the stories in this edition in English or Telugu.">Hear the stories in this edition in English or Telugu.</p>
+          <div class="brief-actions">
+            <button id="play" class="primary">▶ <span data-t="Play briefing">Play briefing</span></button>
+            <button id="prefs" class="outline" data-t="Personalize">Personalize</button>
+          </div>
+          <div id="player" hidden></div>
+        </div>
+        <div class="art" aria-hidden="true"><div class="orbit"></div><div class="wave" id="wave"></div></div>
+      </section>
+
+      <section class="x-side-card x-saved-panel" id="right-saved-panel" aria-labelledby="right-saved-title"></section>
+      <section class="x-side-card x-regional-panel" id="right-regional-panel" aria-labelledby="right-regional-title"></section>
+
+      <section class="story-archive x-side-card" id="story-archive" aria-labelledby="archive-title" hidden>
+        <div class="x-side-card-head"><h2 id="archive-title" data-t="From the archive">From the archive</h2></div>
+        <div class="compact-feed" id="archive-feed"></div>
+      </section>
+
+      <footer class="x-side-footer">
+        <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="30" height="27" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
+      </footer>
+    </aside>
+  </div>
+
+  <div id="reading-audio-dock" class="x-reading-audio-dock" hidden></div>
+  <dialog id="dialog"><div class="dialog-head"><button id="close" aria-label="Close">✕</button></div><div id="panel"></div></dialog>
+</body></html>

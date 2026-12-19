@@ -2,52 +2,228 @@ import { accountPage, assets, regionalPhotos, reviewBatch } from './generated-as
 
 const copy = {
   en: {
-    title: 'Sign in',
+    eyebrow: 'THE DESI EDITION',
+    title: 'Stay informed. Stay connected.',
+    lead: 'Your daily window into India and the world.',
+    subtitle: 'Sign in',
     account: 'Your account',
-    home: 'Back to the homepage',
+    accountLead: 'Manage your session and return to The Desi Edition.',
+    home: 'Back to homepage',
+    bird: 'Open Bird',
+    editorial: 'Editorial Desk',
     alternate: 'తెలుగు',
-    prompt: 'Sign in with your ChatGPT account to access The Desi Edition.',
-    signedIn: 'Signed in as',
-    signIn: 'Continue with ChatGPT',
+    signedIn: 'Signed in',
+    roleEditor: 'Editor',
+    roleReader: 'Reader',
     signOut: 'Sign out',
+    platformSignIn: 'Continue with ChatGPT',
+    or: 'or',
+    statusSignedOut: 'Account',
+    statusSignedIn: 'Active session',
+    termsPrefix: 'By continuing, you agree to our ',
+    termsLabel: 'Terms of Service',
+    termsAnd: ' and ',
+    privacyLabel: 'Privacy Policy',
+    termsSuffix: '.',
   },
   te: {
-    title: 'సైన్ ఇన్ చేయండి',
+    eyebrow: 'ది దేశీ ఎడిషన్',
+    title: 'సమాచారంతో ఉండండి. అనుసంధానమై ఉండండి.',
+    lead: 'భారతదేశం మరియు ప్రపంచానికి మీ రోజువారీ కిటికీ.',
+    subtitle: 'సైన్ ఇన్ చేయండి',
     account: 'మీ ఖాతా',
-    home: 'ముఖపుటకు తిరిగి వెళ్లండి',
+    accountLead: 'మీ సెషన్‌ను నిర్వహించి ది దేశీ ఎడిషన్‌కు తిరిగి వెళ్లండి.',
+    home: 'ముఖపుటకు వెళ్లండి',
+    bird: 'బర్డ్ తెరవండి',
+    editorial: 'ఎడిటోరియల్ డెస్క్',
     alternate: 'English',
-    prompt: 'ది దేశీ ఎడిషన్‌ను చూడటానికి మీ ChatGPT ఖాతాతో సైన్ ఇన్ చేయండి.',
-    signedIn: 'ఈ ఖాతాతో సైన్ ఇన్ చేశారు',
-    signIn: 'ChatGPTతో కొనసాగండి',
-    signOut: 'సైన్ అవుట్ చేయండి',
+    signedIn: 'సైన్ ఇన్ చేశారు',
+    roleEditor: 'ఎడిటర్',
+    roleReader: 'పాఠకుడు',
+    signOut: 'సైన్ అవుట్',
+    platformSignIn: 'ChatGPTతో కొనసాగండి',
+    or: 'లేదా',
+    statusSignedOut: 'ఖాతా',
+    statusSignedIn: 'యాక్టివ్ సెషన్',
+    termsPrefix: 'కొనసాగడం ద్వారా, మీరు మా ',
+    termsLabel: 'సేవా నిబంధనలు',
+    termsAnd: ' మరియు ',
+    privacyLabel: 'గోప్యతా విధానం',
+    termsSuffix: 'కు అంగీకరిస్తున్నారు.',
   },
 };
 
-const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const birdPagePath = /^\/(bird|notes)(\/|\/[a-f0-9-]{36})?$/;
 
-function renderAccount(request, url) {
+async function renderAccount(request, url, env) {
   const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
   const labels = copy[lang];
-  const signedIn = Boolean(request.headers.get('oai-authenticated-user-id'));
-  const email = request.headers.get('oai-authenticated-user-email');
-  const details = signedIn && email
-    ? `<p>${labels.signedIn}<strong class="account-name">${escapeHtml(email)}</strong></p>`
-    : signedIn ? '' : `<p>${labels.prompt}</p>`;
+  const session = await resolveAuthSession(request, env);
+  const returnTo = safeReturnTo(url.searchParams.get('next') ?? url.searchParams.get('return_to'));
+  const langParams = new URLSearchParams();
+  if (lang === 'en') langParams.set('lang', 'te');
+  if (returnTo) langParams.set('next', returnTo);
+  const langLink = '/login' + (langParams.size ? '?' + langParams : '');
+  const homeHref = lang === 'te' ? '/?lang=te' : '/';
+  const backHref = returnTo || homeHref;
+  const displayName = session.name || session.maskedPhone || session.maskedEmail || labels.account;
+  const initial = [...displayName.replace(/^@/, '')][0]?.toUpperCase() || 'D';
+  const subLabel = session.maskedPhone || session.maskedEmail || labels.signedIn;
+
+  const accountDetails = session.signedIn
+    ? `<div class="x-login-profile">
+        <div class="x-avatar-lg" aria-hidden="true">${escapeHtml(initial)}</div>
+        <div class="x-login-profile-copy">
+          <div class="x-login-name-row">
+            <strong class="account-name">${escapeHtml(displayName)}</strong>
+            <span class="x-role-badge">${escapeHtml(session.editor ? labels.roleEditor : labels.roleReader)}</span>
+          </div>
+          <p class="x-login-sub">${escapeHtml(subLabel)}</p>
+        </div>
+      </div>
+      <div class="x-login-actions">
+        <button type="button" class="x-pill x-pill-primary" data-open-signout>${escapeHtml(labels.signOut)}</button>
+        <div class="x-divider" role="separator"><span>${escapeHtml(labels.or)}</span></div>
+        <a class="x-pill x-pill-outline" href="${escapeHtml(returnTo || '/bird' + (lang === 'te' ? '?lang=te' : ''))}">${escapeHtml(labels.bird)}</a>
+        ${session.editor ? `<a class="x-pill x-pill-outline" href="/editorial">${escapeHtml(labels.editorial)}</a>` : ''}
+        <a class="x-pill x-pill-ghost" href="${escapeHtml(backHref)}">${escapeHtml(labels.home)}</a>
+      </div>`
+    : `<div id="x-login-mount" data-auth-login-form data-return-to="${escapeHtml(returnTo)}">
+        <a class="x-pill x-pill-outline" href="/signin-with-chatgpt?${new URLSearchParams({ return_to: backHref })}">${escapeHtml(labels.platformSignIn)}</a>
+      </div>`;
+
+  const langSuffix = lang === 'te' ? '?lang=te' : '';
+  const footerNote = session.signedIn
+    ? ''
+    : `<p class="x-login-legal">${escapeHtml(labels.termsPrefix)}<a href="/terms${langSuffix}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.termsLabel)}</a>${escapeHtml(labels.termsAnd)}<a href="/privacy${langSuffix}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.privacyLabel)}</a>${escapeHtml(labels.termsSuffix)}</p>`;
+
   const values = {
     LANG: lang,
-    TITLE: signedIn ? labels.account : labels.title,
+    PAGE_TITLE: session.signedIn ? labels.account : labels.subtitle,
+    EYEBROW: labels.eyebrow,
+    STATUS_BADGE: session.signedIn ? labels.statusSignedIn : labels.statusSignedOut,
+    TITLE: session.signedIn ? labels.account : labels.title,
+    LEAD: session.signedIn ? labels.accountLead : labels.lead,
     HOME: labels.home,
+    HOME_HREF: homeHref,
     OTHER_LANG: lang === 'en' ? 'te' : 'en',
     LANG_LABEL: labels.alternate,
-    LANG_LINK: lang === 'en' ? '/login?lang=te' : '/login',
-    DETAILS: details,
-    ACTION_HREF: signedIn ? '/signout-with-chatgpt' : '/signin-with-chatgpt',
-    ACTION_LABEL: signedIn ? labels.signOut : labels.signIn,
+    LANG_LINK: langLink,
+    BODY: accountDetails,
+    FOOTER: footerNote,
   };
-  return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key]);
+  return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key] ?? '');
+}
+
+const legalCopy = {
+  en: {
+    terms: {
+      title: 'Terms of Service',
+      lead: 'Guidelines for reading, signing in, and participating on The Desi Edition.',
+      sections: [
+        ['1. Using The Desi Edition', 'The Desi Edition provides curated news briefings and community discussions in English and Telugu. Articles are public. Posting and interacting on Bird require signing in.'],
+        ['2. Accounts & Community Conduct', 'You are responsible for keeping access to your mobile number secure and for activity from your signed-in session. Automated scraping, abusive posts, or attempts to bypass rate limits or security controls are prohibited.'],
+        ['3. Editorial Content & Availability', 'Stories summarize and cite public sources for informational purposes. Features and availability may be updated as the service evolves.'],
+      ],
+      otherLabel: 'Privacy Policy',
+      otherHref: '/privacy',
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      lead: 'How The Desi Edition handles phone verification, sessions, and reading privacy.',
+      sections: [
+        ['1. Phone OTP Verification', 'We verify your Indian (+91) mobile number using one-time passwords delivered through MSG91. Only your verified mobile number and display profile are stored in our database to maintain your session.'],
+        ['2. Session & Security Cookies', 'Signed-in sessions use essential HttpOnly and CSRF security cookies to protect account and Bird actions. These cookies are never used for third-party advertising.'],
+        ['3. Data Handling & Analytics', 'Aggregate readership analytics respect Global Privacy Control and Do Not Track signals. We never sell or rent your mobile number.'],
+      ],
+      otherLabel: 'Terms of Service',
+      otherHref: '/terms',
+    },
+    home: 'Back to homepage',
+    signIn: 'Sign in',
+    alternate: 'తెలుగు',
+  },
+  te: {
+    terms: {
+      title: 'సేవా నిబంధనలు',
+      lead: 'ది దేశీ ఎడిషన్‌లో చదవడం, సైన్ ఇన్ చేయడం మరియు పాల్గొనడానికి మార్గదర్శకాలు.',
+      sections: [
+        ['1. ది దేశీ ఎడిషన్ వినియోగం', 'ది దేశీ ఎడిషన్ ఆంగ్లం మరియు తెలుగులో వార్తా సారాంశాలు మరియు కమ్యూనిటీ చర్చలను అందిస్తుంది. కథనాలను అందరూ చదవవచ్చు. బర్డ్‌లో పోస్టులు చేయడానికి, స్పందించడానికి సైన్ ఇన్ చేయాలి.'],
+        ['2. ఖాతా మరియు ప్రవర్తన', 'మీ మొబైల్ నంబర్ భద్రతకు మరియు మీ సెషన్ ద్వారా జరిగే చర్యలకు మీరే బాధ్యులు. ఆటోమేటెడ్ స్క్రేపింగ్ లేదా భద్రతా పరిమితులను దాటే ప్రయత్నాలు నిషేధించబడ్డాయి.'],
+        ['3. కంటెంట్ మరియు సేవా మార్పులు', 'వార్తలు సమాచార ప్రయోజనాల కోసం పబ్లిక్ మూలాలను ఉదహరిస్తాయి. సేవ అభివృద్ధి చెందుతున్న కొద్దీ ఫీచర్లు మారవచ్చు.'],
+      ],
+      otherLabel: 'గోప్యతా విధానం',
+      otherHref: '/privacy?lang=te',
+    },
+    privacy: {
+      title: 'గోప్యతా విధానం',
+      lead: 'ఫోన్ ధృవీకరణ, సెషన్లు మరియు గోప్యతను ది దేశీ ఎడిషన్ ఎలా నిర్వహిస్తుందో వివరాలు.',
+      sections: [
+        ['1. ఫోన్ OTP ధృవీకరణ', 'MSG91 ద్వారా పంపే వన్-టైమ్ పాస్‌వర్డ్ సహాయంతో మీ భారతీయ (+91) మొబైల్ నంబర్‌ను ధృవీకరిస్తాము. మీ ఖాతాను నిర్వహించడానికి ధృవీకరించిన నంబర్ మాత్రమే నిల్వ చేయబడుతుంది.'],
+        ['2. సెషన్ మరియు భద్రతా కుకీలు', 'సైన్-ఇన్ చేసిన సెషన్ల కోసం అవసరమైన HttpOnly మరియు CSRF భద్రతా కుకీలను ఉపయోగిస్తాము. వీటిని మూడవ పక్ష ప్రకటనలకు ఉపయోగించము.'],
+        ['3. డేటా మరియు గోప్యత', 'పాఠకుల గణాంకాలు Do Not Track మరియు Global Privacy Control సంకేతాలను గౌరవిస్తాయి. మీ మొబైల్ నంబర్‌ను ఎప్పుడూ విక్రయించము లేదా పంచము.'],
+      ],
+      otherLabel: 'సేవా నిబంధనలు',
+      otherHref: '/terms?lang=te',
+    },
+    home: 'ముఖపుటకు వెళ్లండి',
+    signIn: 'సైన్ ఇన్',
+    alternate: 'English',
+  },
+};
+
+function renderLegalPage(kind, url) {
+  const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
+  const copyLang = legalCopy[lang];
+  const doc = copyLang[kind];
+  const homeHref = lang === 'te' ? '/?lang=te' : '/';
+  const loginHref = lang === 'te' ? '/login?lang=te' : '/login';
+  const langHref = `/${kind}${lang === 'en' ? '?lang=te' : ''}`;
+  const blocks = doc.sections.map(([heading, body]) =>
+    `<section class="legal-section"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${escapeHtml(doc.title)} | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css?v=dev-release-1">
+  <link rel="stylesheet" href="/auth.css?v=dev-release-1">
+</head>
+<body class="x-login-page">
+  <header class="mast wrap account-mast">
+    <div class="utility login-topbar">
+      <a class="login-brand" href="${homeHref}" aria-label="The Desi Edition">
+        <img src="/logo.svg" width="36" height="32" alt="">
+        <span class="login-brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
+      </a>
+      <div class="login-topbar-links">
+        <a class="login-top-link" href="${homeHref}">${escapeHtml(copyLang.home)}</a>
+        <a class="login-top-link" href="${loginHref}">${escapeHtml(copyLang.signIn)}</a>
+        <a class="login-lang-link" href="${langHref}" lang="${lang === 'en' ? 'te' : 'en'}">${escapeHtml(copyLang.alternate)}</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap account-main x-login-main">
+    <article class="x-login-card legal-card">
+      <div class="x-login-card-head">
+        <p class="eyebrow">${escapeHtml(copy[lang].eyebrow)}</p>
+        <span class="x-status-pill">${escapeHtml(copyLang[kind].title)}</span>
+      </div>
+      <h1>${escapeHtml(doc.title)}</h1>
+      <p class="x-login-lead">${escapeHtml(doc.lead)}</p>
+      <div class="legal-sections">${blocks}</div>
+      <div class="legal-footer-nav">
+        <a href="${doc.otherHref}">${escapeHtml(doc.otherLabel)}</a>
+        <a href="${loginHref}">${escapeHtml(copyLang.signIn)}</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>`;
 }
 
 function renderHomepageMasthead(body) {
@@ -59,8 +235,11 @@ function renderHomepageMasthead(body) {
 }
 
 export default {
-  fetch(request, env = {}) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/session' || url.pathname.startsWith('/api/auth/')) {
+      return handleAuthApi(request, url, env);
+    }
     if (url.pathname === '/api/notes') return notesApi(request, url, env);
     if (url.pathname === '/api/analytics/view') return recordAnalyticsView(request, url, env);
     if (url.pathname === '/admin/analytics' || url.pathname === '/admin/analytics/') return serveAnalyticsDashboard(request, url, env);
@@ -72,12 +251,22 @@ export default {
     if (url.pathname.startsWith('/api/published-stories/') && articleId.test(storyId) && request.method === 'GET') {
       return publishedAutomationStory(env, storyId);
     }
+    if (url.pathname.startsWith('/api/articles/') && request.method === 'GET') {
+      const requestedId = url.pathname.slice('/api/articles/'.length).replace(/\/$/, '');
+      if (!/^[a-z0-9-]+$/i.test(requestedId)) return automationError('Story unavailable.', 404);
+      return publishedArticleById(env, requestedId);
+    }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
     const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);
     const isEditorial = reviewPage || ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
     if (isEditorial) {
-      if (!signedIn(request)) return Response.redirect(new URL('/login', url), 302);
-      if (!isEditor(request, env)) return new Response('Editorial access is required.', { status: 403 });
+      const session = await resolveAuthSession(request, env);
+      if (!session.signedIn) {
+        const loginUrl = new URL('/login', url);
+        loginUrl.searchParams.set('return_to', url.pathname + url.search);
+        return Response.redirect(loginUrl, 302);
+      }
+      if (!session.editor) return new Response('Editorial access is required.', { status: 403 });
       url.pathname = reviewPage ? '/editorial-review.html' : '/editorial.html';
     }
 
@@ -100,7 +289,7 @@ export default {
       return renderRegionalNews(url, env, head);
     }
     if (url.pathname === '/login' || url.pathname === '/login/') {
-      return new Response(head ? null : renderAccount(request, url), {
+      return new Response(head ? null : await renderAccount(request, url, env), {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'private, no-store',
@@ -108,9 +297,31 @@ export default {
         },
       });
     }
+    if (url.pathname === '/terms' || url.pathname === '/terms/' || url.pathname === '/privacy' || url.pathname === '/privacy/') {
+      const kind = url.pathname.startsWith('/privacy') ? 'privacy' : 'terms';
+      return new Response(head ? null : renderLegalPage(kind, url), {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'private, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+
+    const articleMatch = url.pathname.match(/^\/article\/([a-z0-9-]+)\/?$/i);
+    if (articleMatch) {
+      const requestedId = articleMatch[1];
+      if (!seedArticleMap.has(requestedId)) {
+        const story = articleId.test(requestedId) ? await findPublishedStory(env, requestedId) : null;
+        if (!story) return new Response(head ? null : 'Story not found', { status: 404 });
+        if (isRegional(story) && validStoryBody(story.body)) {
+          return Response.redirect(new URL('/ap-ts/' + requestedId + url.search, url), 302);
+        }
+      }
+    }
 
     const isDemoEdition = url.pathname === '/demo-edition' || url.pathname === '/demo-edition/';
-    const isReader = url.pathname === '/' || url.pathname === '/index.html' || isDemoEdition;
+    const isReader = url.pathname === '/' || url.pathname === '/index.html' || isDemoEdition || Boolean(articleMatch);
     const asset = assets[isReader ? '/index.html' : url.pathname];
     if (!asset) return new Response(head ? null : 'Page not found', { status: 404 });
 
@@ -133,11 +344,7 @@ const json = (data, status = 200) => Response.json(data, {
   status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
 });
 
-const signedIn = request => Boolean(request.headers.get('oai-authenticated-user-id'));
-function isEditor(request, env) {
-  const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
-  return Boolean(signedIn(request) && email && email === env.DESI_EDITOR_EMAIL);
-}
+// Auth helpers are resolved via worker/auth.mjs (resolveAuthSession, isEditorRequest).
 const boundedText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
 function sourceLink(value) {
@@ -181,8 +388,9 @@ function validDraft(draft, sourceCount) {
 }
 
 async function handleEditorial(request, url, env) {
-  if (!signedIn(request)) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
-  if (!isEditor(request, env)) return json({ error: 'Editorial access is required.' }, 403);
+  const session = await resolveAuthSession(request, env);
+  if (!session.signedIn) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
+  if (!session.editor) return json({ error: 'Editorial access is required.' }, 403);
 
   const path = url.pathname.slice('/api/editorial/'.length);
   if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);

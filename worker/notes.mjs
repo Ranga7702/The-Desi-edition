@@ -128,6 +128,19 @@ async function readNotes(url, env, viewer) {
   }
 
   const db = env.DB;
+  if (!db) {
+    if (thread) return json({ error: 'missing' }, 404);
+    const stories = await notesStoryContexts(env, [story]);
+    if (story && !Object.hasOwn(stories, story)) return json({ error: 'missing' }, 404);
+    return json({
+      viewer: { signedIn: Boolean(viewer.user), name: null, moderator: viewer.moderator, draftKey: null },
+      story: story ? stories[story] : null,
+      thread: null,
+      notes: [],
+      reports: {},
+      next: null,
+    });
+  }
   const [feed, root, profile] = await Promise.all([
     db.prepare(`${select.sql} WHERE ${where} ORDER BY ${sort} LIMIT ? OFFSET ?`)
       .bind(...values, notesPageSize + 1, offset).all(),
@@ -356,15 +369,22 @@ async function updateNote(env, viewer, data) {
 }
 
 async function notesApi(request, url, env) {
-  if (!env.DB) return json({ error: 'storage' }, 503);
-  const viewer = { user: request.headers.get('oai-authenticated-user-id'), moderator: isEditor(request, env) };
+  const session = await resolveAuthSession(request, env);
+  const viewer = { user: session.userId, moderator: session.editor };
   try {
     if (request.method === 'GET') return await readNotes(url, env, viewer);
+    if (!env.DB) return json({ error: 'storage' }, 503);
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     if (!viewer.user) return json({ error: 'signin' }, 401);
     const origin = request.headers.get('Origin');
     if (request.headers.get('Sec-Fetch-Site') === 'cross-site' || origin !== url.origin || !isJsonRequest(request)) {
       return json({ error: 'forbidden' }, 403);
+    }
+    if (session.cookieSession) {
+      const csrfHeader = request.headers.get('X-CSRF-Token');
+      if (!csrfHeader || !constantTimeEqual(session.csrfToken, csrfHeader)) {
+        return json({ error: 'forbidden' }, 403);
+      }
     }
     let data;
     try {
@@ -422,7 +442,7 @@ async function serveNoteDocument(env, id, head) {
 
 function notesWidget(story, lang) {
   return `<section class="notes-widget notes-embedded" data-notes data-story="${escapeHtml(story)}">
-    <div class="notes-widget-heading"><h2>${lang === 'te' ? 'Birdలో ఈ కథనంపై చర్చ' : 'Discuss on Bird'}</h2>
+    <div class="notes-widget-heading"><h2>${lang === 'te' ? 'బర్డ్‌లో ఈ కథనంపై చర్చ' : 'Discuss on Bird'}</h2>
     <a href="/bird?story=${escapeHtml(story)}${lang === 'te' ? '&amp;lang=te' : ''}">${lang === 'te' ? 'చర్చ తెరవండి' : 'Open discussion'}</a></div>
     <div class="notes-mount"></div></section>`;
 }
@@ -436,14 +456,17 @@ function renderNotesPage(url, head) {
   const toggle = url.pathname + (alternate.size ? '?' + alternate : '');
   const id = url.pathname.split('/')[2] ?? '';
   if (id && !noteIdPattern.test(id)) return new Response(head ? null : 'Page not found', { status: 404 });
-  const title = 'Bird';
+  const title = telugu ? 'బర్డ్' : 'Bird';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | The Desi Edition</title>
-    <link rel="stylesheet" href="/style.css?v=brand-inline-edition"><link rel="stylesheet" href="/notes.css?v=6">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=10"></script></head>
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ${telugu ? 'ది దేశీ ఎడిషన్' : 'The Desi Edition'}</title>
+    <link rel="stylesheet" href="/style.css?v=dev-release-1"><link rel="stylesheet" href="/notes.css?v=dev-release-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/auth.js?v=dev-release-1"></script><script defer src="/notes.js?v=dev-release-1"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
-      <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>
+      <div class="notes-mast-actions">
+        <a class="notes-language" href="${escapeHtml(toggle)}" lang="${telugu ? 'en' : 'te'}">${telugu ? 'English' : 'తెలుగు'}</a>
+        <span class="auth-slot" data-auth-slot></span>
+      </div>
     </header>
     <main class="wrap notes-main" data-analytics-page="/bird">
       <section class="notes-widget notes-desk" data-notes data-thread="${id}">

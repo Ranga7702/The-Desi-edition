@@ -1,5 +1,5 @@
 const analyticsUuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-const analyticsPublicPath = /^(?:\/(?:#(?:[a-z0-9-]{1,100})|\?section=(?:us-immigration|indians-in-america))?|\/demo-edition(?:#[a-z0-9-]{1,100})?|\/ap-ts(?:\/x-[a-f0-9]{32}|\?state=(?:ap|ts))?|\/bird)$/;
+const analyticsPublicPath = /^(?:\/(?:#(?:[a-z0-9-]{1,100})|\?section=(?:us-immigration|indians-in-america))?|\/demo-edition(?:#[a-z0-9-]{1,100})?|\/ap-ts(?:\/x-[a-f0-9]{32}|\?state=(?:ap|ts))?|\/article\/[a-z0-9-]{1,100}|\/bird)$/;
 const analyticsVisitGap = 30 * 60 * 1000;
 const analyticsAutomatedAgent = /\b(?:[a-z0-9_-]*(?:bot|crawler|spider)|headlesschrome|lighthouse|google-inspectiontool|feedfetcher-google|facebookexternalhit|curl|wget|python-requests|python-urllib|go-http-client)\b/i;
 const analyticsAutomationSigner = /^"?(?:https:\/\/chatgpt\.com\/?|https:\/\/web-bot-auth\.cloudflare-browser-rendering-[\w-]+\.workers\.dev\/?)"?$/i;
@@ -27,7 +27,7 @@ function automatedAnalyticsRequest(request) {
 async function recordAnalyticsView(request, url, env) {
   if (request.method !== 'POST') return new Response(null, {status:405, headers:{Allow:'POST'}});
   if (request.headers.get('Origin') !== url.origin || !isJsonRequest(request)) return new Response(null, {status:403});
-  if (isEditor(request, env) || request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1'
+  if (await isEditorRequest(request, env) || request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1'
       || automatedAnalyticsRequest(request)) {
     return new Response(null, {status:204, headers:{'Cache-Control':'no-store'}});
   }
@@ -146,12 +146,13 @@ async function hourlyAnalyticsPanel(db) {
 
 async function serveAnalyticsDashboard(request, url, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
-  if (!signedIn(request)) {
-    const signIn = new URL('/signin-with-chatgpt',url);
-    signIn.searchParams.set('return_to',url.pathname+url.search);
-    return new Response(null,{status:302,headers:{...analyticsPrivateHeaders,Location:signIn.href}});
+  const session = await resolveAuthSession(request, env);
+  if (!session.signedIn) {
+    const signIn = new URL('/login', url);
+    signIn.searchParams.set('return_to', url.pathname + url.search);
+    return new Response(null, { status: 302, headers: { ...analyticsPrivateHeaders, Location: signIn.href } });
   }
-  if (!isEditor(request, env)) return new Response('Admin access is required.',{status:403,headers:analyticsPrivateHeaders});
+  if (!session.editor) return new Response('Admin access is required.', { status: 403, headers: analyticsPrivateHeaders });
   if (request.method === 'HEAD') return new Response(null,{headers:analyticsPrivateHeaders});
   const requestedPeriod = Number(url.searchParams.get('days'));
   const period = [1,7,30].includes(requestedPeriod) ? requestedPeriod : 7;

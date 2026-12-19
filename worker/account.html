@@ -4,31 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{{TITLE}} | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=brand-inline-edition">
+  <title>{{PAGE_TITLE}} | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css?v=dev-release-1">
+  <link rel="stylesheet" href="/auth.css?v=dev-release-1">
+  <script defer src="/auth.js?v=dev-release-1"></script>
 </head>
-<body>
+<body class="x-login-page">
   <header class="mast wrap account-mast">
-    <div class="utility">
-      <a href="/">{{HOME}}</a>
-      <a href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
-    </div>
-    <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
-  </header>
-  <main class="wrap account-main">
-    <div class="account-layout">
-      <div class="account-art" aria-hidden="true">
-        <div class="orbit"></div>
-        <div class="wave">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
+    <div class="utility login-topbar">
+      <a class="login-brand" href="{{HOME_HREF}}" aria-label="The Desi Edition">
+        <img src="/logo.svg" width="36" height="32" alt="">
+        <span class="login-brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
+      </a>
+      <div class="login-topbar-links">
+        <a class="login-top-link" href="{{HOME_HREF}}">{{HOME}}</a>
+        <a class="login-lang-link" href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
       </div>
-      <section class="account-content" aria-labelledby="account-title">
-        <h1 id="account-title">{{TITLE}}</h1>
-        {{DETAILS}}
-        <a class="primary account-action" href="{{ACTION_HREF}}" target="_top">{{ACTION_LABEL}}</a>
-      </section>
     </div>
+  </header>
+  <main class="wrap account-main x-login-main">
+    <section class="x-login-card" aria-labelledby="account-title">
+      <div class="x-login-card-head">
+        <p class="eyebrow">{{EYEBROW}}</p>
+        <span class="x-status-pill">{{STATUS_BADGE}}</span>
+      </div>
+      <h1 id="account-title">{{TITLE}}</h1>
+      <p class="x-login-lead">{{LEAD}}</p>
+      {{BODY}}
+      {{FOOTER}}
+    </section>
   </main>
 </body>
 </html>
