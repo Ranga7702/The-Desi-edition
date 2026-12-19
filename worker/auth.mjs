@@ -1,6 +1,9 @@
 const SESSION_COOKIE = '__Host-desi_session';
 const CSRF_COOKIE = '__Host-desi_csrf';
 const OAUTH_STATE_COOKIE = '__Host-desi_oauth_state';
+const MSG91_VERIFY_URL = 'https://control.msg91.com/api/v5/widget/verifyAccessToken';
+const DEFAULT_MSG91_WIDGET_ID = '366c736c7930383035363135';
+const DEFAULT_MSG91_TOKEN_AUTH = '519979TSeqWH3Z4K26b267b38P1';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT_MAX = 12;
@@ -46,8 +49,68 @@ function normalizePhone(value) {
   const compact = value.trim().replace(/[\s().-]/g, '');
   if (!compact) return null;
   if (/^\+[1-9]\d{7,14}$/.test(compact)) return compact;
+  if (/^91[6-9]\d{9}$/.test(compact)) return '+' + compact;
+  if (/^0[6-9]\d{9}$/.test(compact)) return '+91' + compact.slice(1);
   if (/^\d{10}$/.test(compact)) return '+1' + compact;
   return null;
+}
+
+function normalizeMsg91Phone(value) {
+  if (typeof value !== 'string') return null;
+  const compact = value.trim().replace(/[\s().-]/g, '');
+  if (!compact) return null;
+  if (/^\+91[6-9]\d{9}$/.test(compact)) return compact;
+  if (/^91[6-9]\d{9}$/.test(compact)) return '+' + compact;
+  if (/^0[6-9]\d{9}$/.test(compact)) return '+91' + compact.slice(1);
+  if (/^[6-9]\d{9}$/.test(compact)) return '+91' + compact;
+  return null;
+}
+
+function decodeVerifiedJwtClaims(token) {
+  if (typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
+function extractVerifiedMsg91Phone(verifyData, accessToken) {
+  const candidates = [
+    verifyData?.message,
+    verifyData?.mobile,
+    verifyData?.phone,
+    verifyData?.identifier,
+    verifyData?.message?.mobile,
+    verifyData?.message?.identifier,
+    verifyData?.data?.mobile,
+    verifyData?.data?.phone,
+    verifyData?.data?.identifier,
+  ];
+  for (const candidate of candidates) {
+    const normalized = normalizeMsg91Phone(candidate);
+    if (normalized) return normalized;
+  }
+  const claims = decodeVerifiedJwtClaims(accessToken);
+  if (claims && typeof claims === 'object') {
+    for (const key of ['mobile', 'phone_number', 'phone', 'identifier', 'sub']) {
+      const normalized = normalizeMsg91Phone(typeof claims[key] === 'string' ? claims[key] : '');
+      if (normalized) return normalized;
+    }
+  }
+  return null;
+}
+
+function sanitizeOptionalDisplayName(value) {
+  if (typeof value !== 'string') return '';
+  const clean = value.normalize('NFC').trim();
+  if (!clean || [...clean].length > 40 || (/@/.test(clean) && /\.[a-z]{2,}$/i.test(clean))) return '';
+  return clean;
 }
 
 function parseCookies(request) {
@@ -253,6 +316,9 @@ async function handleSessionGet(request, env) {
     maskedPhone: session.maskedPhone,
     editor: session.editor,
     googleConfigured: googleOAuthConfigured(env),
+    msg91Configured: Boolean(typeof env.MSG91_AUTHKEY === 'string' && env.MSG91_AUTHKEY.trim()),
+    msg91WidgetId: (typeof env.MSG91_WIDGET_ID === 'string' && env.MSG91_WIDGET_ID.trim()) || DEFAULT_MSG91_WIDGET_ID,
+    msg91TokenAuth: (typeof env.MSG91_TOKEN_AUTH === 'string' && env.MSG91_TOKEN_AUTH.trim()) || DEFAULT_MSG91_TOKEN_AUTH,
     csrfToken: csrf,
   }), { status: 200, headers });
 }
@@ -478,12 +544,114 @@ async function handleGoogleCallback(request, url, env) {
   return new Response(null, { status: 302, headers });
 }
 
+async function handleMsg91Verify(request, url, env) {
+  if (!sameOriginAuthPost(request, url) || !validPreAuthCsrf(request)) {
+    return json({ error: 'Invalid request origin or security token.' }, 403);
+  }
+  if (!env.DB) return json({ error: 'Account storage is unavailable in preview mode without a database binding.' }, 503);
+  const authkey = typeof env.MSG91_AUTHKEY === 'string' ? env.MSG91_AUTHKEY.trim() : '';
+  if (!authkey) return json({ error: 'Phone OTP verification is not configured on this server yet.' }, 503);
+
+  const clientIp = request.headers.get('CF-Connecting-IP') || 'local';
+  if (!await checkRateLimit(env.DB, 'msg91:' + clientIp)) {
+    return json({ error: 'Too many verification attempts. Wait 15 minutes and try again.' }, 429);
+  }
+
+  let data;
+  try {
+    data = await readSmallJson(request, 8192);
+  } catch {
+    return json({ error: 'Send a valid verification request.' }, 400);
+  }
+
+  const rawToken = typeof data?.accessToken === 'string'
+    ? data.accessToken
+    : typeof data?.['access-token'] === 'string'
+      ? data['access-token']
+      : '';
+  const accessToken = rawToken.trim();
+  if (!accessToken || accessToken.length < 16 || accessToken.length > 4096 || /\s/.test(accessToken)) {
+    return json({ error: 'Missing or invalid verification token.' }, 400);
+  }
+
+  let verifyRes;
+  let verifyData;
+  try {
+    verifyRes = await fetch(MSG91_VERIFY_URL, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        authkey,
+        'access-token': accessToken,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    verifyData = await verifyRes.json().catch(() => null);
+  } catch (error) {
+    console.warn('MSG91 token verification request failed:', error?.name ?? 'Error');
+    return json({ error: 'Could not verify your phone number right now. Try again.' }, 502);
+  }
+
+  if (!verifyRes.ok || verifyData?.type !== 'success' || verifyData?.hasError === true) {
+    console.warn('MSG91 token verification rejected with HTTP', verifyRes.status);
+    return json({ error: 'Phone verification failed or expired. Please try again.' }, 401);
+  }
+
+  const phone = extractVerifiedMsg91Phone(verifyData, accessToken);
+  if (!phone) {
+    console.warn('MSG91 token verification succeeded without a valid phone identifier.');
+    return json({ error: 'Could not verify a valid phone number from this OTP session.' }, 401);
+  }
+
+  let user = await env.DB.prepare('SELECT id, email, phone, display_name FROM auth_users WHERE phone = ?')
+    .bind(phone).first();
+
+  if (!user) {
+    const userId = crypto.randomUUID();
+    const displayName = sanitizeOptionalDisplayName(data?.name) || 'Reader';
+    const now = Date.now();
+    try {
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO auth_users (id, phone, display_name, created_at) VALUES (?, ?, ?, ?)')
+          .bind(userId, phone, displayName, now),
+        env.DB.prepare('INSERT OR IGNORE INTO note_profiles (user_id, display_name) VALUES (?, ?)').bind(userId, displayName),
+      ]);
+      user = { id: userId, email: null, phone, display_name: displayName };
+    } catch {
+      user = await env.DB.prepare('SELECT id, email, phone, display_name FROM auth_users WHERE phone = ?')
+        .bind(phone).first();
+      if (!user) return json({ error: 'Could not complete account creation. Try again.' }, 500);
+    }
+  }
+
+  const { rawToken: sessionToken, csrfToken } = await createSessionForUser(env.DB, user.id);
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  headers.append('Set-Cookie', cookieString(SESSION_COOKIE, sessionToken, { maxAge: SESSION_TTL_MS / 1000, httpOnly: true }));
+  headers.append('Set-Cookie', cookieString(CSRF_COOKIE, csrfToken, { maxAge: 86400, httpOnly: false }));
+  return new Response(JSON.stringify({
+    signedIn: true,
+    name: user.display_name,
+    maskedEmail: maskEmail(user.email) || null,
+    maskedPhone: maskPhone(user.phone) || null,
+    csrfToken,
+  }), { status: 200, headers });
+}
+
 async function handleAuthApi(request, url, env) {
   const path = url.pathname;
   if (path === '/api/session' && request.method === 'GET') return handleSessionGet(request, env);
   if (path === '/api/auth/signup' && request.method === 'POST') return handleSignup(request, url, env);
   if (path === '/api/auth/login' && request.method === 'POST') return handleLogin(request, url, env);
   if (path === '/api/auth/logout' && request.method === 'POST') return handleLogout(request, url, env);
+  if (path === '/api/auth/msg91/verify' && request.method === 'POST') return handleMsg91Verify(request, url, env);
   if (path === '/api/auth/google' && request.method === 'GET') return handleGoogleStart(url, env);
   if (path === '/api/auth/google/callback' && request.method === 'GET') return handleGoogleCallback(request, url, env);
   return json({ error: 'Not found' }, 404);

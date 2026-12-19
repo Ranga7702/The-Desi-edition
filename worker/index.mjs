@@ -3,41 +3,51 @@ import { accountPage, assets, regionalPhotos, reviewBatch } from './generated-as
 const copy = {
   en: {
     eyebrow: 'THE DESI EDITION',
-    title: 'Happening now.',
-    subtitle: 'Sign in to The Desi Edition.',
+    title: 'Stay informed. Stay connected.',
+    lead: 'Your daily window into India and the world.',
+    subtitle: 'Sign in with Phone OTP',
     account: 'Your account',
-    accountLead: 'Manage your session and jump back into the conversation.',
+    accountLead: 'Manage your session and return to The Desi Edition.',
     home: 'Back to homepage',
     bird: 'Open Bird',
     editorial: 'Editorial Desk',
     alternate: 'తెలుగు',
-    prompt: 'Sign in with Google, or use your phone number and password.',
     signedIn: 'Signed in',
     roleEditor: 'Editor',
     roleReader: 'Reader',
     signOut: 'Sign out',
     or: 'or',
-    statusSignedOut: 'Signed out',
+    statusSignedOut: 'India +91 · OTP',
     statusSignedIn: 'Active session',
+    termsPrefix: 'By continuing, you agree to our ',
+    termsLabel: 'Terms of Service',
+    termsAnd: ' and ',
+    privacyLabel: 'Privacy Policy',
+    termsSuffix: '.',
   },
   te: {
     eyebrow: 'ది దేశీ ఎడిషన్',
-    title: 'ఇప్పుడే జరుగుతోంది.',
-    subtitle: 'ది దేశీ ఎడిషన్‌లో సైన్ ఇన్ చేయండి.',
+    title: 'సమాచారంతో ఉండండి. అనుసంధానమై ఉండండి.',
+    lead: 'భారతదేశం మరియు ప్రపంచానికి మీ రోజువారీ కిటికీ.',
+    subtitle: 'ఫోన్ OTPతో సైన్ ఇన్ చేయండి',
     account: 'మీ ఖాతా',
-    accountLead: 'మీ సెషన్‌ను నిర్వహించి చర్చలోకి తిరిగి వెళ్లండి.',
+    accountLead: 'మీ సెషన్‌ను నిర్వహించి ది దేశీ ఎడిషన్‌కు తిరిగి వెళ్లండి.',
     home: 'ముఖపుటకు వెళ్లండి',
     bird: 'బర్డ్ తెరవండి',
     editorial: 'ఎడిటోరియల్ డెస్క్',
     alternate: 'English',
-    prompt: 'Googleతో కొనసాగండి, లేదా మీ ఫోన్ నంబర్ మరియు పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.',
     signedIn: 'సైన్ ఇన్ చేశారు',
     roleEditor: 'ఎడిటర్',
     roleReader: 'పాఠకుడు',
     signOut: 'సైన్ అవుట్',
     or: 'లేదా',
-    statusSignedOut: 'సైన్ అవుట్‌లో ఉన్నారు',
+    statusSignedOut: 'భారత్ +91 · OTP',
     statusSignedIn: 'యాక్టివ్ సెషన్',
+    termsPrefix: 'కొనసాగడం ద్వారా, మీరు మా ',
+    termsLabel: 'సేవా నిబంధనలు',
+    termsAnd: ' మరియు ',
+    privacyLabel: 'గోప్యతా విధానం',
+    termsSuffix: 'కు అంగీకరిస్తున్నారు.',
   },
 };
 
@@ -55,10 +65,11 @@ async function renderAccount(request, url, env) {
   if (lang === 'en') langParams.set('lang', 'te');
   if (returnTo) langParams.set('next', returnTo);
   const langLink = '/login' + (langParams.size ? '?' + langParams : '');
-  const backHref = returnTo || (lang === 'te' ? '/?lang=te' : '/');
-  const displayName = session.name || session.maskedEmail || session.maskedPhone || labels.account;
+  const homeHref = lang === 'te' ? '/?lang=te' : '/';
+  const backHref = returnTo || homeHref;
+  const displayName = session.name || session.maskedPhone || session.maskedEmail || labels.account;
   const initial = [...displayName.replace(/^@/, '')][0]?.toUpperCase() || 'D';
-  const subLabel = session.maskedEmail || session.maskedPhone || labels.signedIn;
+  const subLabel = session.maskedPhone || session.maskedEmail || labels.signedIn;
 
   const accountDetails = session.signedIn
     ? `<div class="x-login-profile">
@@ -78,11 +89,14 @@ async function renderAccount(request, url, env) {
         ${session.editor ? `<a class="x-pill x-pill-outline" href="/editorial">${escapeHtml(labels.editorial)}</a>` : ''}
         <a class="x-pill x-pill-ghost" href="${escapeHtml(backHref)}">${escapeHtml(labels.home)}</a>
       </div>`
-    : `<p class="x-login-subtitle">${escapeHtml(labels.subtitle)}</p>
-      <p class="x-login-copy">${escapeHtml(labels.prompt)}</p>
-      <div id="x-login-mount" data-auth-login-form data-return-to="${escapeHtml(returnTo)}">
-        <noscript><p class="x-login-copy">Enable JavaScript to sign in with Google or your phone number.</p></noscript>
+    : `<div id="x-login-mount" data-auth-login-form data-return-to="${escapeHtml(returnTo)}">
+        <noscript><p class="x-login-copy">Enable JavaScript to sign in with your +91 mobile number and OTP.</p></noscript>
       </div>`;
+
+  const langSuffix = lang === 'te' ? '?lang=te' : '';
+  const footerNote = session.signedIn
+    ? ''
+    : `<p class="x-login-legal">${escapeHtml(labels.termsPrefix)}<a href="/terms${langSuffix}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.termsLabel)}</a>${escapeHtml(labels.termsAnd)}<a href="/privacy${langSuffix}" target="_blank" rel="noopener noreferrer">${escapeHtml(labels.privacyLabel)}</a>${escapeHtml(labels.termsSuffix)}</p>`;
 
   const values = {
     LANG: lang,
@@ -90,14 +104,124 @@ async function renderAccount(request, url, env) {
     EYEBROW: labels.eyebrow,
     STATUS_BADGE: session.signedIn ? labels.statusSignedIn : labels.statusSignedOut,
     TITLE: session.signedIn ? labels.account : labels.title,
-    LEAD: session.signedIn ? labels.accountLead : '',
+    LEAD: session.signedIn ? labels.accountLead : labels.lead,
     HOME: labels.home,
+    HOME_HREF: homeHref,
     OTHER_LANG: lang === 'en' ? 'te' : 'en',
     LANG_LABEL: labels.alternate,
     LANG_LINK: langLink,
     BODY: accountDetails,
+    FOOTER: footerNote,
   };
   return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key] ?? '');
+}
+
+const legalCopy = {
+  en: {
+    terms: {
+      title: 'Terms of Service',
+      lead: 'Guidelines for reading, signing in, and participating on The Desi Edition.',
+      sections: [
+        ['1. Using The Desi Edition', 'The Desi Edition provides curated news briefings and community discussions in English and Telugu. Full article reading and Bird community participation require signing in with a verified Indian (+91) mobile number via OTP.'],
+        ['2. Accounts & Community Conduct', 'You are responsible for keeping access to your mobile number secure and for activity from your signed-in session. Automated scraping, abusive posts, or attempts to bypass rate limits or security controls are prohibited.'],
+        ['3. Editorial Content & Availability', 'Stories summarize and cite public sources for informational purposes. Features and availability may be updated as the service evolves.'],
+      ],
+      otherLabel: 'Privacy Policy',
+      otherHref: '/privacy',
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      lead: 'How The Desi Edition handles phone verification, sessions, and reading privacy.',
+      sections: [
+        ['1. Phone OTP Verification', 'We verify your Indian (+91) mobile number using one-time passwords delivered through MSG91. Only your verified mobile number and display profile are stored in our database to maintain your session.'],
+        ['2. Session & Security Cookies', 'Signed-in sessions use essential HttpOnly and CSRF security cookies so articles and Bird actions stay protected. These cookies are never used for third-party advertising.'],
+        ['3. Data Handling & Analytics', 'Aggregate readership analytics respect Global Privacy Control and Do Not Track signals. We never sell or rent your mobile number.'],
+      ],
+      otherLabel: 'Terms of Service',
+      otherHref: '/terms',
+    },
+    home: 'Back to homepage',
+    signIn: 'Sign in',
+    alternate: 'తెలుగు',
+  },
+  te: {
+    terms: {
+      title: 'సేవా నిబంధనలు',
+      lead: 'ది దేశీ ఎడిషన్‌లో చదవడం, సైన్ ఇన్ చేయడం మరియు పాల్గొనడానికి మార్గదర్శకాలు.',
+      sections: [
+        ['1. ది దేశీ ఎడిషన్ వినియోగం', 'ది దేశీ ఎడిషన్ ఆంగ్లం మరియు తెలుగులో వార్తా సారాంశాలు మరియు కమ్యూనిటీ చర్చలను అందిస్తుంది. పూర్తి కథనాలను చదవడానికి మరియు బర్డ్‌లో పాల్గొనడానికి ధృవీకరించిన భారతీయ (+91) మొబైల్ నంబర్ OTP సైన్ ఇన్ అవసరం.'],
+        ['2. ఖాతా మరియు ప్రవర్తన', 'మీ మొబైల్ నంబర్ భద్రతకు మరియు మీ సెషన్ ద్వారా జరిగే చర్యలకు మీరే బాధ్యులు. ఆటోమేటెడ్ స్క్రేపింగ్ లేదా భద్రతా పరిమితులను దాటే ప్రయత్నాలు నిషేధించబడ్డాయి.'],
+        ['3. కంటెంట్ మరియు సేవా మార్పులు', 'వార్తలు సమాచార ప్రయోజనాల కోసం పబ్లిక్ మూలాలను ఉదహరిస్తాయి. సేవ అభివృద్ధి చెందుతున్న కొద్దీ ఫీచర్లు మారవచ్చు.'],
+      ],
+      otherLabel: 'గోప్యతా విధానం',
+      otherHref: '/privacy?lang=te',
+    },
+    privacy: {
+      title: 'గోప్యతా విధానం',
+      lead: 'ఫోన్ ధృవీకరణ, సెషన్లు మరియు గోప్యతను ది దేశీ ఎడిషన్ ఎలా నిర్వహిస్తుందో వివరాలు.',
+      sections: [
+        ['1. ఫోన్ OTP ధృవీకరణ', 'MSG91 ద్వారా పంపే వన్-టైమ్ పాస్‌వర్డ్ సహాయంతో మీ భారతీయ (+91) మొబైల్ నంబర్‌ను ధృవీకరిస్తాము. మీ ఖాతాను నిర్వహించడానికి ధృవీకరించిన నంబర్ మాత్రమే నిల్వ చేయబడుతుంది.'],
+        ['2. సెషన్ మరియు భద్రతా కుకీలు', 'సైన్-ఇన్ చేసిన సెషన్ల కోసం అవసరమైన HttpOnly మరియు CSRF భద్రతా కుకీలను ఉపయోగిస్తాము. వీటిని మూడవ పక్ష ప్రకటనలకు ఉపయోగించము.'],
+        ['3. డేటా మరియు గోప్యత', 'పాఠకుల గణాంకాలు Do Not Track మరియు Global Privacy Control సంకేతాలను గౌరవిస్తాయి. మీ మొబైల్ నంబర్‌ను ఎప్పుడూ విక్రయించము లేదా పంచము.'],
+      ],
+      otherLabel: 'సేవా నిబంధనలు',
+      otherHref: '/terms?lang=te',
+    },
+    home: 'ముఖపుటకు వెళ్లండి',
+    signIn: 'సైన్ ఇన్',
+    alternate: 'English',
+  },
+};
+
+function renderLegalPage(kind, url) {
+  const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
+  const copyLang = legalCopy[lang];
+  const doc = copyLang[kind];
+  const homeHref = lang === 'te' ? '/?lang=te' : '/';
+  const loginHref = lang === 'te' ? '/login?lang=te' : '/login';
+  const langHref = `/${kind}${lang === 'en' ? '?lang=te' : ''}`;
+  const blocks = doc.sections.map(([heading, body]) =>
+    `<section class="legal-section"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(body)}</p></section>`).join('');
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${escapeHtml(doc.title)} | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css?v=x17">
+  <link rel="stylesheet" href="/auth.css?v=10">
+</head>
+<body class="x-login-page">
+  <header class="mast wrap account-mast">
+    <div class="utility login-topbar">
+      <a class="login-brand" href="${homeHref}" aria-label="The Desi Edition">
+        <img src="/logo.svg" width="36" height="32" alt="">
+        <span class="login-brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
+      </a>
+      <div class="login-topbar-links">
+        <a class="login-top-link" href="${homeHref}">${escapeHtml(copyLang.home)}</a>
+        <a class="login-top-link" href="${loginHref}">${escapeHtml(copyLang.signIn)}</a>
+        <a class="login-lang-link" href="${langHref}" lang="${lang === 'en' ? 'te' : 'en'}">${escapeHtml(copyLang.alternate)}</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap account-main x-login-main">
+    <article class="x-login-card legal-card">
+      <div class="x-login-card-head">
+        <p class="eyebrow">${escapeHtml(copy[lang].eyebrow)}</p>
+        <span class="x-status-pill">${escapeHtml(copyLang[kind].title)}</span>
+      </div>
+      <h1>${escapeHtml(doc.title)}</h1>
+      <p class="x-login-lead">${escapeHtml(doc.lead)}</p>
+      <div class="legal-sections">${blocks}</div>
+      <div class="legal-footer-nav">
+        <a href="${doc.otherHref}">${escapeHtml(doc.otherLabel)}</a>
+        <a href="${loginHref}">${escapeHtml(copyLang.signIn)}</a>
+      </div>
+    </article>
+  </main>
+</body>
+</html>`;
 }
 
 function renderHomepageMasthead(body) {
@@ -166,6 +290,16 @@ export default {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'private, no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+    if (url.pathname === '/terms' || url.pathname === '/terms/' || url.pathname === '/privacy' || url.pathname === '/privacy/') {
+      const kind = url.pathname.startsWith('/privacy') ? 'privacy' : 'terms';
+      return new Response(head ? null : renderLegalPage(kind, url), {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'private, max-age=300',
           'X-Content-Type-Options': 'nosniff',
         },
       });

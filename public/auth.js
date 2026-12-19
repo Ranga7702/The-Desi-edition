@@ -2,26 +2,48 @@
   const copy = {
     en: {
       signIn: 'Sign in',
-      signUp: 'Sign up',
-      createAccount: 'Create account',
-      signInHeading: 'Sign in to The Desi Edition',
-      createHeading: 'Create your account',
-      signInBody: 'Post on Bird, reply to stories, and bookmark updates.',
-      continueGoogle: 'Continue with Google',
-      googleNotConfigured: 'Google sign-in is not configured on this server yet. Use your phone number and password below.',
-      or: 'or',
-      nameLabel: 'Display name',
-      namePlaceholder: 'Your public name',
-      phoneLabel: 'Phone number',
-      phonePlaceholder: '+1 555 234 5678',
-      passwordLabel: 'Password',
-      passwordHint: 'At least 8 characters',
-      showPassword: 'Show',
-      hidePassword: 'Hide',
-      noAccountPrompt: 'Don’t have an account?',
-      haveAccountPrompt: 'Have an account already?',
-      signingIn: 'Signing in…',
-      creatingAccount: 'Creating account…',
+      signInHeading: 'Stay informed. Stay connected.',
+      signInBody: 'Your daily window into India and the world.',
+      verifyPhoneHeading: 'Verify your mobile number',
+      verifyOtpHeading: 'Enter verification code',
+      phoneLabel: 'Indian mobile number',
+      phoneHint: '10 digits',
+      phonePlaceholder: '98765 43210',
+      phoneNote: "We'll send a one-time password to your mobile number.",
+      countryAria: 'Country India +91',
+      continueOtp: 'Continue with OTP',
+      sendingOtp: 'Sending OTP…',
+      sendingOtpStatus: 'Sending verification code to',
+      otpLabel: 'One-time password',
+      otpDigitAria: 'OTP digit',
+      otpInstructionsPrefix: 'Enter the',
+      otpInstructionsSuffix: '-digit code sent to your mobile number.',
+      verifyOtpBtn: 'Verify OTP',
+      verifyingOtp: 'Verifying OTP…',
+      verifyingOtpStatus: 'Verifying code with our server…',
+      resendIn: 'Resend OTP in',
+      secondsShort: 's',
+      resendOtp: 'Resend OTP',
+      resendingOtp: 'Resending…',
+      resendSent: 'A new OTP has been sent to your mobile number.',
+      resendExhausted: 'Maximum resend attempts reached for this request. Please change number or try again shortly.',
+      changeNumber: 'Change mobile number',
+      authSuccessStatus: 'Verified! Redirecting…',
+      otpRequired: 'Enter your 10-digit Indian mobile number to continue.',
+      otpInvalidPhone: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.',
+      otpIncomplete: 'Enter the full verification code to continue.',
+      captchaRequired: 'Please complete the security check before requesting an OTP.',
+      otpSdkFailed: 'Could not load the OTP verification service. Check your connection and try again.',
+      otpExpired: 'Your OTP has expired. Click Resend OTP to request a new code.',
+      otpInvalidCode: 'The OTP entered was invalid. Please check the code and try again.',
+      otpRateLimited: 'Please wait for the resend cooldown before requesting another OTP.',
+      otpNetworkError: 'Network error while verifying OTP. Check your connection and try again.',
+      otpExpiredOrFailed: 'OTP verification did not complete. Please try again or request a new code.',
+      termsPrefix: 'By continuing, you agree to our ',
+      termsLabel: 'Terms of Service',
+      termsAnd: ' and ',
+      privacyLabel: 'Privacy Policy',
+      termsSuffix: '.',
       signingOut: 'Signing out…',
       authUnavailable: 'Could not reach the authentication service. Try again.',
       account: 'Your account',
@@ -29,7 +51,7 @@
       editorial: 'Editorial Desk',
       signOut: 'Sign out',
       signOutHeading: 'Sign out of The Desi Edition?',
-      signOutBody: 'You can always sign back in at any time. Your saved stories on this device will stay here.',
+      signOutBody: 'You can always sign back in with your +91 mobile number at any time. Saved stories on this device stay here.',
       cancel: 'Cancel',
       close: 'Close',
       accountMenu: 'Account menu',
@@ -38,26 +60,48 @@
     },
     te: {
       signIn: 'సైన్ ఇన్',
-      signUp: 'సైన్ అప్',
-      createAccount: 'ఖాతా తెరవండి',
-      signInHeading: 'ది దేశీ ఎడిషన్‌లో సైన్ ఇన్ చేయండి',
-      createHeading: 'మీ ఖాతాను సృష్టించండి',
-      signInBody: 'బర్డ్‌లో పోస్ట్ చేయడానికి, వార్తలపై స్పందించడానికి, పోస్ట్‌లను బుక్‌మార్క్ చేయడానికి సైన్ ఇన్ చేయండి.',
-      continueGoogle: 'Googleతో కొనసాగండి',
-      googleNotConfigured: 'ఈ సర్వర్‌లో Google సైన్ ఇన్ ఇంకా సెట్ చేయలేదు. క్రింద ఉన్న ఫోన్ నంబర్ మరియు పాస్‌వర్డ్‌తో కొనసాగండి.',
-      or: 'లేదా',
-      nameLabel: 'ప్రదర్శన పేరు',
-      namePlaceholder: 'అందరికీ కనిపించే మీ పేరు',
-      phoneLabel: 'ఫోన్ నంబర్',
-      phonePlaceholder: '+1 555 234 5678',
-      passwordLabel: 'పాస్‌వర్డ్',
-      passwordHint: 'కనీసం 8 అక్షరాలు',
-      showPassword: 'చూపించు',
-      hidePassword: 'దాచు',
-      noAccountPrompt: 'ఖాతా లేదా?',
-      haveAccountPrompt: 'ఇప్పటికే ఖాతా ఉందా?',
-      signingIn: 'సైన్ ఇన్ చేస్తున్నాం…',
-      creatingAccount: 'ఖాతా సృష్టిస్తున్నాం…',
+      signInHeading: 'సమాచారంతో ఉండండి. అనుసంధానమై ఉండండి.',
+      signInBody: 'భారతదేశం మరియు ప్రపంచానికి మీ రోజువారీ కిటికీ.',
+      verifyPhoneHeading: 'మీ మొబైల్ నంబర్‌ను ధృవీకరించండి',
+      verifyOtpHeading: 'ధృవీకరణ కోడ్‌ను నమోదు చేయండి',
+      phoneLabel: 'భారతీయ మొబైల్ నంబర్',
+      phoneHint: '10 అంకెలు',
+      phonePlaceholder: '98765 43210',
+      phoneNote: 'మేము మీ మొబైల్ నంబర్‌కు వన్-టైమ్ పాస్‌వర్డ్ పంపుతాము.',
+      countryAria: 'దేశం భారత్ +91',
+      continueOtp: 'OTPతో కొనసాగండి',
+      sendingOtp: 'OTP పంపుతున్నాం…',
+      sendingOtpStatus: 'ఈ నంబర్‌కు ధృవీకరణ కోడ్ పంపుతున్నాం:',
+      otpLabel: 'వన్-టైమ్ పాస్‌వర్డ్',
+      otpDigitAria: 'OTP అంకె',
+      otpInstructionsPrefix: 'మీ మొబైల్ నంబర్‌కు పంపిన',
+      otpInstructionsSuffix: ' అంకెల కోడ్‌ను నమోదు చేయండి.',
+      verifyOtpBtn: 'OTP ధృవీకరించండి',
+      verifyingOtp: 'OTP ధృవీకరిస్తున్నాం…',
+      verifyingOtpStatus: 'సర్వర్‌తో మీ కోడ్‌ను ధృవీకరిస్తున్నాం…',
+      resendIn: 'మళ్లీ పంపడానికి',
+      secondsShort: 'సె',
+      resendOtp: 'OTP మళ్లీ పంపండి',
+      resendingOtp: 'మళ్లీ పంపుతున్నాం…',
+      resendSent: 'మీ మొబైల్ నంబర్‌కు కొత్త OTP పంపబడింది.',
+      resendExhausted: 'ఈ అభ్యర్థనకు గరిష్ట మళ్లీ పంపే ప్రయత్నాలు పూర్తయ్యాయి. దయచేసి కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.',
+      changeNumber: 'మొబైల్ నంబర్ మార్చండి',
+      authSuccessStatus: 'ధృవీకరించబడింది! దారి మళ్లిస్తున్నాం…',
+      otpRequired: 'కొనసాగడానికి మీ 10 అంకెల భారతీయ మొబైల్ నంబర్‌ను నమోదు చేయండి.',
+      otpInvalidPhone: '6, 7, 8, లేదా 9తో ప్రారంభమయ్యే సరైన 10 అంకెల భారతీయ మొబైల్ నంబర్‌ను నమోదు చేయండి.',
+      otpIncomplete: 'కొనసాగడానికి పూర్తి ధృవీకరణ కోడ్‌ను నమోదు చేయండి.',
+      captchaRequired: 'OTP కోరడానికి ముందు దయచేసి భద్రతా తనిఖీని పూర్తి చేయండి.',
+      otpSdkFailed: 'OTP ధృవీకరణ సేవను లోడ్ చేయలేకపోయాం. మీ ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.',
+      otpExpired: 'మీ OTP గడువు ముగిసింది. కొత్త కోడ్ కోసం OTP మళ్లీ పంపండిపై క్లిక్ చేయండి.',
+      otpInvalidCode: 'నమోదు చేసిన OTP సరైనది కాదు. కోడ్‌ను సరిచూసి మళ్లీ ప్రయత్నించండి.',
+      otpRateLimited: 'మరో OTP కోసం అభ్యర్థించే ముందు దయచేసి కొద్దిసేపు వేచి ఉండండి.',
+      otpNetworkError: 'OTP ధృవీకరించేటప్పుడు నెట్‌వర్క్ లోపం ఏర్పడింది. మళ్లీ ప్రయత్నించండి.',
+      otpExpiredOrFailed: 'OTP ధృవీకరణ పూర్తికాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి లేదా కొత్త కోడ్ కోరండి.',
+      termsPrefix: 'కొనసాగడం ద్వారా, మీరు మా ',
+      termsLabel: 'సేవా నిబంధనలు',
+      termsAnd: ' మరియు ',
+      privacyLabel: 'గోప్యతా విధానం',
+      termsSuffix: 'కు అంగీకరిస్తున్నారు.',
       signingOut: 'సైన్ అవుట్ చేస్తున్నాం…',
       authUnavailable: 'ప్రస్తుతం సైన్ ఇన్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.',
       account: 'మీ ఖాతా',
@@ -65,7 +109,7 @@
       editorial: 'ఎడిటోరియల్ డెస్క్',
       signOut: 'సైన్ అవుట్',
       signOutHeading: 'ది దేశీ ఎడిషన్ నుంచి సైన్ అవుట్ చేయాలా?',
-      signOutBody: 'మీరు ఎప్పుడైనా తిరిగి సైన్ ఇన్ చేయవచ్చు. ఈ పరికరంలో సేవ్ చేసిన కథనాలు అలాగే ఉంటాయి.',
+      signOutBody: 'మీరు ఎప్పుడైనా మీ +91 మొబైల్ నంబర్‌తో తిరిగి సైన్ ఇన్ చేయవచ్చు. ఈ పరికరంలో సేవ్ చేసిన కథనాలు అలాగే ఉంటాయి.',
       cancel: 'రద్దు చేయండి',
       close: 'మూసివేయండి',
       accountMenu: 'ఖాతా మెనూ',
@@ -74,22 +118,59 @@
     },
   };
 
+  const MSG91_PRIMARY_SDK = 'https://verify.msg91.com/otp-provider.js';
+  const MSG91_FALLBACK_SDK = 'https://verify.phone91.com/otp-provider.js';
+  const DEFAULT_MSG91_WIDGET_ID = '366c736c7930383035363135';
+  const DEFAULT_MSG91_TOKEN_AUTH = '519979TSeqWH3Z4K26b267b38P1';
+
   let session = {
     signedIn: false,
     name: null,
     maskedEmail: null,
     maskedPhone: null,
     editor: false,
-    googleConfigured: false,
+    msg91Configured: false,
+    msg91WidgetId: DEFAULT_MSG91_WIDGET_ID,
+    msg91TokenAuth: DEFAULT_MSG91_TOKEN_AUTH,
     csrfToken: null,
   };
   let loaded = false;
   let sessionPromise = null;
   let menuSequence = 0;
   let widgetSequence = 0;
+  let msg91SdkPromise = null;
+  const msg91State = {
+    initialized: false,
+    initializingPromise: null,
+    captchaRenderId: null,
+    busy: false,
+  };
 
   const getLang = () => (document.documentElement.lang === 'te' ? 'te' : 'en');
-  const t = key => copy[getLang()][key] ?? copy.en[key] ?? key;
+  const t = key => copy[getLang()][key] ?? copy.en[key] ?? '';
+
+  function cleanMessage(value, fallback = '') {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed && trimmed.toLowerCase() !== 'null' && trimmed.toLowerCase() !== 'undefined') {
+        return trimmed;
+      }
+    }
+    return fallback;
+  }
+
+  function mapMsg91Error(error, defaultKey = 'otpExpiredOrFailed') {
+    const rawMsg = cleanMessage(
+      typeof error === 'string'
+        ? error
+        : error?.message ?? error?.data?.message ?? error?.apiResponse?.message,
+    );
+    if (/expir/i.test(rawMsg)) return t('otpExpired');
+    if (/limit|many|retry|cooldown|wait|blocked|attempt|exhaust/i.test(rawMsg)) return t('otpRateLimited');
+    if (/network|fetch|timeout|offline|abort/i.test(rawMsg)) return t('otpNetworkError');
+    if (/invalid|wrong|incorrect|mismatch|otp/i.test(rawMsg)) return t('otpInvalidCode');
+    return t(defaultKey);
+  }
 
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
@@ -109,15 +190,172 @@
     return el('img', { src: '/logo.svg', alt: '', className, width: 34, height: 30 });
   }
 
-  function googleIcon() {
-    const svgText = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">'
-      + '<path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>'
-      + '<path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3a7.2 7.2 0 0 1-10.7-3.8H1.4v3.1A12 12 0 0 0 12 24Z"/>'
-      + '<path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1Z"/>'
-      + '<path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A11.9 11.9 0 0 0 1.4 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z"/>'
+  function shieldCheckIcon() {
+    const svgText = '<svg class="x-shield-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+      + '<path d="m9 12 2 2 4-4"/>'
       + '</svg>';
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
     return doc.documentElement;
+  }
+
+  function cleanIndianDigits(raw) {
+    if (typeof raw !== 'string') return '';
+    let digits = raw.replace(/\D/g, '');
+    if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+    else if (digits.length > 10 && digits.startsWith('0')) digits = digits.slice(1);
+    return digits.slice(0, 10);
+  }
+
+  function formatIndianMobile(raw) {
+    const d = cleanIndianDigits(raw);
+    if (d.length <= 5) return d;
+    return d.slice(0, 5) + ' ' + d.slice(5);
+  }
+
+  function maskIndianDigits(digits) {
+    return `+91 ••••••${digits.slice(-4)}`;
+  }
+
+  function validateIndianMobile(raw) {
+    const d = cleanIndianDigits(raw);
+    if (!d) return { valid: false, errorKey: 'otpRequired' };
+    if (!/^[6-9]\d{9}$/.test(d)) return { valid: false, errorKey: 'otpInvalidPhone' };
+    return {
+      valid: true,
+      digits: d,
+      identifier: '91' + d,
+      formatted: '+91 ' + d.slice(0, 5) + ' ' + d.slice(5),
+      masked: maskIndianDigits(d),
+    };
+  }
+
+  function toMsg91Identifier(raw) {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    const d = cleanIndianDigits(raw);
+    if (/^[6-9]\d{9}$/.test(d)) return '91' + d;
+    return null;
+  }
+
+  function loadMsg91Sdk(urls = [MSG91_PRIMARY_SDK, MSG91_FALLBACK_SDK]) {
+    if (typeof window.initSendOTP === 'function') return Promise.resolve(window.initSendOTP);
+    if (msg91SdkPromise) return msg91SdkPromise;
+
+    msg91SdkPromise = new Promise((resolve, reject) => {
+      let idx = 0;
+      const attempt = () => {
+        if (typeof window.initSendOTP === 'function') {
+          resolve(window.initSendOTP);
+          return;
+        }
+        if (idx >= urls.length) {
+          msg91SdkPromise = null;
+          reject(new Error('msg91_sdk_load_failed'));
+          return;
+        }
+        const url = urls[idx++];
+        const existing = document.querySelector('script[data-msg91-sdk]');
+        if (existing) existing.remove();
+        const script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.src = url;
+        script.async = true;
+        script.dataset.msg91Sdk = String(idx);
+        script.onload = () => {
+          if (typeof window.initSendOTP === 'function') {
+            resolve(window.initSendOTP);
+          } else {
+            attempt();
+          }
+        };
+        script.onerror = () => {
+          script.remove();
+          attempt();
+        };
+        document.head.appendChild(script);
+      };
+      attempt();
+    });
+    return msg91SdkPromise;
+  }
+
+  async function waitForWidgetData(timeoutMs = 2000) {
+    const start = Date.now();
+    for (;;) {
+      const data = typeof window.getWidgetData === 'function' ? window.getWidgetData() : null;
+      if (data) return data;
+      if (Date.now() - start >= timeoutMs) return null;
+      await new Promise(resolve => setTimeout(resolve, 40));
+    }
+  }
+
+  async function ensureCustomOtpWidget(captchaRenderId) {
+    if (msg91State.initialized && msg91State.captchaRenderId === captchaRenderId
+        && typeof window.sendOtp === 'function' && typeof window.verifyOtp === 'function') {
+      return typeof window.getWidgetData === 'function' ? window.getWidgetData() : null;
+    }
+    if (msg91State.initializingPromise) return msg91State.initializingPromise;
+
+    msg91State.initializingPromise = (async () => {
+      if (!loaded && sessionPromise) await sessionPromise;
+      await loadMsg91Sdk();
+      // Custom UI mode: exposeMethods must be boolean true; otp-provider.js requires configuration.success to be a function,
+      // while actual OTP flow callbacks are handled inside sendOtp/verifyOtp/retryOtp to avoid duplicate execution.
+      window.initSendOTP({
+        widgetId: session.msg91WidgetId || DEFAULT_MSG91_WIDGET_ID,
+        tokenAuth: session.msg91TokenAuth || DEFAULT_MSG91_TOKEN_AUTH,
+        exposeMethods: true,
+        ...(captchaRenderId ? { captchaRenderId } : {}),
+        success: () => {},
+        failure: () => {},
+      });
+      msg91State.initialized = true;
+      msg91State.captchaRenderId = captchaRenderId || null;
+      return waitForWidgetData();
+    })();
+
+    try {
+      return await msg91State.initializingPromise;
+    } catch (error) {
+      msg91State.initialized = false;
+      throw error;
+    } finally {
+      msg91State.initializingPromise = null;
+    }
+  }
+
+  function extractReqId(payload) {
+    if (!payload || typeof payload !== 'object') return '';
+    const inner = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+    const candidate = payload.message || inner.request_id || inner.requestId || inner.reqId || payload.reqId;
+    return typeof candidate === 'string' ? candidate.trim() : '';
+  }
+
+  function extractAccessToken(payload) {
+    if (typeof payload === 'string') return cleanMessage(payload);
+    if (!payload || typeof payload !== 'object') return '';
+    return cleanMessage(payload.message ?? payload['access-token'] ?? payload.accessToken ?? payload.token);
+  }
+
+  async function submitMsg91Token(accessToken) {
+    if (!loaded && sessionPromise) await sessionPromise;
+    const response = await fetch('/api/auth/msg91/verify', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(session.csrfToken ? { 'X-CSRF-Token': session.csrfToken } : {}),
+      },
+      body: JSON.stringify({ accessToken }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(cleanMessage(body?.error, t('otpExpiredOrFailed')));
+      err.status = response.status;
+      throw err;
+    }
+    await refresh();
+    return body;
   }
 
   function sanitizeReturnPath(raw) {
@@ -137,21 +375,21 @@
   }
 
   function displayLabel() {
-    return session.name || session.maskedEmail || session.maskedPhone || t('account');
+    return cleanMessage(session.name) || cleanMessage(session.maskedPhone) || cleanMessage(session.maskedEmail) || t('account');
   }
 
   function subLabel() {
-    const base = (session.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 15);
-    const handle = base ? '@' + base : '';
-    const contact = session.maskedEmail || session.maskedPhone || '';
+    const base = (cleanMessage(session.name)).toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 15);
+    const handle = base && base !== 'reader' ? '@' + base : '';
+    const contact = cleanMessage(session.maskedPhone) || cleanMessage(session.maskedEmail);
     if (handle && contact) return `${handle} · ${contact}`;
     if (handle) return handle;
-    if (session.name && contact) return contact;
+    if (cleanMessage(session.name) && contact) return contact;
     return session.editor ? t('editor') : t('reader');
   }
 
   function avatarInitial() {
-    const raw = (session.name || session.maskedEmail || session.maskedPhone || 'D').replace(/^@/, '').trim();
+    const raw = (cleanMessage(session.name) || cleanMessage(session.maskedPhone) || cleanMessage(session.maskedEmail) || 'D').replace(/^[@+]/, '').trim();
     return ([...raw][0] || 'D').toUpperCase();
   }
 
@@ -179,182 +417,532 @@
       maskedEmail: null,
       maskedPhone: null,
       editor: false,
-      googleConfigured: session.googleConfigured,
+      msg91Configured: session.msg91Configured,
+      msg91WidgetId: session.msg91WidgetId,
+      msg91TokenAuth: session.msg91TokenAuth,
       csrfToken: null,
     };
   }
 
-  function buildAuthWidget({ returnTo, onModeChange, onAuthenticated } = {}) {
-    let mode = 'signin';
-    let pending = false;
-    const prefix = 'x-auth-' + (++widgetSequence) + '-';
+  function buildLegalNotice() {
+    const langSuffix = getLang() === 'te' ? '?lang=te' : '';
+    return el(
+      'p',
+      { className: 'x-login-legal x-dialog-legal' },
+      t('termsPrefix'),
+      el('a', { href: '/terms' + langSuffix, target: '_blank', rel: 'noopener noreferrer', textContent: t('termsLabel') }),
+      t('termsAnd'),
+      el('a', { href: '/privacy' + langSuffix, target: '_blank', rel: 'noopener noreferrer', textContent: t('privacyLabel') }),
+      t('termsSuffix'),
+    );
+  }
+
+  function buildAuthWidget({ returnTo, initialError = '', showTerms = false, onAuthenticated } = {}) {
+    const seq = ++widgetSequence;
+    const prefix = 'x-auth-' + seq + '-';
+    const phoneId = prefix + 'phone';
+    const captchaId = 'msg91-captcha-' + seq;
+
+    let uiStep = 'phone';
+    let activeCheck = null;
+    let activeReqId = '';
+    let otpLength = 6;
+    let retryDuration = 10;
+    let maxRetries = 2;
+    let retriesUsed = 0;
+    let defaultRetryChannel = '11';
+    let countdownRemaining = 0;
+    let countdownTimer = null;
+    let captchaRequired = false;
 
     const root = el('div', { className: 'x-auth-widget' });
+    const stageHost = el('div', { className: 'x-auth-stage' });
 
-    const renderWidget = () => {
-      const isSignup = mode === 'signup';
-      if (onModeChange) onModeChange(mode);
-
-      const errorBox = el('p', { className: 'x-auth-error', role: 'alert' });
-      const googleBtn = el(
-        'button',
-        { type: 'button', className: 'x-pill x-pill-google' },
-        googleIcon(),
-        el('span', { textContent: t('continueGoogle') }),
-      );
-      googleBtn.addEventListener('click', async () => {
-        if (!loaded && sessionPromise) await sessionPromise;
-        if (session.googleConfigured) {
-          const target = '/api/auth/google?next=' + encodeURIComponent(returnTo || currentReturnTo());
-          location.assign(target);
-        } else {
-          errorBox.textContent = t('googleNotConfigured');
-        }
-      });
-
-      const divider = el('div', { className: 'x-divider', role: 'separator' }, el('span', { textContent: t('or') }));
-      const form = el('form', { className: 'x-auth-form' });
-
-      const nameId = prefix + 'name';
-      const contactId = prefix + 'contact';
-      const passId = prefix + 'password';
-
-      let nameInput = null;
-      if (isSignup) {
-        nameInput = el('input', {
-          id: nameId,
-          name: 'name',
-          type: 'text',
-          className: 'x-input',
-          autocomplete: 'name',
-          maxlength: '40',
-          required: true,
-          placeholder: t('namePlaceholder'),
-        });
-        form.append(el('div', { className: 'x-field' },
-          el('label', { for: nameId, textContent: t('nameLabel') }),
-          nameInput));
-      }
-
-      const phoneInput = el('input', {
-        id: contactId,
-        name: 'phone',
-        type: 'tel',
-        className: 'x-input',
-        autocomplete: 'tel',
-        inputmode: 'tel',
-        maxlength: '24',
-        required: true,
-        placeholder: t('phonePlaceholder'),
-      });
-      form.append(el('div', { className: 'x-field' },
-        el('label', { for: contactId, textContent: t('phoneLabel') }),
-        phoneInput));
-
-      const passInput = el('input', {
-        id: passId,
-        name: 'password',
-        type: 'password',
-        className: 'x-input x-input-password',
-        autocomplete: isSignup ? 'new-password' : 'current-password',
-        minlength: '8',
-        maxlength: '128',
-        required: true,
-      });
-      const togglePass = el('button', {
-        type: 'button',
-        className: 'x-pass-toggle',
-        'aria-pressed': 'false',
-        textContent: t('showPassword'),
-      });
-      togglePass.addEventListener('click', () => {
-        const showing = passInput.type === 'text';
-        passInput.type = showing ? 'password' : 'text';
-        togglePass.setAttribute('aria-pressed', String(!showing));
-        togglePass.textContent = showing ? t('showPassword') : t('hidePassword');
-      });
-
-      const passField = el('div', { className: 'x-field' },
-        el('div', { className: 'x-field-head' },
-          el('label', { for: passId, textContent: t('passwordLabel') }),
-          isSignup ? el('span', { className: 'x-field-hint', textContent: t('passwordHint') }) : null),
-        el('div', { className: 'x-input-wrap' }, passInput, togglePass));
-
-      const submitBtn = el('button', {
-        type: 'submit',
-        className: 'x-pill x-pill-primary',
-        textContent: isSignup ? t('createAccount') : t('signIn'),
-      });
-
-      form.append(passField, errorBox, submitBtn);
-
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
-        if (pending) return;
-        if (!loaded && sessionPromise) await sessionPromise;
-        errorBox.textContent = '';
-        pending = true;
-        submitBtn.disabled = true;
-        submitBtn.textContent = isSignup ? t('creatingAccount') : t('signingIn');
-
-        const payload = isSignup
-          ? {
-            name: nameInput.value.trim(),
-            phone: phoneInput.value.trim(),
-            password: passInput.value,
-          }
-          : {
-            phone: phoneInput.value.trim(),
-            password: passInput.value,
-          };
-
-        try {
-          const response = await fetch(isSignup ? '/api/auth/signup' : '/api/auth/login', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(session.csrfToken ? { 'X-CSRF-Token': session.csrfToken } : {}),
-            },
-            body: JSON.stringify(payload),
-          });
-          const body = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            errorBox.textContent = body.error || t('authUnavailable');
-            return;
-          }
-          await refresh();
-          if (onAuthenticated) onAuthenticated();
-        } catch {
-          errorBox.textContent = t('authUnavailable');
-        } finally {
-          pending = false;
-          if (submitBtn.isConnected) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = isSignup ? t('createAccount') : t('signIn');
-          }
-        }
-      });
-
-      const switchBtn = el('button', {
-        type: 'button',
-        className: 'x-link-btn',
-        textContent: isSignup ? t('signIn') : t('signUp'),
-      });
-      switchBtn.addEventListener('click', () => {
-        mode = isSignup ? 'signin' : 'signup';
-        renderWidget();
-        root.querySelector('input')?.focus();
-      });
-
-      const switchLine = el('p', { className: 'x-auth-switch' },
-        el('span', { textContent: isSignup ? t('haveAccountPrompt') : t('noAccountPrompt') }),
-        switchBtn);
-
-      root.replaceChildren(googleBtn, divider, form, switchLine);
+    const setStatus = (node, text, success = false) => {
+      if (!node) return;
+      node.textContent = cleanMessage(text);
+      node.classList.toggle('is-success', Boolean(success));
     };
 
-    renderWidget();
+    const setError = (node, text) => {
+      if (!node) return;
+      node.textContent = cleanMessage(text);
+    };
+
+    const setButtonBusy = (btn, textNode, label, busy) => {
+      btn.disabled = Boolean(busy);
+      btn.classList.toggle('is-loading', Boolean(busy));
+      btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+      textNode.textContent = label;
+    };
+
+    const stopCountdown = () => {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+    };
+
+    // Step 1: Mobile number + inline MSG91 captcha mount (hidden if captcha_type === 0)
+    const statusBoxA = el('p', { className: 'x-otp-status', role: 'status', 'aria-live': 'polite' });
+    const errorBoxA = el('p', { className: 'x-auth-error', role: 'alert', 'aria-live': 'assertive', textContent: cleanMessage(initialError) });
+    const captchaHost = el('div', { id: captchaId, className: 'x-msg91-captcha' });
+
+    const countryBadge = el(
+      'span',
+      { className: 'x-country-fixed', 'aria-label': t('countryAria') },
+      el('span', { className: 'x-country-flag', 'aria-hidden': 'true', textContent: '🇮🇳' }),
+      el('span', { className: 'x-country-code', textContent: '+91' }),
+    );
+
+    const phoneInput = el('input', {
+      id: phoneId,
+      name: 'phone',
+      type: 'tel',
+      className: 'x-phone-input',
+      autocomplete: 'tel-national',
+      inputmode: 'numeric',
+      pattern: '[0-9 ]*',
+      maxlength: '11',
+      required: true,
+      placeholder: t('phonePlaceholder'),
+    });
+
+    phoneInput.addEventListener('beforeinput', event => {
+      if (event.inputType === 'insertText' && typeof event.data === 'string' && /\D/.test(event.data)) {
+        event.preventDefault();
+      }
+    });
+
+    phoneInput.addEventListener('input', () => {
+      const formatted = formatIndianMobile(phoneInput.value);
+      if (phoneInput.value !== formatted) phoneInput.value = formatted;
+      if (errorBoxA.textContent) setError(errorBoxA, '');
+    });
+
+    const btnSpinnerA = el('span', { className: 'x-btn-spinner', 'aria-hidden': 'true' });
+    const btnTextA = el('span', { textContent: t('continueOtp') });
+    const submitBtnA = el(
+      'button',
+      { type: 'submit', className: 'x-pill x-pill-primary', 'data-msg91-otp-trigger': 'true' },
+      btnSpinnerA,
+      btnTextA,
+    );
+
+    const verifyHeadingA = el(
+      'div',
+      { className: 'x-verify-heading' },
+      shieldCheckIcon(),
+      el('h2', { textContent: t('verifyPhoneHeading') }),
+    );
+
+    const formA = el(
+      'form',
+      { className: 'x-auth-form', novalidate: true },
+      verifyHeadingA,
+      el(
+        'div',
+        { className: 'x-field' },
+        el(
+          'div',
+          { className: 'x-field-head' },
+          el('label', { for: phoneId, textContent: t('phoneLabel') }),
+          el('span', { className: 'x-field-hint', textContent: t('phoneHint') }),
+        ),
+        el('div', { className: 'x-phone-group' }, countryBadge, phoneInput),
+        el('p', { className: 'x-otp-explain', textContent: t('phoneNote') }),
+      ),
+      captchaHost,
+      statusBoxA,
+      errorBoxA,
+      submitBtnA,
+    );
+
+    // Step 2: Embedded Custom UI OTP Verification Form
+    const verifyHeadingB = el(
+      'div',
+      { className: 'x-verify-heading' },
+      shieldCheckIcon(),
+      el('h2', { textContent: t('verifyOtpHeading') }),
+    );
+    const maskedChipB = el('p', { className: 'x-masked-chip' });
+    const instructionsB = el('p', { className: 'x-otp-instructions' });
+    const otpGrid = el('div', { className: 'x-otp-boxes', role: 'group', 'aria-label': t('otpLabel') });
+    const statusBoxB = el('p', { className: 'x-otp-status', role: 'status', 'aria-live': 'polite' });
+    const errorBoxB = el('p', { className: 'x-auth-error', role: 'alert', 'aria-live': 'assertive' });
+
+    const btnSpinnerB = el('span', { className: 'x-btn-spinner', 'aria-hidden': 'true' });
+    const btnTextB = el('span', { textContent: t('verifyOtpBtn') });
+    const verifyBtnB = el(
+      'button',
+      { type: 'submit', className: 'x-pill x-pill-primary', 'data-msg91-verify-trigger': 'true' },
+      btnSpinnerB,
+      btnTextB,
+    );
+
+    const resendBtnB = el('button', {
+      type: 'button',
+      className: 'x-resend-btn',
+      'data-msg91-resend': 'true',
+      disabled: true,
+    });
+    const changeNumberBtnB = el('button', {
+      type: 'button',
+      className: 'x-link-btn x-change-number',
+      textContent: t('changeNumber'),
+    });
+    const actionsRowB = el('div', { className: 'x-otp-meta-actions' }, resendBtnB, changeNumberBtnB);
+
+    const otpFormB = el(
+      'form',
+      { className: 'x-otp-step-panel', novalidate: true },
+      verifyHeadingB,
+      maskedChipB,
+      instructionsB,
+      otpGrid,
+      statusBoxB,
+      errorBoxB,
+      verifyBtnB,
+      actionsRowB,
+    );
+
+    let otpInputs = [];
+
+    const readOtpValue = () => otpInputs.map(input => input.value).join('');
+
+    const clearOtpBoxes = () => {
+      otpInputs.forEach(input => { input.value = ''; });
+    };
+
+    const rebuildOtpBoxes = length => {
+      const targetLen = Math.max(4, Math.min(8, Number(length) || 6));
+      otpLength = targetLen;
+      otpInputs = [];
+      const nodes = [];
+      for (let idx = 0; idx < targetLen; idx++) {
+        const box = el('input', {
+          type: 'text',
+          className: 'x-otp-digit',
+          inputmode: 'numeric',
+          pattern: '[0-9]*',
+          maxlength: targetLen,
+          autocomplete: idx === 0 ? 'one-time-code' : 'off',
+          'aria-label': `${t('otpDigitAria')} ${idx + 1}`,
+          'data-otp-index': String(idx),
+        });
+
+        box.addEventListener('beforeinput', event => {
+          if (event.inputType === 'insertText' && typeof event.data === 'string' && /\D/.test(event.data)) {
+            event.preventDefault();
+          }
+        });
+
+        box.addEventListener('input', () => {
+          const digits = box.value.replace(/\D/g, '');
+          if (errorBoxB.textContent) setError(errorBoxB, '');
+          if (!digits) {
+            box.value = '';
+            return;
+          }
+          if (digits.length > 1) {
+            for (let offset = 0; offset < digits.length && idx + offset < otpInputs.length; offset++) {
+              otpInputs[idx + offset].value = digits[offset];
+            }
+            const nextFocus = Math.min(idx + digits.length, otpInputs.length - 1);
+            otpInputs[nextFocus].focus();
+            return;
+          }
+          box.value = digits[0];
+          if (idx + 1 < otpInputs.length) otpInputs[idx + 1].focus();
+        });
+
+        box.addEventListener('keydown', event => {
+          if (event.key === 'Backspace' && !box.value && idx > 0) {
+            otpInputs[idx - 1].value = '';
+            otpInputs[idx - 1].focus();
+          } else if (event.key === 'ArrowLeft' && idx > 0) {
+            event.preventDefault();
+            otpInputs[idx - 1].focus();
+          } else if (event.key === 'ArrowRight' && idx + 1 < otpInputs.length) {
+            event.preventDefault();
+            otpInputs[idx + 1].focus();
+          }
+        });
+
+        otpInputs.push(box);
+        nodes.push(box);
+      }
+      otpGrid.style.gridTemplateColumns = `repeat(${targetLen}, minmax(0, 1fr))`;
+      otpGrid.replaceChildren(...nodes);
+      instructionsB.textContent = `${t('otpInstructionsPrefix')} ${targetLen}${t('otpInstructionsSuffix')}`;
+    };
+
+    const syncResendUi = () => {
+      if (retriesUsed >= maxRetries) {
+        resendBtnB.disabled = true;
+        resendBtnB.textContent = t('resendExhausted');
+        return;
+      }
+      if (countdownRemaining > 0) {
+        resendBtnB.disabled = true;
+        resendBtnB.textContent = `${t('resendIn')} ${countdownRemaining}${t('secondsShort')}`;
+      } else {
+        resendBtnB.disabled = false;
+        resendBtnB.textContent = t('resendOtp');
+      }
+    };
+
+    const startResendCountdown = seconds => {
+      stopCountdown();
+      countdownRemaining = Math.max(0, Number(seconds) || retryDuration);
+      syncResendUi();
+      if (countdownRemaining <= 0) return;
+      countdownTimer = setInterval(() => {
+        countdownRemaining = Math.max(0, countdownRemaining - 1);
+        syncResendUi();
+        if (countdownRemaining <= 0) stopCountdown();
+      }, 1000);
+    };
+
+    const switchStep = nextStep => {
+      if (uiStep === nextStep && stageHost.children.length) return;
+      uiStep = nextStep;
+      stageHost.classList.remove('is-entering');
+      if (nextStep === 'otp') {
+        maskedChipB.textContent = activeCheck?.masked || '';
+        stageHost.replaceChildren(otpFormB);
+        otpInputs[0]?.focus();
+      } else {
+        stopCountdown();
+        stageHost.replaceChildren(formA);
+      }
+      void stageHost.offsetWidth;
+      stageHost.classList.add('is-entering');
+    };
+
+    const hydrateWidgetSettings = wData => {
+      if (!wData || typeof wData !== 'object') return;
+      if (wData.otpLength) otpLength = Math.max(4, Math.min(8, Number(wData.otpLength) || 6));
+      if (wData.retryTime !== undefined && wData.retryTime !== null) retryDuration = Math.max(5, Number(wData.retryTime) || 10);
+      if (wData.retryCount !== undefined && wData.retryCount !== null) maxRetries = Math.max(1, Number(wData.retryCount) || 2);
+      if (wData.globalDefaultChannel) defaultRetryChannel = String(wData.globalDefaultChannel);
+      const captchaType = Number(wData.widgetMeta?.captcha_type || 0);
+      captchaRequired = captchaType === 1 || captchaType === 3;
+      captchaHost.classList.toggle('is-hidden', captchaType === 0);
+    };
+
+    rebuildOtpBoxes(otpLength);
+
+    // Hydrate Custom UI widget once mounted so hCaptcha + widget metadata load natively inside the card
+    ensureCustomOtpWidget(captchaId).then(hydrateWidgetSettings).catch(() => { /* Retried when user clicks Continue with OTP. */ });
+
+    formA.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (msg91State.busy) return;
+      setError(errorBoxA, '');
+      setStatus(statusBoxA, '');
+
+      const check = validateIndianMobile(phoneInput.value);
+      if (!check.valid) {
+        setError(errorBoxA, t(check.errorKey));
+        phoneInput.focus();
+        return;
+      }
+
+      msg91State.busy = true;
+      phoneInput.disabled = true;
+      setButtonBusy(submitBtnA, btnTextA, t('sendingOtp'), true);
+      setStatus(statusBoxA, `${t('sendingOtpStatus')} ${check.formatted}`);
+
+      try {
+        const wData = await ensureCustomOtpWidget(captchaId);
+        hydrateWidgetSettings(wData);
+
+        if (captchaRequired && typeof window.isCaptchaVerified === 'function' && !window.isCaptchaVerified()) {
+          msg91State.busy = false;
+          phoneInput.disabled = false;
+          setButtonBusy(submitBtnA, btnTextA, t('continueOtp'), false);
+          setStatus(statusBoxA, '');
+          setError(errorBoxA, t('captchaRequired'));
+          return;
+        }
+
+        if (typeof window.sendOtp !== 'function') {
+          throw new Error('msg91_sdk_load_failed');
+        }
+
+        await new Promise(resolve => {
+          window.sendOtp(
+            check.identifier,
+            async data => {
+              msg91State.busy = false;
+              phoneInput.disabled = false;
+              setButtonBusy(submitBtnA, btnTextA, t('continueOtp'), false);
+              setStatus(statusBoxA, '');
+
+              // Invisible instant verification if returned directly by MSG91
+              if (data?.invisibleVerified && data?.['access-token']) {
+                try {
+                  setStatus(statusBoxB, t('verifyingOtpStatus'));
+                  await submitMsg91Token(String(data['access-token']).trim());
+                  setStatus(statusBoxB, t('authSuccessStatus'), true);
+                  if (onAuthenticated) onAuthenticated();
+                } catch (err) {
+                  setError(errorBoxA, cleanMessage(err?.message, t('otpExpiredOrFailed')));
+                }
+                resolve();
+                return;
+              }
+
+              activeCheck = check;
+              activeReqId = extractReqId(data);
+              retriesUsed = 0;
+              rebuildOtpBoxes(otpLength);
+              clearOtpBoxes();
+              setError(errorBoxB, '');
+              setStatus(statusBoxB, '');
+              switchStep('otp');
+              startResendCountdown(retryDuration);
+              resolve();
+            },
+            err => {
+              msg91State.busy = false;
+              phoneInput.disabled = false;
+              setButtonBusy(submitBtnA, btnTextA, t('continueOtp'), false);
+              setStatus(statusBoxA, '');
+              setError(errorBoxA, mapMsg91Error(err));
+              resolve();
+            },
+          );
+        });
+      } catch {
+        msg91State.busy = false;
+        phoneInput.disabled = false;
+        setButtonBusy(submitBtnA, btnTextA, t('continueOtp'), false);
+        setStatus(statusBoxA, '');
+        setError(errorBoxA, t('otpSdkFailed'));
+      }
+    });
+
+    otpFormB.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (msg91State.busy) return;
+      setError(errorBoxB, '');
+      setStatus(statusBoxB, '');
+
+      const code = readOtpValue().replace(/\D/g, '');
+      if (code.length < otpLength) {
+        setError(errorBoxB, t('otpIncomplete'));
+        const firstEmpty = otpInputs.find(input => !input.value) || otpInputs[0];
+        firstEmpty?.focus();
+        return;
+      }
+      if (typeof window.verifyOtp !== 'function') {
+        setError(errorBoxB, t('otpSdkFailed'));
+        return;
+      }
+
+      msg91State.busy = true;
+      otpInputs.forEach(input => { input.disabled = true; });
+      changeNumberBtnB.disabled = true;
+      resendBtnB.disabled = true;
+      setButtonBusy(verifyBtnB, btnTextB, t('verifyingOtp'), true);
+      setStatus(statusBoxB, t('verifyingOtpStatus'));
+
+      window.verifyOtp(
+        code,
+        async data => {
+          const accessToken = extractAccessToken(data);
+          if (!accessToken) {
+            msg91State.busy = false;
+            otpInputs.forEach(input => { input.disabled = false; });
+            changeNumberBtnB.disabled = false;
+            syncResendUi();
+            setButtonBusy(verifyBtnB, btnTextB, t('verifyOtpBtn'), false);
+            setStatus(statusBoxB, '');
+            setError(errorBoxB, t('otpExpiredOrFailed'));
+            return;
+          }
+          try {
+            await submitMsg91Token(accessToken);
+            msg91State.busy = false;
+            stopCountdown();
+            setButtonBusy(verifyBtnB, btnTextB, t('authSuccessStatus'), false);
+            verifyBtnB.disabled = true;
+            setStatus(statusBoxB, t('authSuccessStatus'), true);
+            if (onAuthenticated) onAuthenticated();
+          } catch (error) {
+            msg91State.busy = false;
+            otpInputs.forEach(input => { input.disabled = false; });
+            changeNumberBtnB.disabled = false;
+            syncResendUi();
+            setButtonBusy(verifyBtnB, btnTextB, t('verifyOtpBtn'), false);
+            setStatus(statusBoxB, '');
+            const fallback = error?.name === 'TypeError' ? t('otpNetworkError') : t('otpExpiredOrFailed');
+            setError(errorBoxB, cleanMessage(error?.message, fallback));
+          }
+        },
+        err => {
+          msg91State.busy = false;
+          otpInputs.forEach(input => { input.disabled = false; });
+          changeNumberBtnB.disabled = false;
+          syncResendUi();
+          setButtonBusy(verifyBtnB, btnTextB, t('verifyOtpBtn'), false);
+          setStatus(statusBoxB, '');
+          setError(errorBoxB, mapMsg91Error(err, 'otpInvalidCode'));
+        },
+        activeReqId || undefined,
+      );
+    });
+
+    resendBtnB.addEventListener('click', () => {
+      if (msg91State.busy || countdownRemaining > 0 || retriesUsed >= maxRetries) return;
+      if (typeof window.retryOtp !== 'function') {
+        setError(errorBoxB, t('otpSdkFailed'));
+        return;
+      }
+      setError(errorBoxB, '');
+      setStatus(statusBoxB, t('resendingOtp'));
+      resendBtnB.disabled = true;
+      resendBtnB.textContent = t('resendingOtp');
+
+      window.retryOtp(
+        defaultRetryChannel || '11',
+        data => {
+          retriesUsed += 1;
+          const nextReqId = extractReqId(data);
+          if (nextReqId) activeReqId = nextReqId;
+          setStatus(statusBoxB, t('resendSent'), true);
+          startResendCountdown(retryDuration);
+        },
+        err => {
+          setStatus(statusBoxB, '');
+          setError(errorBoxB, mapMsg91Error(err));
+          syncResendUi();
+        },
+        activeReqId || undefined,
+      );
+    });
+
+    changeNumberBtnB.addEventListener('click', () => {
+      if (msg91State.busy) return;
+      activeReqId = '';
+      clearOtpBoxes();
+      setError(errorBoxA, '');
+      setStatus(statusBoxA, '');
+      setError(errorBoxB, '');
+      setStatus(statusBoxB, '');
+      switchStep('phone');
+      phoneInput.disabled = false;
+      phoneInput.focus();
+    });
+
+    stageHost.replaceChildren(formA);
+    if (showTerms) {
+      root.replaceChildren(stageHost, buildLegalNotice());
+    } else {
+      root.replaceChildren(stageHost);
+    }
     return root;
   }
 
@@ -378,18 +966,15 @@
     closeBtn.addEventListener('click', () => dialog.close());
 
     const head = el('div', { className: 'x-dialog-head' }, closeBtn, logoImg('x-dialog-logo'), el('span'));
-    const heading = el('h1', { id: 'x-signin-dialog-title', textContent: options.heading || t('signInHeading') });
-    const description = el('p', { className: 'x-dialog-copy', textContent: options.reason || t('signInBody') });
+    const heading = el('h1', { id: 'x-signin-dialog-title', textContent: cleanMessage(options.heading, t('signInHeading')) });
+    const description = el('p', { className: 'x-dialog-copy', textContent: cleanMessage(options.reason, t('signInBody')) });
 
     const widget = buildAuthWidget({
       returnTo,
-      onModeChange: nextMode => {
-        if (!options.heading) {
-          heading.textContent = nextMode === 'signup' ? t('createHeading') : t('signInHeading');
-        }
-      },
+      initialError: cleanMessage(options.initialError),
+      showTerms: true,
       onAuthenticated: () => {
-        dialog.close();
+        if (dialog.open) dialog.close();
         if (location.pathname === '/login' || location.pathname === '/login/') {
           location.assign(returnTo || '/');
         } else {
@@ -421,7 +1006,7 @@
     const logo = logoImg('x-dialog-logo');
     const heading = el('h1', { id: 'x-signout-dialog-title', textContent: t('signOutHeading') });
     const description = el('p', { className: 'x-dialog-copy', textContent: t('signOutBody') });
-    const chipSub = session.name ? (session.maskedEmail || session.maskedPhone || '') : '';
+    const chipSub = cleanMessage(session.name) ? (cleanMessage(session.maskedPhone) || cleanMessage(session.maskedEmail)) : '';
     const chip = el(
       'div',
       { className: 'x-signout-chip' },
@@ -434,7 +1019,7 @@
       ),
     );
 
-    const errorBox = el('p', { className: 'x-auth-error', role: 'alert' });
+    const errorBox = el('p', { className: 'x-auth-error', role: 'alert', 'aria-live': 'assertive' });
     const confirmBtn = el('button', {
       type: 'button',
       className: 'x-pill x-pill-primary',
@@ -670,6 +1255,7 @@
       const returnTo = currentReturnTo() !== '/' ? currentReturnTo() : (sanitizeReturnPath(container.dataset.returnTo) || '/');
       const widget = buildAuthWidget({
         returnTo,
+        showTerms: false,
         onAuthenticated: () => {
           location.assign(returnTo || '/');
         },
@@ -695,7 +1281,9 @@
             maskedEmail: typeof next?.maskedEmail === 'string' ? next.maskedEmail : null,
             maskedPhone: typeof next?.maskedPhone === 'string' ? next.maskedPhone : null,
             editor: Boolean(next?.editor),
-            googleConfigured: Boolean(next?.googleConfigured),
+            msg91Configured: Boolean(next?.msg91Configured),
+            msg91WidgetId: typeof next?.msg91WidgetId === 'string' ? next.msg91WidgetId : DEFAULT_MSG91_WIDGET_ID,
+            msg91TokenAuth: typeof next?.msg91TokenAuth === 'string' ? next.msg91TokenAuth : DEFAULT_MSG91_TOKEN_AUTH,
             csrfToken: typeof next?.csrfToken === 'string' ? next.csrfToken : null,
           };
         }
@@ -727,6 +1315,10 @@
     openSignIn,
     openSignOut,
     refresh,
+    loadMsg91Sdk,
+    ensureCustomOtpWidget,
+    toMsg91Identifier,
+    validateIndianMobile,
     isSignedIn: () => session.signedIn,
     ready: () => (loaded ? Promise.resolve(session) : (sessionPromise || refresh()).then(() => session)),
     checkSession: () => refresh().then(() => session),

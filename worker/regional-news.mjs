@@ -166,7 +166,7 @@ async function renderRegionalNews(request, url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=x17"><link rel="stylesheet" href="/auth.css?v=6">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=13"><script defer src="/notes.js?v=13"></script>':''}<script defer src="/auth.js?v=5"></script></head><body>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=x17"><link rel="stylesheet" href="/auth.css?v=10">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=13"><script defer src="/notes.js?v=13"></script>':''}<script defer src="/auth.js?v=10"></script></head><body>
     <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><div class="regional-utility-actions"><a href="/bird${lang === 'te' ? '?lang=te' : ''}">${lang === 'te' ? 'బర్డ్' : 'Bird'}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a><span class="auth-slot" data-auth-slot></span></div></div>
     <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>

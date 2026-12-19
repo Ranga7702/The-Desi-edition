@@ -6,38 +6,32 @@
   <meta name="robots" content="noindex">
   <title>{{PAGE_TITLE}} | The Desi Edition</title>
   <link rel="stylesheet" href="/style.css?v=x17">
-  <link rel="stylesheet" href="/auth.css?v=6">
-  <script defer src="/auth.js?v=5"></script>
+  <link rel="stylesheet" href="/auth.css?v=10">
+  <script defer src="/auth.js?v=10"></script>
 </head>
 <body class="x-login-page">
   <header class="mast wrap account-mast">
-    <div class="utility">
-      <a href="/">{{HOME}}</a>
-      <a href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
+    <div class="utility login-topbar">
+      <a class="login-brand" href="{{HOME_HREF}}" aria-label="The Desi Edition">
+        <img src="/logo.svg" width="36" height="32" alt="">
+        <span class="login-brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
+      </a>
+      <div class="login-topbar-links">
+        <a class="login-top-link" href="{{HOME_HREF}}">{{HOME}}</a>
+        <a class="login-lang-link" href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
+      </div>
     </div>
   </header>
   <main class="wrap account-main x-login-main">
-    <section class="x-login-shell" aria-labelledby="account-title">
-      <div class="x-login-hero" aria-hidden="true">
-        <div class="x-hero-orbit"></div>
-        <div class="x-hero-mark">
-          <img src="/logo.svg" width="128" height="114" alt="">
-          <span class="x-hero-wordmark"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
-        </div>
-        <div class="wave x-hero-wave">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-      </div>
-      <div class="x-login-panel">
-        <div class="x-login-brand-row">
-          <img src="/logo.svg" width="44" height="39" alt="" class="x-panel-logo">
-          <span class="x-status-pill">{{STATUS_BADGE}}</span>
-        </div>
+    <section class="x-login-card" aria-labelledby="account-title">
+      <div class="x-login-card-head">
         <p class="eyebrow">{{EYEBROW}}</p>
-        <h1 id="account-title">{{TITLE}}</h1>
-        <p class="x-login-lead">{{LEAD}}</p>
-        {{BODY}}
+        <span class="x-status-pill">{{STATUS_BADGE}}</span>
       </div>
+      <h1 id="account-title">{{TITLE}}</h1>
+      <p class="x-login-lead">{{LEAD}}</p>
+      {{BODY}}
+      {{FOOTER}}
     </section>
   </main>
 </body>
