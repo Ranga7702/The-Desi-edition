@@ -11,6 +11,7 @@ const te = {
  'Location access was blocked. Choose an area from the list.':'స్థానాన్ని తెలుసుకోవడానికి అనుమతి లేదు. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
  'Could not detect your area. Choose an area from the list.':'మీ ప్రాంతాన్ని గుర్తించలేకపోయాం. జాబితా నుంచి ప్రాంతాన్ని ఎంచుకోండి.',
  'No stories match this section.':'ఈ విభాగంలో కథనాలు లేవు.',
+ 'Loading saved stories…':'సేవ్ చేసిన వార్తలను లోడ్ చేస్తున్నాం…',
  'Latest News':'తాజా వార్తలు', 'View section':'విభాగాన్ని చూడండి', 'More stories':'మరిన్ని వార్తలు',
  'Event photo':'కార్యక్రమ దృశ్యం', 'File photo':'పాత చిత్రం', 'Illustrative photo':'ప్రతీకాత్మక చిత్రం', 'AI illustration':'ఏఐ దృశ్యచిత్రం',
  'Older stories':'పాత కథనాలు', 'Newer stories':'కొత్త కథనాలు',
@@ -40,7 +41,7 @@ const initialNewsPage = Number(new URLSearchParams(location.search).get('news-pa
 let usArchive = null;
 let usMore = [];
 const storyRequests = new Set();
-let filter=initialSection === -1 ? 'all' : initialSection, queue=[], chapter=0, speech, speed=1;
+let filter=initialSection === -1 ? 'all' : initialSection;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 const queryLang = new URLSearchParams(location.search).get('lang');
 if (queryLang === 'te' || queryLang === 'en') { prefs.lang = queryLang; save('edition-prefs', prefs); }
@@ -49,6 +50,7 @@ const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
 const readerTime = window.desiReaderTime;
+const briefing = window.desiBriefing;
 function storyUrl(story) {
  return story.regional
   ? '/ap-ts/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '')
@@ -57,7 +59,7 @@ function storyUrl(story) {
 function requestedArticleId() {
  const match = location.pathname.match(/^\/article\/([a-z0-9-]+)\/?$/i);
  if (match) return match[1];
- return location.hash.slice(1);
+ return location.hash === '#briefing' ? '' : location.hash.slice(1);
 }
 function clearArticleLocation(sectionUrl = null) {
  if (sectionUrl) {
@@ -182,8 +184,10 @@ function positionNavIndicator(animate) {
 document.fonts?.ready.then(() => positionNavIndicator(false));
 function render(){
  document.documentElement.lang=prefs.lang;
+ briefing.refresh();
  updateMastheadDate();
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+ document.querySelector('.x-mobile-mast [data-trigger="saved"]').setAttribute('aria-label', t('Saved stories'));
  const area = selectedLocation(prefs.area);
  $('metro').textContent = area.label;
  $('edition').setAttribute('aria-label', t('Choose news location') + ' · ' + area.label);
@@ -218,16 +222,15 @@ function render(){
    return `<button type="button" data-filter="${category}" class="x-rail-item${active ? ' active' : ''}">${iconHtml}<span>${t(label)}</span></button>`;
   }).join('')
    + `<a class="x-rail-item" href="/bird${prefs.lang === 'te' ? '?lang=te' : ''}">${railIcon('bird')}<span>${t('Bird')}</span></a>`
-   + `<button type="button" class="x-rail-item${filter === 'saved' ? ' active' : ''}" data-trigger="saved">${railIcon('saved', filter === 'saved')}<span>${t('Saved')}</span></button>`
+   + `<button type="button" class="x-rail-item" data-trigger="saved">${railIcon('saved')}<span>${t('Saved')}</span></button>`
    + `<button type="button" class="x-rail-item" data-trigger="prefs">${railIcon('prefs')}<span>${t('Personalize')}</span></button>`;
  }
  const editionFeed = isDemoEdition ? editionStories : visibleStories(filter === 1 || filter === 'all');
  const olderEdition = usArchive?.category === filter ? usArchive : null;
- const list = filter === 'saved' ? stories.filter(s => saved.includes(s.id))
-  : olderEdition ? orderByLocation(olderEdition.stories, true)
+ const list = olderEdition ? orderByLocation(olderEdition.stories, true)
   : filter === 'all' && !isDemoEdition ? currentTopStories()
   : editionFeed.filter(story => matchesSection(story) && (filter !== 'all' || story.featured !== false));
- $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):filter==='saved'?t('Saved'):t(topics[filter]);
+ $('feed-title').textContent=filter==='all'?t(isDemoEdition ? 'Demo Edition' : 'Top Stories'):t(topics[filter]);
  const feedEl = $('feed');
  feedEl.classList.toggle('single',list.length===1);
  feedEl.classList.toggle('four-stories',list.length===4);
@@ -237,7 +240,7 @@ function render(){
   feedEl.classList.add('x-feed-animate');
  }
  feedEl.innerHTML = list.map(story => storyCard(story)).join('') ||
-  '<p>'+t(filter==='saved'?'Saved stories will appear here.':'No stories match this section.')+'</p>';
+  '<p>'+t('No stories match this section.')+'</p>';
  const page = olderEdition?.page ?? 1;
  const more = olderEdition ? page < olderEdition.lastPage : usMore[filter];
  const newer = page > 1 ? `<a href="${sectionHref(filter, page-1)}">${t('Newer stories')}</a>` : '';
@@ -248,28 +251,25 @@ function render(){
  renderLocationCoverage(list, area);
  renderRightPanels(area);
 
- const archive = isDemoEdition || filter === 'saved' || olderEdition ? []
+ const archive = isDemoEdition || olderEdition ? []
   : orderByLocation(sampleStories).filter(matchesSection);
  $('story-archive').hidden = archive.length === 0;
  $('archive-feed').innerHTML = archive.map(story => storyCard(story, false)).join('');
 }
-function renderSavedSidePanel() {
- const panel = $('right-saved-panel');
- if (!panel) return;
- const items = stories.filter(s => saved.includes(s.id));
- panel.innerHTML = `<div class="x-side-card-head x-side-head-row"><h2 id="right-saved-title">${t('Saved stories')}</h2><span class="x-side-count">${items.length}</span></div>`
-  + (items.length
-   ? `<ul class="x-side-mini-list">${items.slice(0, 3).map(s => {
-     const href = storyUrl(s);
-     return `<li><a href="${href}"><strong>${esc(localized(s.title))}</strong><span>${esc(storySection(s))}</span></a></li>`;
-    }).join('')}</ul>` + (items.length > 3 ? `<button type="button" class="x-side-more-btn" data-trigger="saved">${t('View all')} (${items.length})</button>` : '')
-   : `<p class="x-side-empty">${t('Saved stories will appear here.')}</p>`);
+function savedStoriesMarkup() {
+ const items = saved.map(id => stories.find(story => story.id === id)).filter(Boolean);
+ const links = items.map(story => `<li><a href="${esc(storyUrl(story))}"><strong>${esc(localized(story.title))}</strong><span>${esc(storySection(story))}</span></a></li>`).join('');
+ const message = storyRequests.size && saved.length ? t('Loading saved stories…') : t('Saved stories will appear here.');
+ return `<h2 id="saved-stories-title">${t('Saved stories')}</h2>${links ? '<ul class="x-side-mini-list saved-story-list">'+links+'</ul>' : '<p class="x-side-empty">'+message+'</p>'}`;
+}
+function refreshSavedDialog() {
+ if ($('dialog').open && $('panel').querySelector('#saved-stories-title')) $('panel').innerHTML = savedStoriesMarkup();
 }
 async function loadSavedStoryPreviews() {
  const known = new Set(stories.map(story => story.id));
  const missing = saved.filter(id => /^x-[a-f0-9]{32}$/.test(id) && !known.has(id) && !storyRequests.has(id));
  if (!missing.length) return;
- const results = await Promise.all(missing.map(async id => {
+ const requests = missing.map(async id => {
   storyRequests.add(id);
   try {
    const response = await fetch('/api/articles/' + id);
@@ -279,7 +279,9 @@ async function loadSavedStoryPreviews() {
   } finally {
    storyRequests.delete(id);
   }
- }));
+ });
+ refreshSavedDialog();
+ const results = await Promise.all(requests);
  const loaded = new Set(stories.map(story => story.id));
  for (const story of results) {
   if (story && !loaded.has(story.id)) {
@@ -287,11 +289,9 @@ async function loadSavedStoryPreviews() {
    stories.push(story);
   }
  }
- if (filter === 'saved') render();
- else renderSavedSidePanel();
+ refreshSavedDialog();
 }
 function renderRightPanels(area) {
- renderSavedSidePanel();
  const regional = $('right-regional-panel');
  if (!regional) return;
  const langQ = prefs.lang === 'te' ? '&lang=te' : '';
@@ -555,7 +555,7 @@ function preferences() {
   prefs = {...prefs, lang:data.get('lang'), area:data.get('area'), topics:selected,
    locationMode:form.dataset.manual ? 'manual' : prefs.locationMode};
   save('edition-prefs', prefs);
-  resetPlayer();
+  briefing.reset();
   filter = 'all';
   render();
   $('dialog').close();
@@ -565,57 +565,8 @@ function preferences() {
 function setNewsArea(area, mode) {
  prefs = {...prefs, area, locationMode:mode};
  save('edition-prefs', prefs);
- resetPlayer();
+ briefing.reset();
  render();
-}
-
-function inRing(lng, lat, ring) {
- let inside = false;
- for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i++) {
-  const [aLng, aLat] = ring[i];
-  const [bLng, bLat] = ring[prev];
-  if ((aLat > lat) !== (bLat > lat) && lng < (bLng - aLng) * (lat - aLat) / (bLat - aLat) + aLng) {
-   inside = !inside;
-  }
- }
- return inside;
-}
-
-function detectState(lng, lat, boundaries) {
- for (const [state, shape] of Object.entries(boundaries)) {
-  const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
-  if (polygons.some(([outer, ...holes]) => inRing(lng, lat, outer) && !holes.some(hole => inRing(lng, lat, hole)))) return state;
- }
- return null;
-}
-
-function detectMetro(lat, lng, state) {
- const longitudeScale = Math.cos(lat * Math.PI / 180);
- let result = null;
- let distance = 65;
- for (const [id, [, metroState, metroLat, metroLng]] of Object.entries(metros)) {
-  if (metroState !== state) continue;
-  const estimate = 111 * Math.hypot(lat - metroLat, (lng - metroLng) * longitudeScale);
-  if (estimate >= distance) continue;
-  distance = estimate;
-  result = id;
- }
- return result;
-}
-
-async function detectArea() {
- if (!navigator.geolocation) throw new Error('Geolocation is unavailable.');
- const {coords} = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{
-  enableHighAccuracy:false, timeout:10000, maximumAge:300000,
- }));
- if (coords.accuracy > 100000) throw new Error('The reported location is too broad.');
- const response = await fetch('/state-boundaries.json');
- if (!response.ok) throw new Error('Location lookup is unavailable.');
- const {states:boundaries} = await response.json();
- const state = detectState(coords.longitude, coords.latitude, boundaries);
- if (!state) throw new Error('No U.S. state matched.');
- const metro = coords.accuracy <= 25000 ? detectMetro(coords.latitude, coords.longitude, state) : null;
- return metro ? 'metro:' + metro : 'state:' + state;
 }
 
 async function refreshBrowserLocation() {
@@ -624,78 +575,10 @@ async function refreshBrowserLocation() {
  if (prefs.locationMode === 'auto' && !$('dialog').open && area !== prefs.area) setNewsArea(area, 'auto');
 }
 
-let briefingState = 'idle';
 let selectingStoryTimer = null;
-function setBriefingState(next) {
- briefingState = next;
- const card = $('briefing');
- if (card) {
-  card.classList.toggle('is-playing', next === 'playing');
-  card.classList.toggle('is-paused', next === 'paused');
- }
- document.querySelectorAll('.x-rail-post-btn').forEach(btn => {
-  btn.classList.toggle('is-playing', next === 'playing');
-  btn.classList.toggle('is-paused', next === 'paused');
- });
- const badge = $('brief-live-badge');
- if (badge) {
-  badge.hidden = next === 'idle';
-  badge.textContent = next === 'paused' ? t('Paused') : t('Live audio');
-  badge.classList.toggle('is-paused', next === 'paused');
- }
-}
-function setBriefingProgress(ratio) {
- const fill = $('brief-progress-fill');
- if (fill) fill.style.width = `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`;
-}
-function resetPlayer(){
- speech=null;window.speechSynthesis?.cancel();$('player').hidden=true;
- const dock=$('reading-audio-dock');if(dock){dock.hidden=true;dock.innerHTML=''}
- setBriefingProgress(0);
- setBriefingState('idle');
-}
-function player(){
- queue=visibleStories().filter(s=>prefs.topics.includes(s.cat));
- chapter=0;
- $('player').hidden=false;
- paintPlayer();
- speak();
-}
-function paintPlayer(){
- const countLabel = queue.length ? `${chapter + 1}/${queue.length}` : '';
- $('player').innerHTML=queue.length?'<div class="x-player-head"><span id="brief-live-badge" class="x-brief-badge" hidden></span><span class="x-brief-chapter">'+countLabel+'</span><div role="status" class="x-player-track">'+esc(localized(queue[chapter].title))+'</div></div><div class="x-brief-progress" aria-hidden="true"><div id="brief-progress-fill" class="x-brief-progress-fill"></div></div><div class="x-player-controls"><button data-audio="play">'+t('Play chapter')+'</button><button data-audio="pause">'+t('Pause / resume')+'</button><button data-audio="next" '+(chapter+1>=queue.length?'disabled':'')+'>'+t('Next chapter')+'</button><button data-audio="speed">'+speed+'×</button></div><details><summary>'+t('Transcript')+'</summary><ol>'+queue.map(s=>'<li><a href="'+storyUrl(s)+'">'+esc(localized(s.title))+'</a><p>'+esc(localized(s.summary)+' '+localized(s.why))+'</p></li>').join('')+'</ol></details><div id="audio-note" role="status"></div>':'<p>No stories match your selected topics. Update your topics or edition.</p>';
- const dock=$('reading-audio-dock');
- if(dock){
-  if(queue.length && !$('player').hidden){
-   dock.hidden=false;
-   dock.innerHTML=`<span>${countLabel} · ${esc(localized(queue[chapter].title))}</span><button type="button" data-audio="pause">${t('Pause / resume')}</button><button type="button" data-audio="next" ${chapter+1>=queue.length?'disabled':''}>${t('Next chapter')}</button><button type="button" data-audio="stop" aria-label="${t('Close')}">✕</button>`;
-  } else {
-   dock.hidden=true;dock.innerHTML='';
-  }
- }
- setBriefingProgress(queue.length ? (chapter + 0.08) / queue.length : 0);
- setBriefingState(briefingState);
-}
-function speak(){
- if(!queue.length)return;
- const synth=window.speechSynthesis;
- if(!synth||!window.SpeechSynthesisUtterance){setBriefingState('idle');$('audio-note').textContent='Speech is unavailable in this browser. Open the transcript to read the briefing.';return}
- const voice=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith(prefs.lang));
- if(prefs.lang==='te'&&!voice){setBriefingState('idle');$('audio-note').textContent='A Telugu voice is unavailable on this device. You can still read the Telugu transcript.';return}
- speech=null;synth.cancel();
- const s=queue[chapter], fullText=[localized(s.title),localized(s.summary),localized(s.why)].join(' '), utterance=new SpeechSynthesisUtterance(fullText);
- speech=utterance;utterance.lang=prefs.lang==='te'?'te-IN':'en-US';utterance.voice=voice??null;utterance.rate=speed;
- utterance.onstart=()=>{if(speech===utterance)setBriefingState('playing')};
- utterance.onboundary=event=>{if(speech===utterance&&fullText.length)setBriefingProgress((chapter + (event.charIndex / fullText.length)) / queue.length)};
- utterance.onpause=()=>{if(speech===utterance)setBriefingState('paused')};
- utterance.onresume=()=>{if(speech===utterance)setBriefingState('playing')};
- utterance.onend=()=>{if(speech!==utterance)return;if(chapter+1<queue.length){chapter++;paintPlayer();speak()}else{setBriefingProgress(1);setBriefingState('idle');$('audio-note').textContent='Briefing complete.'}};
- utterance.onerror=()=>{if(speech===utterance){setBriefingState('idle');$('audio-note').textContent='Audio could not play. You can read the transcript below.'}};
- setBriefingState('playing');
- synth.speak(utterance);
-}
 document.addEventListener('click',event=>{
- const storyLink = event.target.closest('.x-feed-post a, .x-archive-item a, .x-related-item a, .x-side-mini-list a, #player ol a');
+ if (event.target.closest('#saved-stories-title + .saved-story-list a')) return;
+ const storyLink = event.target.closest('.x-feed-post a, .x-archive-item a, .x-related-item a, .x-side-mini-list a');
  if (storyLink && !storyLink.closest('.story-photo') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
   const linkUrl = new URL(storyLink.href, location.origin);
   if (linkUrl.origin === location.origin) {
@@ -756,29 +639,20 @@ document.addEventListener('click',event=>{
   $('story-view')?.querySelector('[data-story-language]')?.focus();
  }
  if (b.dataset.trigger && $(b.dataset.trigger)) $(b.dataset.trigger).click();
- if(b.dataset.audio==='play')speak();
- if(b.dataset.audio==='pause'&&window.speechSynthesis){const synth=window.speechSynthesis;if(synth.paused){synth.resume();setBriefingState('playing')}else{synth.pause();setBriefingState('paused')}}
- if(b.dataset.audio==='next'&&chapter+1<queue.length){chapter++;paintPlayer();speak()}
- if(b.dataset.audio==='speed'){speed=speed===1?1.25:speed===1.25?1.5:1;paintPlayer();speak()}
- if(b.dataset.audio==='stop')resetPlayer();
+
 });
 document.addEventListener('desi-saved-stories-change', () => {
  saved = storyActions.saved();
- if (filter === 'saved') render();
- else renderSavedSidePanel();
+ refreshSavedDialog();
  loadSavedStoryPreviews();
 });
 $('saved').onclick=()=>{
- clearArticleLocation();
- closeStoryView();
- filter=filter==='saved'?'all':'saved';
- render();
- if (filter==='saved') loadSavedStoryPreviews();
+ open(savedStoriesMarkup());
+ loadSavedStoryPreviews();
 };
-function switchLanguage(){prefs.lang=prefs.lang==='en'?'te':'en';save('edition-prefs',prefs);resetPlayer();render()}
+function switchLanguage(){prefs.lang=prefs.lang==='en'?'te':'en';save('edition-prefs',prefs);briefing.reset();render()}
 $('language').onclick=switchLanguage;
 $('edition').onclick=$('prefs').onclick=preferences;
-$('play').onclick=player;
 $('close').onclick=()=>$('dialog').close();
 function handleArticleNavigation() {
  if (requestedArticleId()) storyRoute();
@@ -791,13 +665,9 @@ function handleArticleNavigation() {
 }
 addEventListener('hashchange', handleArticleNavigation);
 addEventListener('popstate', handleArticleNavigation);
-$('wave').innerHTML=[12,20,28,16,32,22,36,26,18,28,14].map((h,i)=>`<i style="--bar:${h}px;--i:${i};height:${h}px"></i>`).join('');
-if (isDemoEdition) {
- $('demo-edition-link')?.setAttribute('aria-current', 'page');
- if ($('briefing').parentNode === $('reader-main')) $('reader-main').insertBefore($('news'), $('briefing'));
-}
 window.addEventListener('resize', () => positionNavIndicator(false));
 window.addEventListener('scroll', updateReadingProgress, { passive: true });
+if (isDemoEdition) briefing.setStories(editionStories);
 render();
 if (requestedArticleId()) {
  storyRoute();
@@ -822,6 +692,7 @@ async function refreshPublishedStories() {
   publishedFeedETag = response.headers.get('ETag');
   usMore = data.usMore ?? [];
   publishedStories = data.stories;
+  briefing.setStories(publishedStories.length ? publishedStories : editionStories);
   const known = new Set(stories.map(story => story.id));
   stories.unshift(...publishedStories.filter(story => !known.has(story.id)));
   render();

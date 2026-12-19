@@ -58,3 +58,52 @@ function storyLocation(input) {
  const metro = input?.metro;
  return Object.hasOwn(metros, metro) && metros[metro][1] === state ? {state, metro} : {state};
 }
+
+function inRing(lng, lat, ring) {
+ let inside = false;
+ for (let i = 0, prev = ring.length - 1; i < ring.length; prev = i++) {
+  const [aLng, aLat] = ring[i];
+  const [bLng, bLat] = ring[prev];
+  if ((aLat > lat) !== (bLat > lat) && lng < (bLng - aLng) * (lat - aLat) / (bLat - aLat) + aLng) {
+   inside = !inside;
+  }
+ }
+ return inside;
+}
+
+function detectState(lng, lat, boundaries) {
+ for (const [state, shape] of Object.entries(boundaries)) {
+  const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
+  if (polygons.some(([outer, ...holes]) => inRing(lng, lat, outer) && !holes.some(hole => inRing(lng, lat, hole)))) return state;
+ }
+ return null;
+}
+
+function detectMetro(lat, lng, state) {
+ const longitudeScale = Math.cos(lat * Math.PI / 180);
+ let result = null;
+ let distance = 65;
+ for (const [id, [, metroState, metroLat, metroLng]] of Object.entries(metros)) {
+  if (metroState !== state) continue;
+  const estimate = 111 * Math.hypot(lat - metroLat, (lng - metroLng) * longitudeScale);
+  if (estimate >= distance) continue;
+  distance = estimate;
+  result = id;
+ }
+ return result;
+}
+
+async function detectArea() {
+ if (!navigator.geolocation) throw new Error('Geolocation is unavailable.');
+ const {coords} = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{
+  enableHighAccuracy:false, timeout:10000, maximumAge:300000,
+ }));
+ if (coords.accuracy > 100000) throw new Error('The reported location is too broad.');
+ const response = await fetch('/state-boundaries.json');
+ if (!response.ok) throw new Error('Location lookup is unavailable.');
+ const {states:boundaries} = await response.json();
+ const state = detectState(coords.longitude, coords.latitude, boundaries);
+ if (!state) throw new Error('No U.S. state matched.');
+ const metro = coords.accuracy <= 25000 ? detectMetro(coords.latitude, coords.longitude, state) : null;
+ return metro ? 'metro:' + metro : 'state:' + state;
+}

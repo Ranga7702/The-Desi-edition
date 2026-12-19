@@ -459,8 +459,8 @@ function renderNotesPage(url, head) {
   const title = telugu ? 'బర్డ్' : 'Bird';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ${telugu ? 'ది దేశీ ఎడిషన్' : 'The Desi Edition'}</title>
-    <link rel="stylesheet" href="/style.css?v=dev-release-1"><link rel="stylesheet" href="/notes.css?v=dev-release-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/auth.js?v=dev-release-1"></script><script defer src="/notes.js?v=dev-release-1"></script></head>
+    <link rel="stylesheet" href="/style.css?v=briefing-1"><link rel="stylesheet" href="/notes.css?v=dev-release-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/auth.js?v=dev-release-1"></script><script defer src="/notes.js?v=dev-release-1"></script><script defer src="/briefing.js?v=1"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <div class="notes-mast-actions">
@@ -469,6 +469,7 @@ function renderNotesPage(url, head) {
       </div>
     </header>
     <main class="wrap notes-main" data-analytics-page="/bird">
+      ${renderBriefing(lang)}
       <section class="notes-widget notes-desk" data-notes data-thread="${id}">
         <header class="notes-page-title"><h1>${title}</h1><div class="notes-page-tools"></div></header>
         <div class="notes-mount"></div>

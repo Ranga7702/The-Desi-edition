@@ -8,7 +8,7 @@ const regionalCopy = {
   en: {
     title: 'Regional News', home: 'Top Stories', ap: 'Andhra Pradesh', ts: 'Telangana',
     immigration: 'US Immigration', community: 'Indians in America', bird: 'Bird',
-    tagline: 'A daily read for Indians in America', briefing: 'The Morning Briefing',
+    tagline: 'A daily read for Indians in America',
     read: 'Read full story', back: 'Back to stories', why: 'Why it matters',
     older: 'Older stories', newer: 'Newer stories', empty: 'Stories will appear here as they are published.',
     missing: 'Story unavailable', sections: 'News sections', pages: 'More stories', alternate: 'తెలుగు',
@@ -18,7 +18,7 @@ const regionalCopy = {
   te: {
     title: 'ప్రాంతీయ వార్తలు', home: 'ముఖ్య వార్తలు', ap: 'ఆంధ్రప్రదేశ్', ts: 'తెలంగాణ',
     immigration: 'అమెరికా ఇమిగ్రేషన్', community: 'అమెరికాలో భారతీయులు', bird: 'బర్డ్',
-    tagline: 'అమెరికాలోని భారతీయుల కోసం రోజువారీ వార్తలు', briefing: 'ఉదయ వార్తలు',
+    tagline: 'అమెరికాలోని భారతీయుల కోసం రోజువారీ వార్తలు',
     read: 'పూర్తి కథనం చదవండి', back: 'వార్తలకు తిరిగి వెళ్లండి', why: 'ఈ వార్త ఎందుకు ముఖ్యం?',
     older: 'పాత కథనాలు', newer: 'కొత్త కథనాలు', empty: 'కథనాలు ప్రచురితమైన వెంటనే ఇక్కడ కనిపిస్తాయి.',
     missing: 'కథనం అందుబాటులో లేదు', sections: 'వార్తా విభాగాలు', pages: 'మరిన్ని కథనాలు', alternate: 'English',
@@ -172,6 +172,7 @@ async function renderRegionalNews(url, env, head) {
   } else if (story) {
     content = `<div class="x-story-page">
       <div class="x-story-page-bar"><a class="x-story-back" href="${back}">${labels.back}</a>${languageLink}</div>
+      ${renderBriefing(lang)}
       <article class="x-story-page-article regional-story">
         <div class="x-story-author">${avatar}<div class="x-story-identity">
           <div class="x-story-name-row"><strong>The Desi Edition</strong></div>${metadata(story)}
@@ -208,6 +209,7 @@ async function renderRegionalNews(url, env, head) {
     const older = page < lastPage ? `<a href="${escapeHtml(regionalUrl({ lang, state, page: page + 1 }))}">${labels.older}</a>` : '';
     content = `<nav id="nav" class="regional-feed-nav" aria-label="${labels.sections}">${tabs}</nav>
       <div class="section-title regional-section-heading"><h1>${escapeHtml(title)}</h1>${languageLink}</div>
+      ${renderBriefing(lang)}
       ${cards ? `<div class="feed regional-feed">${cards}</div>` : `<p class="regional-empty">${labels.empty}</p>`}
       ${newer || older ? `<nav class="regional-pages" aria-label="${labels.pages}">${newer}${older}</nav>` : ''}`;
   }
@@ -217,7 +219,7 @@ async function renderRegionalNews(url, env, head) {
   const mastDate = `<time datetime="${day}" data-reader-today>${formattedDay}</time>`;
   const account = '<span class="auth-slot" data-auth-slot></span>';
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=story-actions-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/story-actions.js?v=1"></script>'}
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=briefing-1"><link rel="stylesheet" href="/auth.css?v=dev-release-1">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/story-actions.js?v=1"></script><script defer src="/briefing.js?v=1"></script>'}
     <script defer src="/reader-time.js?v=2"></script><script defer src="/auth.js?v=dev-release-1"></script>${story?'<link rel="stylesheet" href="/notes.css?v=dev-release-1"><script defer src="/notes.js?v=dev-release-1"></script>':''}</head>
     <body class="x-app-body regional-edition${story ? ' is-reading-story' : ''}">
       <header class="x-mobile-mast">
@@ -237,7 +239,6 @@ async function renderRegionalNews(url, env, head) {
           <div class="x-side-card x-utility-card">
             <p class="tag x-side-tagline">${labels.tagline}</p>
             <div class="x-utility-row"><span class="edition-stamp">${mastDate}</span></div>
-            <a class="regional-briefing-link" href="${home}#briefing">${labels.briefing}</a>
           </div><footer class="x-side-footer">${regionalBrand(home, 'brand-footer')}</footer>
         </aside>`}
       </div>

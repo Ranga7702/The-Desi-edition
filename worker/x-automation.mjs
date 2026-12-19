@@ -375,8 +375,8 @@ function publicUsStory({ id, cat, title, summary, body, why, publishedOn, publis
     location: storyLocation(location ?? earlierStoryLocations[id]) };
 }
 
-function publicRegionalPreview({ id, cat, title, summary, publishedOn, publishedAt, featured }, photo) {
-  return { id, cat, title, summary, publishedOn, publishedAt, featured, regional: true, ...(photo && {
+function publicRegionalPreview({ id, cat, title, summary, why, publishedOn, publishedAt, featured }, photo) {
+  return { id, cat, title, summary, why, publishedOn, publishedAt, featured, regional: true, ...(photo && {
     img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
   }) };
 }

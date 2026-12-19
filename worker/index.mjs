@@ -114,6 +114,7 @@ async function renderAccount(request, url, env) {
     LANG_LINK: langLink,
     BODY: accountDetails,
     FOOTER: footerNote,
+    BRIEFING: renderBriefing(lang),
   };
   return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key] ?? '');
 }
@@ -190,8 +191,9 @@ function renderLegalPage(kind, url) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${escapeHtml(doc.title)} | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=dev-release-1">
+  <link rel="stylesheet" href="/style.css?v=briefing-1">
   <link rel="stylesheet" href="/auth.css?v=dev-release-1">
+  <script defer src="/briefing.js?v=1"></script>
 </head>
 <body class="x-login-page">
   <header class="mast wrap account-mast">
@@ -221,6 +223,7 @@ function renderLegalPage(kind, url) {
         <a href="${loginHref}">${escapeHtml(copyLang.signIn)}</a>
       </div>
     </article>
+    ${renderBriefing(lang)}
   </main>
 </body>
 </html>`;
@@ -327,6 +330,7 @@ export default {
 
     const { contentType, content, binary } = asset;
     let body = binary ? Uint8Array.from(atob(content), char => char.charCodeAt(0)) : content;
+    if (isReader) body = body.replace('<!--reader-briefing-->', renderBriefing(url.searchParams.get('lang') === 'te' ? 'te' : 'en', true));
     if (isDemoEdition) body = body.replace('<title>The Desi Edition</title>', '<title>Demo Edition | The Desi Edition</title>');
     else if (isReader) body = renderHomepageMasthead(body);
     return new Response(head ? null : body, {
