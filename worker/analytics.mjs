@@ -1,5 +1,5 @@
 const analyticsUuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
-const analyticsPublicPath = /^(?:\/(?:#(?:[a-z0-9-]{1,100})|\?section=(?:us-immigration|indians-in-america))?|\/demo-edition(?:#[a-z0-9-]{1,100})?|\/ap-ts(?:\/x-[a-f0-9]{32}|\?state=(?:ap|ts))?)$/;
+const analyticsPublicPath = /^(?:\/(?:#(?:[a-z0-9-]{1,100})|\?section=(?:us-immigration|indians-in-america))?|\/article\/[a-z0-9-]{1,100}|\/demo-edition(?:#[a-z0-9-]{1,100})?|\/ap-ts(?:\/x-[a-f0-9]{32}|\?state=(?:ap|ts))?)$/;
 const analyticsAutomatedAgent = /\b(?:[a-z0-9_-]*(?:bot|crawler|spider)|headlesschrome|lighthouse|google-inspectiontool|feedfetcher-google|facebookexternalhit|curl|wget|python-requests|python-urllib|go-http-client)\b/i;
 const analyticsAutomationSigner = /^"?(?:https:\/\/chatgpt\.com\/?|https:\/\/web-bot-auth\.cloudflare-browser-rendering-[\w-]+\.workers\.dev\/?)"?$/i;
 const analyticsPrivateHeaders = {

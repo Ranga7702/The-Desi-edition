@@ -120,13 +120,18 @@
     return doc.documentElement;
   }
 
+  function sanitizeReturnPath(raw) {
+    if (typeof raw !== 'string') return '';
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return '';
+    if (/^\/login(?:[/?#]|$)/.test(trimmed)) return '';
+    return trimmed;
+  }
+
   function currentReturnTo() {
     if (location.pathname === '/login' || location.pathname === '/login/') {
-      const fromQuery = new URLSearchParams(location.search).get('return_to');
-      if (fromQuery && fromQuery.startsWith('/') && !fromQuery.startsWith('//') && !fromQuery.includes('\\')) {
-        return fromQuery;
-      }
-      return '/';
+      const params = new URLSearchParams(location.search);
+      return sanitizeReturnPath(params.get('next') || params.get('return_to')) || '/';
     }
     return location.pathname + location.search + location.hash;
   }
@@ -200,7 +205,7 @@
       googleBtn.addEventListener('click', async () => {
         if (!loaded && sessionPromise) await sessionPromise;
         if (session.googleConfigured) {
-          const target = '/api/auth/google?return_to=' + encodeURIComponent(returnTo || currentReturnTo());
+          const target = '/api/auth/google?next=' + encodeURIComponent(returnTo || currentReturnTo());
           location.assign(target);
         } else {
           errorBox.textContent = t('googleNotConfigured');
@@ -662,7 +667,7 @@
     document.querySelectorAll('[data-auth-login-form]').forEach(container => {
       if (container.dataset.mounted) return;
       container.dataset.mounted = 'true';
-      const returnTo = container.dataset.returnTo || '/';
+      const returnTo = currentReturnTo() !== '/' ? currentReturnTo() : (sanitizeReturnPath(container.dataset.returnTo) || '/');
       const widget = buildAuthWidget({
         returnTo,
         onAuthenticated: () => {
@@ -722,6 +727,9 @@
     openSignIn,
     openSignOut,
     refresh,
+    isSignedIn: () => session.signedIn,
+    ready: () => (loaded ? Promise.resolve(session) : (sessionPromise || refresh()).then(() => session)),
+    checkSession: () => refresh().then(() => session),
     getCsrfToken: () => session.csrfToken,
   };
   mountLoginForms();

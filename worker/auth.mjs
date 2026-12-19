@@ -30,6 +30,7 @@ function safeReturnTo(value) {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
   if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return '';
+  if (/^\/login(?:[/?#]|$)/.test(trimmed)) return '';
   return trimmed.slice(0, 512);
 }
 
@@ -395,7 +396,7 @@ async function handleGoogleStart(url, env) {
     return json({ error: 'Google sign-in is not configured on this server yet.' }, 503);
   }
   const state = randomHex(24);
-  const returnTo = safeReturnTo(url.searchParams.get('return_to')) || '/';
+  const returnTo = safeReturnTo(url.searchParams.get('next') ?? url.searchParams.get('return_to')) || '/';
   const payload = JSON.stringify({ state, returnTo });
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   authUrl.searchParams.set('client_id', env.GOOGLE_CLIENT_ID.trim());

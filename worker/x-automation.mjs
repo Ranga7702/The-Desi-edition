@@ -368,10 +368,18 @@ const earlierStoryLocations = {
   'x-5c930ee9ae815a99ba9feead50e348c3': {state:'IL', metro:'chicago'},
 };
 
-function publicUsStory({ id, cat, title, summary, body, why, publishedOn, publishedAt, location, featured, photo }) {
+function publicUsStory({ id, cat, title, summary, body, why, sources, publishedOn, publishedAt, location, featured, photo }) {
   return { id, cat, title, summary, body, why, publishedOn, publishedAt, featured,
+    ...(sources && { sources }),
     ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en),
       photo: [photo.description, photo.author, photo.sourceUrl, photo.license, photo.licenseUrl] }),
+    location: storyLocation(location ?? earlierStoryLocations[id]) };
+}
+
+function publicTeaserStory({ id, cat, title, summary, publishedOn, publishedAt, location, featured, photo, regional }) {
+  return { id, cat, title, summary, publishedOn, publishedAt, featured,
+    ...(regional && { regional: true }),
+    ...(photo && { img: photo.file, imageLabel: regionalPhotoLabel(photo, regionalCopy.en) }),
     location: storyLocation(location ?? earlierStoryLocations[id]) };
 }
 
@@ -381,14 +389,38 @@ async function findPublishedStory(env, id) {
   return indexed ?? legacy?.find(article => article.status === 'published' && article.id === id);
 }
 
-async function publishedAutomationStory(env, id) {
+const seedArticleMap = new Map([...editionStories, ...sampleStories, ...xHighlights].map(story => [story.id, story]));
+
+async function publishedArticleById(request, url, env, id) {
+  const session = await resolveAuthSession(request, env);
+  if (!session.signedIn) {
+    const nextUrl = '/article/' + encodeURIComponent(id);
+    return json({ error: 'Sign in required to read the full article.', loginUrl: '/login?next=' + encodeURIComponent(nextUrl) }, 401);
+  }
+  const seed = seedArticleMap.get(id);
+  if (seed) return json({ story: seed });
+  if (!articleId.test(id)) return automationError('Story unavailable.', 404);
   const story = await findPublishedStory(env, id);
   if (!story) return automationError('Story unavailable.', 404);
   if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
   return json({ story: publicUsStory(story) });
 }
 
-async function publishedAutomationStories(env, query, previousETag) {
+async function publishedAutomationStory(request, env, id) {
+  const session = await resolveAuthSession(request, env);
+  if (!session.signedIn) {
+    const nextUrl = '/article/' + encodeURIComponent(id);
+    return json({ error: 'Sign in required to read the full article.', loginUrl: '/login?next=' + encodeURIComponent(nextUrl) }, 401);
+  }
+  const story = await findPublishedStory(env, id);
+  if (!story) return automationError('Story unavailable.', 404);
+  if (isRegional(story) && validStoryBody(story.body)) return json({ url: `/ap-ts/${id}` });
+  return json({ story: publicUsStory(story) });
+}
+
+async function publishedAutomationStories(request, env, query, previousETag) {
+  const session = await resolveAuthSession(request, env);
+  const serializeUs = session.signedIn ? publicUsStory : publicTeaserStory;
   const includeRegional = query.get('scope') === 'all';
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const published = (rows ?? []).filter(article => article.status === 'published');
@@ -399,11 +431,11 @@ async function publishedAutomationStories(env, query, previousETag) {
   if (category === '0' || category === '1') {
     const cat = Number(category);
     const result = await archivedNewsPage(env.DB, [cat], homepage.filter(story => story.cat === cat), usNewsPageSize, Number(query.get('page')));
-    return json({ ...result, stories: result.stories.map(publicUsStory) });
+    return json({ ...result, stories: result.stories.map(serializeUs) });
   }
   if (!includeRegional) {
     const indexed = await indexedStories(env.DB, [0, 1], 50);
-    return json({ stories: [...indexed, ...homepage].sort(archiveSort).slice(0, 50).map(publicUsStory) });
+    return json({ stories: [...indexed, ...homepage].sort(archiveSort).slice(0, 50).map(serializeUs) });
   }
   const indexed = await Promise.all([0, 1, 2, 3].map(cat => indexedStories(env.DB, [cat], usNewsPageSize + 1)));
   const stories = [];
@@ -415,7 +447,7 @@ async function publishedAutomationStories(env, query, previousETag) {
     if (cat < 2) usMore[cat] = latest.length > usNewsPageSize;
     for (const article of latest.slice(0, usNewsPageSize)) {
       if (!isRegional(article) || !validStoryBody(article.body)) {
-        stories.push(publicUsStory(article));
+        stories.push(serializeUs(article));
         continue;
       }
       const { id, title, summary, publishedOn, publishedAt, featured } = article;
@@ -426,7 +458,7 @@ async function publishedAutomationStories(env, query, previousETag) {
     }
   }
   const body = JSON.stringify({ stories, usMore });
-  const digest = await crypto.subtle.digest('SHA-256', textEncoder.encode(body));
+  const digest = await crypto.subtle.digest('SHA-256', textEncoder.encode((session.signedIn ? 'auth:' : 'anon:') + body));
   const etag = '"' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('') + '"';
   const headers = {
     'ETag': etag, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',

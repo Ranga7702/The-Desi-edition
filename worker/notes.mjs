@@ -375,8 +375,8 @@ function renderNotesPage(url, head) {
   const title = telugu ? 'బర్డ్' : 'Bird';
   const body = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | ${telugu ? 'ది దేశీ ఎడిషన్' : 'The Desi Edition'}</title>
-    <link rel="stylesheet" href="/style.css?v=x6"><link rel="stylesheet" href="/notes.css?v=11"><link rel="stylesheet" href="/auth.css?v=3">
-    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=12"></script><script defer src="/auth.js?v=4"></script></head>
+    <link rel="stylesheet" href="/style.css?v=x17"><link rel="stylesheet" href="/notes.css?v=13"><link rel="stylesheet" href="/auth.css?v=6">
+    <script defer src="/analytics.js?v=filtered-visits"></script><script defer src="/notes.js?v=13"></script><script defer src="/auth.js?v=5"></script></head>
     <body class="notes-page"><header class="notes-mast wrap">
       <a class="brand brand-footer" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="38" height="34" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
       <div class="notes-mast-actions">

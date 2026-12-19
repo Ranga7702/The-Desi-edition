@@ -40,10 +40,39 @@ let usMore = [];
 const storyRequests = new Set();
 let filter=initialSection === -1 ? 'all' : initialSection, queue=[], chapter=0, speech, speed=1;
 const save=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const queryLang = new URLSearchParams(location.search).get('lang');
+if (queryLang === 'te' || queryLang === 'en') { prefs.lang = queryLang; save('edition-prefs', prefs); }
 const t=label=>prefs.lang==='te' ? te[label]??label : label;
 const localized=pair=>pair[prefs.lang==='te'?1:0];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const isDemoEdition = /^\/demo-edition\/?$/.test(location.pathname);
+function storyUrl(story) {
+ return story.regional
+  ? '/ap-ts/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '')
+  : '/article/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '');
+}
+function loginUrlFor(nextPath) {
+ const params = new URLSearchParams();
+ params.set('next', nextPath);
+ if (prefs.lang === 'te') params.set('lang', 'te');
+ return '/login?' + params.toString();
+}
+function requestedArticleId() {
+ const match = location.pathname.match(/^\/article\/([a-z0-9-]+)\/?$/i);
+ if (match) return match[1];
+ return location.hash.slice(1);
+}
+function clearArticleLocation(sectionUrl = null) {
+ if (sectionUrl) {
+  history.replaceState(null, '', sectionUrl);
+  return;
+ }
+ if (/^\/article\/([a-z0-9-]+)\/?$/i.test(location.pathname)) {
+  history.pushState(null, '', isDemoEdition ? '/demo-edition' : '/');
+ } else if (location.hash) {
+  history.replaceState(null, '', location.pathname + location.search);
+ }
+}
 function selectedLocation(value) {
  const [kind, id] = value.split(':');
  if (kind === 'metro' && Object.hasOwn(metros, id)) return {state:metros[id][1], metro:id, label:metros[id][0]};
@@ -226,7 +255,7 @@ function renderSavedSidePanel() {
  panel.innerHTML = `<div class="x-side-card-head x-side-head-row"><h2 id="right-saved-title">${t('Saved stories')}</h2><span class="x-side-count">${items.length}</span></div>`
   + (items.length
    ? `<ul class="x-side-mini-list">${items.slice(0, 3).map(s => {
-     const href = s.regional ? '/ap-ts/' + s.id + (prefs.lang === 'te' ? '?lang=te' : '') : '#' + s.id;
+     const href = storyUrl(s);
      return `<li><a href="${href}"><strong>${esc(localized(s.title))}</strong><span>${esc(storySection(s))}</span></a></li>`;
     }).join('')}</ul>` + (items.length > 3 ? `<button type="button" class="x-side-more-btn" data-trigger="saved">${t('View all')} (${items.length})</button>` : '')
    : `<p class="x-side-empty">${t('Saved stories will appear here.')}</p>`);
@@ -334,7 +363,7 @@ function storyActionBar(story, title, href, compactReply = false) {
  </div>`;
 }
 function storyCard(story, withPhoto = true, compact = false) {
- const href = story.regional ? '/ap-ts/' + story.id + (prefs.lang === 'te' ? '?lang=te' : '') : '#' + story.id;
+ const href = storyUrl(story);
  const heading = compact ? 'h4' : 'h3';
  const title = esc(localized(story.title));
  const isSaved = saved.includes(story.id);
@@ -398,22 +427,43 @@ function closeStoryView() {
  }
  return wasOpen;
 }
-function storyRoute(skipScroll = false){
- const id = location.hash.slice(1);
- const s=stories.find(item=>item.id===id);
+let activeStoryRouteId = null;
+async function storyRoute(skipScroll = false){
+ const id = requestedArticleId();
  const view = $('story-view');
- if (!s && !isDemoEdition && /^x-[a-f0-9]{32}$/.test(id) && !storyRequests.has(id)) {
-  storyRequests.add(id);
-  fetch('/api/published-stories/'+id).then(async response => {
-   if (!response.ok) return;
+ if(!id || !view)return false;
+ activeStoryRouteId = id;
+ const langQuery = prefs.lang === 'te' ? '?lang=te' : '';
+ let s = stories.find(item=>item.id===id);
+ try {
+  const response = await fetch('/api/articles/' + encodeURIComponent(id), { credentials: 'same-origin' });
+  if (activeStoryRouteId !== id || requestedArticleId() !== id) return false;
+  if (response.status === 401) {
+   location.replace(loginUrlFor('/article/' + id + langQuery));
+   return false;
+  }
+  if (response.ok) {
    const data = await response.json();
-   if (data.story && !stories.some(item=>item.id===id)) stories.unshift(data.story);
-   if (location.hash !== '#'+id) return;
-   if (data.url) location.assign(data.url + (prefs.lang === 'te' ? '?lang=te' : ''));
-   else if (view && view.hidden) storyRoute();
-  }).catch(() => {}).finally(() => storyRequests.delete(id));
+   if (activeStoryRouteId !== id || requestedArticleId() !== id) return false;
+   if (data.url) {
+    location.replace(data.url + langQuery);
+    return true;
+   }
+   if (data.story) {
+    const idx = stories.findIndex(item => item.id === id);
+    if (idx >= 0) stories[idx] = { ...stories[idx], ...data.story };
+    else stories.unshift(data.story);
+    s = stories.find(item => item.id === id);
+   }
+  }
+ } catch {
+  const sess = await window.desiAuth?.checkSession?.().catch(() => null);
+  if (!sess?.signedIn) {
+   location.replace(loginUrlFor('/article/' + id + langQuery));
+   return false;
+  }
  }
- if(!s || s.regional || !view)return false;
+ if(!s || s.regional || activeStoryRouteId !== id)return false;
  if ($('dialog').open) $('dialog').close();
  if (!document.body.classList.contains('is-reading-story')) savedFeedScrollY = window.scrollY;
  const editionDate = $('edition-date');
@@ -435,7 +485,7 @@ function storyRoute(skipScroll = false){
  const relatedList = [...sameTopic, ...others].slice(0, 3);
  const relatedHtml = relatedList.length
   ? `<section class="x-related-stories" aria-labelledby="related-title"><h2 id="related-title">${t('Related stories')}</h2><div class="x-related-grid">${relatedList.map(item =>
-    `<article class="x-related-item"><a href="#${item.id}"><span>${esc(storySection(item))}</span><h3>${esc(localized(item.title))}</h3></a></article>`
+    `<article class="x-related-item"><a href="${storyUrl(item)}"><span>${esc(storySection(item))}</span><h3>${esc(localized(item.title))}</h3></a></article>`
    ).join('')}</div></section>`
   : '';
  const metaItems = [date, storySection(s)].filter(Boolean).map(item => '<span>'+esc(item)+'</span>').join('<span aria-hidden="true">·</span>');
@@ -455,7 +505,7 @@ function storyRoute(skipScroll = false){
    <aside class="x-story-why"><h3>${t('Why it matters')}</h3><p>${esc(localized(s.why))}</p></aside>
    ${sourcesHtml}
    <div class="x-story-meta-bar">${metaItems}</div>
-   ${storyActionBar(s, title, '#' + s.id, true)}
+   ${storyActionBar(s, title, storyUrl(s), true)}
   </article>
   ${discussion}
   ${relatedHtml}
@@ -473,7 +523,7 @@ function storyRoute(skipScroll = false){
  }
  updateReadingProgress();
  window.desiMountNotes?.(view.querySelector('[data-notes]'));
- window.desiPageView?.((isDemoEdition ? '/demo-edition' : '/') + '#' + s.id);
+ window.desiPageView?.((isDemoEdition ? '/demo-edition#' : '/article/') + s.id);
  return true;
 }
 function locationOptions() {
@@ -640,7 +690,7 @@ function player(){
 }
 function paintPlayer(){
  const countLabel = queue.length ? `${chapter + 1}/${queue.length}` : '';
- $('player').innerHTML=queue.length?'<div class="x-player-head"><span id="brief-live-badge" class="x-brief-badge" hidden></span><span class="x-brief-chapter">'+countLabel+'</span><div role="status" class="x-player-track">'+esc(localized(queue[chapter].title))+'</div></div><div class="x-brief-progress" aria-hidden="true"><div id="brief-progress-fill" class="x-brief-progress-fill"></div></div><div class="x-player-controls"><button data-audio="play">'+t('Play chapter')+'</button><button data-audio="pause">'+t('Pause / resume')+'</button><button data-audio="next" '+(chapter+1>=queue.length?'disabled':'')+'>'+t('Next chapter')+'</button><button data-audio="speed">'+speed+'×</button></div><details><summary>'+t('Transcript')+'</summary><ol>'+queue.map(s=>'<li><a href="#'+s.id+'">'+esc(localized(s.title))+'</a><p>'+esc(localized(s.summary)+' '+localized(s.why))+'</p></li>').join('')+'</ol></details><div id="audio-note" role="status"></div>':'<p>No stories match your selected topics. Update your topics or edition.</p>';
+ $('player').innerHTML=queue.length?'<div class="x-player-head"><span id="brief-live-badge" class="x-brief-badge" hidden></span><span class="x-brief-chapter">'+countLabel+'</span><div role="status" class="x-player-track">'+esc(localized(queue[chapter].title))+'</div></div><div class="x-brief-progress" aria-hidden="true"><div id="brief-progress-fill" class="x-brief-progress-fill"></div></div><div class="x-player-controls"><button data-audio="play">'+t('Play chapter')+'</button><button data-audio="pause">'+t('Pause / resume')+'</button><button data-audio="next" '+(chapter+1>=queue.length?'disabled':'')+'>'+t('Next chapter')+'</button><button data-audio="speed">'+speed+'×</button></div><details><summary>'+t('Transcript')+'</summary><ol>'+queue.map(s=>'<li><a href="'+storyUrl(s)+'">'+esc(localized(s.title))+'</a><p>'+esc(localized(s.summary)+' '+localized(s.why))+'</p></li>').join('')+'</ol></details><div id="audio-note" role="status"></div>':'<p>No stories match your selected topics. Update your topics or edition.</p>';
  const dock=$('reading-audio-dock');
  if(dock){
   if(queue.length && !$('player').hidden){
@@ -672,21 +722,43 @@ function speak(){
  synth.speak(utterance);
 }
 document.addEventListener('click',event=>{
- const storyLink = event.target.closest('.x-feed-post a[href^="#"], .x-archive-item a[href^="#"], .x-related-item a[href^="#"], .x-side-mini-list a[href^="#"]');
- if (storyLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
-  const targetHash = storyLink.getAttribute('href');
-  const targetId = targetHash.slice(1);
-  if (stories.some(item => item.id === targetId && !item.regional) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-   event.preventDefault();
-   const card = storyLink.closest('.x-feed-post, .x-archive-item, .x-related-item, li');
-   document.querySelectorAll('.x-post-selecting').forEach(el => el.classList.remove('x-post-selecting'));
-   card?.classList.add('x-post-selecting');
-   clearTimeout(selectingStoryTimer);
-   selectingStoryTimer = setTimeout(() => {
-    card?.classList.remove('x-post-selecting');
-    location.hash = targetHash;
-   }, 250);
-   return;
+ const storyLink = event.target.closest('.x-feed-post a, .x-archive-item a, .x-related-item a, .x-side-mini-list a, #player ol a');
+ if (storyLink && !storyLink.closest('.story-photo') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+  const linkUrl = new URL(storyLink.href, location.origin);
+  if (linkUrl.origin === location.origin) {
+   const articlePathMatch = linkUrl.pathname.match(/^\/article\/([a-z0-9-]+)\/?$/i);
+   const regionalPathMatch = linkUrl.pathname.match(/^\/ap-ts\/(x-[a-f0-9]{32})\/?$/i);
+   const targetId = articlePathMatch?.[1] || (linkUrl.hash ? linkUrl.hash.slice(1) : null);
+   if (regionalPathMatch || (targetId && (stories.some(item => item.id === targetId && !item.regional) || /^x-[a-f0-9]{32}$/.test(targetId)))) {
+    event.preventDefault();
+    const card = storyLink.closest('.x-feed-post, .x-archive-item, .x-related-item, li');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+     document.querySelectorAll('.x-post-selecting').forEach(el => el.classList.remove('x-post-selecting'));
+     card?.classList.add('x-post-selecting');
+    }
+    const langQuery = prefs.lang === 'te' ? '?lang=te' : '';
+    const nextPath = regionalPathMatch
+     ? linkUrl.pathname + (linkUrl.search || langQuery)
+     : '/article/' + encodeURIComponent(targetId) + langQuery;
+    const waitAnim = reduced ? Promise.resolve() : new Promise(r => setTimeout(r, 230));
+    const sessionCheck = window.desiAuth?.checkSession ? window.desiAuth.checkSession() : Promise.resolve({ signedIn: false });
+    clearTimeout(selectingStoryTimer);
+    Promise.all([waitAnim, sessionCheck]).then(([, sess]) => {
+     card?.classList.remove('x-post-selecting');
+     if (!sess?.signedIn) {
+      location.assign(loginUrlFor(nextPath));
+      return;
+     }
+     if (regionalPathMatch) {
+      location.assign(nextPath);
+      return;
+     }
+     history.pushState(null, '', nextPath);
+     storyRoute();
+    });
+    return;
+   }
   }
  }
  const b=event.target.closest('button');if(!b)return;
@@ -694,23 +766,20 @@ document.addEventListener('click',event=>{
   filter = Number(b.dataset.filter);
   if (filter === -1) filter = 'all';
   if (!isDemoEdition) {
-   const url = new URL(location.href);
-   url.hash = '';
+   const url = new URL('/', location.origin);
    const section = usSectionNames[filter];
    if (section) url.searchParams.set('section', section);
-   else url.searchParams.delete('section');
-   url.searchParams.delete('news-page');
    usArchive = null;
-   history.replaceState(null, '', url);
-  } else if (location.hash) {
-   history.replaceState(null, '', location.pathname + location.search);
+   clearArticleLocation(url.pathname + url.search);
+  } else {
+   clearArticleLocation('/demo-edition');
   }
   closeStoryView();
   render();
   trackReaderPage();
  }
  if(b.hasAttribute('data-story-back')){
-  history.replaceState(null,'',location.pathname+location.search);
+  clearArticleLocation();
   closeStoryView();
   trackReaderPage();
  }
@@ -758,7 +827,7 @@ document.addEventListener('click',event=>{
  if(b.dataset.audio==='stop')resetPlayer();
 });
 $('saved').onclick=()=>{
- if (location.hash) history.replaceState(null,'',location.pathname+location.search);
+ clearArticleLocation();
  closeStoryView();
  filter=filter==='saved'?'all':'saved';
  render();
@@ -768,14 +837,17 @@ $('language').onclick=switchLanguage;
 $('edition').onclick=$('prefs').onclick=preferences;
 $('play').onclick=player;
 $('close').onclick=()=>$('dialog').close();
-addEventListener('hashchange',()=>{
- if(location.hash)storyRoute();
+function handleArticleNavigation() {
+ if (requestedArticleId()) storyRoute();
  else {
+  activeStoryRouteId = null;
   closeStoryView();
-  if($('dialog').open)$('dialog').close();
+  if ($('dialog').open) $('dialog').close();
   trackReaderPage();
  }
-});
+}
+addEventListener('hashchange', handleArticleNavigation);
+addEventListener('popstate', handleArticleNavigation);
 $('wave').innerHTML=[12,20,28,16,32,22,36,26,18,28,14].map((h,i)=>`<i style="--bar:${h}px;--i:${i};height:${h}px"></i>`).join('');
 if (isDemoEdition) {
  $('demo-edition-link')?.setAttribute('aria-current', 'page');
@@ -784,13 +856,18 @@ if (isDemoEdition) {
 window.addEventListener('resize', () => positionNavIndicator(false));
 window.addEventListener('scroll', updateReadingProgress, { passive: true });
 render();
-if (!storyRoute() && (!location.hash || isDemoEdition)) trackReaderPage();
+if (requestedArticleId()) {
+ storyRoute();
+} else if (!location.hash || isDemoEdition) {
+ trackReaderPage();
+}
 async function refreshPublishedStories() {
  if (loadingPublishedFeed) return;
  loadingPublishedFeed = true;
  try {
+  await window.desiAuth?.ready?.();
   const headers = publishedFeedETag ? {'If-None-Match': publishedFeedETag} : {};
-  const response = await fetch('/api/published-stories?scope=all', {headers});
+  const response = await fetch('/api/published-stories?scope=all', {headers, credentials: 'same-origin'});
   if (response.status === 304) return;
   if (!response.ok) return;
   const snapshot = await response.text();
@@ -805,7 +882,7 @@ async function refreshPublishedStories() {
   const known = new Set(stories.map(story => story.id));
   stories.unshift(...publishedStories.filter(story => !known.has(story.id)));
   render();
-  if (firstLoad && location.hash && $('story-view')?.hidden) storyRoute();
+  if (firstLoad && requestedArticleId() && $('story-view')?.hidden) storyRoute();
  } finally {
   loadingPublishedFeed = false;
  }

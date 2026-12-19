@@ -99,12 +99,21 @@ function regionalUrl({ id, lang, state, page }) {
   return (id ? '/ap-ts/' + id : '/ap-ts') + (query.size ? '?' + query : '');
 }
 
-async function renderRegionalNews(url, env, head) {
+async function renderRegionalNews(request, url, env, head) {
   const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
   const labels = regionalCopy[lang];
   const i = lang === 'te' ? 1 : 0;
   const detailPath = url.pathname.replace(/\/$/, '').slice('/ap-ts'.length);
   const id = /^\/x-[a-f0-9]{32}$/.test(detailPath) ? detailPath.slice(1) : null;
+  if (id) {
+    const session = await resolveAuthSession(request, env);
+    if (!session.signedIn) {
+      const loginUrl = new URL('/login', url);
+      loginUrl.searchParams.set('next', url.pathname + url.search);
+      if (lang === 'te') loginUrl.searchParams.set('lang', 'te');
+      return Response.redirect(loginUrl, 302);
+    }
+  }
   const requestedState = url.searchParams.get('state');
   const rows = env.BUCKET ? await readObject(env.BUCKET, AUTOMATION_ARTICLES) : null;
   const stories = publishedRegionalStories(rows);
@@ -157,7 +166,7 @@ async function renderRegionalNews(url, env, head) {
   }
 
   const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=x6"><link rel="stylesheet" href="/auth.css?v=3">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=11"><script defer src="/notes.js?v=12"></script>':''}<script defer src="/auth.js?v=4"></script></head><body>
+    <title>${escapeHtml(title)} | The Desi Edition</title><link rel="stylesheet" href="/style.css?v=x17"><link rel="stylesheet" href="/auth.css?v=6">${missing?'':'<script defer src="/analytics.js?v=filtered-visits"></script>'}${story?'<link rel="stylesheet" href="/notes.css?v=13"><script defer src="/notes.js?v=13"></script>':''}<script defer src="/auth.js?v=5"></script></head><body>
     <header class="mast wrap regional-mast"><div class="utility"><a href="/">${labels.home}</a><div class="regional-utility-actions"><a href="/bird${lang === 'te' ? '?lang=te' : ''}">${lang === 'te' ? 'బర్డ్' : 'Bird'}</a><a href="${language}" lang="${lang === 'te' ? 'en' : 'te'}">${labels.alternate}</a><span class="auth-slot" data-auth-slot></span></div></div>
     <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a></header>
     <main class="wrap regional-main${story ? ' regional-detail' : ''}" data-analytics-page="${escapeHtml(regionalUrl(story?{id:story.id}:{state}))}">${content}</main>

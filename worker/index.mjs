@@ -50,10 +50,10 @@ async function renderAccount(request, url, env) {
   const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
   const labels = copy[lang];
   const session = await resolveAuthSession(request, env);
-  const returnTo = safeReturnTo(url.searchParams.get('return_to'));
+  const returnTo = safeReturnTo(url.searchParams.get('next') ?? url.searchParams.get('return_to'));
   const langParams = new URLSearchParams();
   if (lang === 'en') langParams.set('lang', 'te');
-  if (returnTo) langParams.set('return_to', returnTo);
+  if (returnTo) langParams.set('next', returnTo);
   const langLink = '/login' + (langParams.size ? '?' + langParams : '');
   const backHref = returnTo || (lang === 'te' ? '/?lang=te' : '/');
   const displayName = session.name || session.maskedEmail || session.maskedPhone || labels.account;
@@ -119,11 +119,16 @@ export default {
     if (url.pathname === '/admin/analytics' || url.pathname === '/admin/analytics/') return serveAnalyticsDashboard(request, url, env);
     if (url.pathname.startsWith('/api/automation/')) return automationApi(request, url, env);
     if (url.pathname === '/api/published-stories' && request.method === 'GET') {
-      return publishedAutomationStories(env, url.searchParams, request.headers.get('If-None-Match'));
+      return publishedAutomationStories(request, env, url.searchParams, request.headers.get('If-None-Match'));
     }
     const storyId = url.pathname.slice('/api/published-stories/'.length);
     if (url.pathname.startsWith('/api/published-stories/') && articleId.test(storyId) && request.method === 'GET') {
-      return publishedAutomationStory(env, storyId);
+      return publishedAutomationStory(request, env, storyId);
+    }
+    if (url.pathname.startsWith('/api/articles/') && request.method === 'GET') {
+      const requestedId = url.pathname.slice('/api/articles/'.length).replace(/\/$/, '');
+      if (!/^[a-z0-9-]+$/i.test(requestedId)) return automationError('Story unavailable.', 404);
+      return publishedArticleById(request, url, env, requestedId);
     }
     if (url.pathname.startsWith('/api/editorial/')) return handleEditorial(request, url, env);
     const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);
@@ -154,7 +159,7 @@ export default {
     }
     if (url.pathname.startsWith('/news-photo/')) return serveNewsPhoto(url.pathname, env.BUCKET, head);
     if (url.pathname === '/ap-ts' || url.pathname.startsWith('/ap-ts/')) {
-      return renderRegionalNews(url, env, head);
+      return renderRegionalNews(request, url, env, head);
     }
     if (url.pathname === '/login' || url.pathname === '/login/') {
       return new Response(head ? null : await renderAccount(request, url, env), {
@@ -166,8 +171,26 @@ export default {
       });
     }
 
+    const articleMatch = url.pathname.match(/^\/article\/([a-z0-9-]+)\/?$/i);
+    if (articleMatch) {
+      const session = await resolveAuthSession(request, env);
+      if (!session.signedIn) {
+        const loginUrl = new URL('/login', url);
+        loginUrl.searchParams.set('next', url.pathname + url.search);
+        if (url.searchParams.get('lang') === 'te') loginUrl.searchParams.set('lang', 'te');
+        return Response.redirect(loginUrl, 302);
+      }
+      const requestedId = articleMatch[1];
+      if (!seedArticleMap.has(requestedId) && articleId.test(requestedId)) {
+        const story = await findPublishedStory(env, requestedId);
+        if (story && isRegional(story) && validStoryBody(story.body)) {
+          return Response.redirect(new URL('/ap-ts/' + requestedId + url.search, url), 302);
+        }
+      }
+    }
+
     const isDemoEdition = url.pathname === '/demo-edition' || url.pathname === '/demo-edition/';
-    const isReader = url.pathname === '/' || url.pathname === '/index.html' || isDemoEdition;
+    const isReader = url.pathname === '/' || url.pathname === '/index.html' || isDemoEdition || Boolean(articleMatch);
     const asset = assets[isReader ? '/index.html' : url.pathname];
     if (!asset) return new Response(head ? null : 'Page not found', { status: 404 });
 
