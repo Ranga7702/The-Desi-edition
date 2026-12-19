@@ -37,4 +37,9 @@
   const local = label(time.dateTime, document.documentElement.lang);
   if (local) time.textContent = local;
  }
+ const today = day(Date.now());
+ for (const time of document.querySelectorAll('time[data-reader-today]')) {
+  time.dateTime = today;
+  time.textContent = label(today, document.documentElement.lang);
+ }
 })();
