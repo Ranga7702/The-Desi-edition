@@ -4,31 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{{TITLE}} | The Desi Edition</title>
-  <link rel="stylesheet" href="/style.css?v=brand-inline-edition">
+  <title>{{PAGE_TITLE}} | The Desi Edition</title>
+  <link rel="stylesheet" href="/style.css?v=x6">
+  <link rel="stylesheet" href="/auth.css?v=3">
+  <script defer src="/auth.js?v=4"></script>
 </head>
-<body>
+<body class="x-login-page">
   <header class="mast wrap account-mast">
     <div class="utility">
       <a href="/">{{HOME}}</a>
       <a href="{{LANG_LINK}}" lang="{{OTHER_LANG}}">{{LANG_LABEL}}</a>
     </div>
-    <a class="brand" href="/" aria-label="The Desi Edition home"><img src="/logo.svg" width="58" height="52" alt=""><span class="brand-copy"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span></a>
   </header>
-  <main class="wrap account-main">
-    <div class="account-layout">
-      <div class="account-art" aria-hidden="true">
-        <div class="orbit"></div>
-        <div class="wave">
+  <main class="wrap account-main x-login-main">
+    <section class="x-login-shell" aria-labelledby="account-title">
+      <div class="x-login-hero" aria-hidden="true">
+        <div class="x-hero-orbit"></div>
+        <div class="x-hero-mark">
+          <img src="/logo.svg" width="128" height="114" alt="">
+          <span class="x-hero-wordmark"><span class="brand-name">The Desi</span><span class="brand-edition">Edition</span></span>
+        </div>
+        <div class="wave x-hero-wave">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
       </div>
-      <section class="account-content" aria-labelledby="account-title">
+      <div class="x-login-panel">
+        <div class="x-login-brand-row">
+          <img src="/logo.svg" width="44" height="39" alt="" class="x-panel-logo">
+          <span class="x-status-pill">{{STATUS_BADGE}}</span>
+        </div>
+        <p class="eyebrow">{{EYEBROW}}</p>
         <h1 id="account-title">{{TITLE}}</h1>
-        {{DETAILS}}
-        <a class="primary account-action" href="{{ACTION_HREF}}" target="_top">{{ACTION_LABEL}}</a>
-      </section>
-    </div>
+        <p class="x-login-lead">{{LEAD}}</p>
+        {{BODY}}
+      </div>
+    </section>
   </main>
 </body>
 </html>

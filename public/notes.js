@@ -31,20 +31,20 @@
    addLink:'Insert a link', invalidLink:'Enter a valid web link.', chooseDraft:'Open draft', deleteDraft:'Discard draft', keepEditing:'Keep editing',
    shared:'Shared.', remaining:'characters used', status:'Bird status',
    categories:['U.S. immigration','Indians in America','Andhra Pradesh','Telangana']},
-  te: {notes:'Bird',
+  te: {notes:'బర్డ్',
    add:'పోస్ట్ రాయండి', place:'ప్రాంతం పేరు', name:'అందరికీ కనిపించే పేరు', hint:'మీ పోస్ట్‌లపై ఈ పేరు కనిపిస్తుంది.',
    prompt:'వార్తపై మీ అభిప్రాయాన్ని పంచుకోండి…', replyPrompt:'చర్చలో మీ స్పందన…', quotePrompt:'మీ అభిప్రాయం జోడించండి…', post:'పోస్ట్ చేయండి',
    reply:'ప్రత్యుత్తరం', quote:'వ్యాఖ్యతో పంచుకోండి', repost:'రీపోస్ట్', undo:'రీపోస్ట్ రద్దు', like:'ఇష్టం', unlike:'ఇష్టం రద్దు', share:'పంచుకోండి',
    more:'మరిన్ని', remove:'పోస్ట్ తొలగించండి', report:'ఫిర్యాదు', dismiss:'ఫిర్యాదులు మూసివేయండి', reports:'ఫిర్యాదులు', reviewing:'ఫిర్యాదు చేసిన పోస్ట్‌లు',
-   spam:'స్పామ్', harassment:'వేధింపులు', 'private-info':'వ్యక్తిగత సమాచారం', other:'ఇతర కారణం', busy:'Bird తెరుస్తున్నాం…',
+   spam:'స్పామ్', harassment:'వేధింపులు', 'private-info':'వ్యక్తిగత సమాచారం', other:'ఇతర కారణం', busy:'బర్డ్ తెరుస్తున్నాం…',
    empty:'ఇక్కడ ఇంకా పోస్ట్‌లు లేవు. చర్చను ప్రారంభించండి.', noReplies:'ఇంకా ప్రత్యుత్తరాలు లేవు.', noReports:'సమీక్షించాల్సిన ఫిర్యాదులు లేవు.',
    signIn:'పోస్ట్ చేయడానికి, స్పందించడానికి సైన్ ఇన్ చేయండి', loginAction:'కొనసాగించడానికి సైన్ ఇన్ చేయండి', copied:'పోస్ట్ లింక్ కాపీ అయింది.', shareTitle:'పోస్ట్ లింక్',
    reported:'సమీక్ష కోసం ఫిర్యాదు అందింది.', removed:'పోస్ట్ తొలగించాం.', resolved:'ఫిర్యాదులు ముగిశాయి.', missing:'ఈ చర్చ అందుబాటులో లేదు.',
-   deleted:'ఈ పోస్ట్ తొలగించబడింది.', back:'Birdకు తిరిగి వెళ్లండి', parent:'ముందటి పోస్ట్ చూడండి', read:'వార్త చదవండి', follow:'చర్చ చూడండి',
+   deleted:'ఈ పోస్ట్ తొలగించబడింది.', back:'బర్డ్‌కు తిరిగి వెళ్లండి', parent:'ముందటి పోస్ట్ చూడండి', read:'వార్త చదవండి', follow:'చర్చ చూడండి',
    cancel:'రద్దు చేయండి', newest:'తాజా పోస్ట్‌లు', discussion:'చర్చ', loadMore:'మరిన్ని చూడండి', retry:'మళ్లీ ప్రయత్నించండి',
    invalid:'280 అక్షరాల వరకు రాసి అవసరమైన వివరాలు చూడండి.', placeError:'పోస్ట్‌కు సంబంధించిన ప్రాంతం పేరు ఇవ్వండి.',
    nameError:'అందరికీ కనిపించే పేరు ఇవ్వండి. మీ ఇమెయిల్‌కు బదులు పేరు వాడండి.',
-   storage:'Bird తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.', later:'ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.',
+   storage:'బర్డ్ తెరవలేకపోయాం. మళ్లీ ప్రయత్నించండి.', later:'ఒక నిమిషం తర్వాత మళ్లీ ప్రయత్నించండి.',
    forbidden:'ఈ చర్య అందుబాటులో లేదు.', confirm:'ఈ పోస్ట్ తొలగించాలా?', boosted:'రీపోస్ట్ చేశారు', posted:'ప్రచురించాం.',
    composeTitle:'కొత్త పోస్ట్', drafts:'డ్రాఫ్ట్‌లు', noDrafts:'ఈ పరికరంలో డ్రాఫ్ట్‌లు లేవు.', saved:'బుక్‌మార్క్‌లు', noSaved:'మీ బుక్‌మార్క్ చేసిన పోస్ట్‌లు ఇక్కడ కనిపిస్తాయి.',
    bookmark:'బుక్‌మార్క్ చేయండి', unbookmark:'బుక్‌మార్క్ తొలగించండి', everyone:'ఎవరైనా స్పందించవచ్చు', author:'మీరు మాత్రమే స్పందించవచ్చు', restricted:'రచయిత మాత్రమే స్పందించగలరు.',
@@ -58,15 +58,18 @@
    image:'ఫోటో జోడించండి', camera:'ఫోటో తీయండి', photoAlt:'ఫోటోను వివరించండి', removePhoto:'ఫోటో తొలగించండి',
    imageProcessing:'ఫోటో సిద్ధం చేస్తున్నాం…', photoError:'ఫోటో జోడించలేకపోయాం. మరో ఫోటో ఎంచుకోండి.', photoAltError:'ఫోటో గురించి చిన్న వివరణ రాయండి.',
    addLink:'లింక్ జోడించండి', invalidLink:'సరైన వెబ్ లింక్ ఇవ్వండి.', chooseDraft:'డ్రాఫ్ట్ తెరవండి', deleteDraft:'డ్రాఫ్ట్ తొలగించండి', keepEditing:'రాయడం కొనసాగించండి',
-   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'Bird స్థితి',
+   shared:'పంచుకున్నారు.', remaining:'అక్షరాలు వాడారు', status:'బర్డ్ స్థితి',
    categories:['అమెరికా ఇమిగ్రేషన్','అమెరికాలో భారతీయులు','ఆంధ్రప్రదేశ్','తెలంగాణ']},
  };
  const paths = {
-  reply:'M20 11a7 7 0 0 1-7 7h-2l-4 3 .8-4A7 7 0 0 1 7 5h6a7 7 0 0 1 7 6Z',
-  repost:'m13 7 3-3 3 3m-3-3v11a2 2 0 0 1-2 2h-4m1 0-3 3-3-3m3 3V9a2 2 0 0 1 2-2h4',
-  like:'M12 20c-.8-.7-8-5.5-8-10a4.4 4.4 0 0 1 8-2.7A4.4 4.4 0 0 1 20 10c0 4.5-7.2 9.3-8 10Z',
-  bookmark:'M6 5.5A1.5 1.5 0 0 1 7.5 4h9A1.5 1.5 0 0 1 18 5.5V20l-6-4-6 4Z',
-  share:'M12 14V4m-4 4 4-4 4 4M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5',
+  reply:'M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z',
+  repost:'M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z',
+  like:'M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
+  likeActive:'M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z',
+  bookmark:'M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z',
+  bookmarkActive:'M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5z',
+  share:'M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z',
+  more:'M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z',
   image:'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm-1 13 4-4 3 3 4-5 5 6M8 8h.01',
   camera:'M4 8h4l1.5-3h5L16 8h4v11H4Zm11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   link:'m10 14 4-4m-7 6-1 .9a3 3 0 0 1-4.2-4.2l4.5-4.5a3 3 0 0 1 4.2 0m3 7a3 3 0 0 0 4.2 0l4.5-4.5a3 3 0 0 0-4.2-4.2L17 8',
@@ -74,11 +77,21 @@
   location:'M18 10c0 4-6 9-6 9s-6-5-6-9a6 6 0 1 1 12 0Zm-6 0h.01',
   write:'m5 19 4-.8L19 8l-3-3L5.8 15.1 5 19Zm8.6-11.4 3 3',
  };
- const icon = name => `<svg class="notes-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+ const filledIcons = new Set(['reply', 'repost', 'like', 'likeActive', 'bookmark', 'bookmarkActive', 'share', 'more']);
+ const icon = name => {
+  const path = paths[name] ?? paths[name.replace(/Active$/, '')];
+  return filledIcons.has(name)
+   ? `<svg class="notes-icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${path}"/></svg>`
+   : `<svg class="notes-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+ };
  const feedPlaceKey = 'desi-notes-feed-place';
  const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
  const lengthOf = value => [...value.normalize('NFC')].length;
+ const authorHandle = name => {
+  const slug = String(name ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 15);
+  return '@' + (slug || 'member');
+ };
 
  async function noteImage(file) {
   if (file.size > 24 * 1024 * 1024) throw new Error('photo');
@@ -159,11 +172,75 @@
   return [...label].length <= 60 ? label : [...city].slice(0, 60).join('');
  }
 
+ function getDocLang() {
+  return document.documentElement.lang === 'te' ? 'te' : 'en';
+ }
+ function detectBrowserLang() {
+  const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language];
+  return langs.some(item => /^te\b/i.test(String(item ?? ''))) ? 'te' : 'en';
+ }
+ function readSavedLang() {
+  try {
+   const saved = JSON.parse(localStorage.getItem('edition-prefs') ?? 'null');
+   return saved?.lang === 'te' ? 'te' : saved?.lang === 'en' ? 'en' : null;
+  } catch {
+   return null;
+  }
+ }
+ function saveEditionLang(nextLang) {
+  try {
+   const current = JSON.parse(localStorage.getItem('edition-prefs') ?? '{}') ?? {};
+   const base = { area: 'national', locationMode: 'auto', topics: [0, 1, 2, 3], topicVersion: 2 };
+   localStorage.setItem('edition-prefs', JSON.stringify({ ...base, ...current, lang: nextLang }));
+  } catch {}
+ }
+ function syncBirdPageLanguage() {
+  if (!document.body?.classList.contains('notes-page')) return;
+  const url = new URL(location.href);
+  const urlLang = url.searchParams.get('lang');
+  let activeLang = urlLang === 'te' ? 'te' : urlLang === 'en' ? 'en' : null;
+  if (activeLang) {
+   saveEditionLang(activeLang);
+  } else {
+   activeLang = readSavedLang() ?? detectBrowserLang();
+  }
+  const applyPageLang = nextLang => {
+   const te = nextLang === 'te';
+   document.documentElement.lang = nextLang;
+   document.title = te ? 'బర్డ్ | ది దేశీ ఎడిషన్' : 'Bird | The Desi Edition';
+   const nextUrl = new URL(location.href);
+   if (te) nextUrl.searchParams.set('lang', 'te');
+   else nextUrl.searchParams.delete('lang');
+   if (nextUrl.href !== location.href) history.replaceState(null, '', nextUrl);
+   const toggleLink = document.querySelector('.notes-language');
+   if (toggleLink) {
+    const altUrl = new URL(location.href);
+    if (te) altUrl.searchParams.delete('lang');
+    else altUrl.searchParams.set('lang', 'te');
+    toggleLink.href = altUrl.pathname + altUrl.search;
+    toggleLink.lang = te ? 'en' : 'te';
+    toggleLink.textContent = te ? 'English' : 'తెలుగు';
+   }
+  };
+  applyPageLang(activeLang);
+  const toggleLink = document.querySelector('.notes-language');
+  if (toggleLink && !toggleLink.dataset.langWired) {
+   toggleLink.dataset.langWired = 'true';
+   toggleLink.addEventListener('click', event => {
+    event.preventDefault();
+    const nextLang = getDocLang() === 'te' ? 'en' : 'te';
+    saveEditionLang(nextLang);
+    applyPageLang(nextLang);
+   });
+  }
+ }
+ syncBirdPageLanguage();
+
  function mount(root) {
   if (!root || started.has(root)) return;
   started.add(root);
-  const lang = document.documentElement.lang === 'te' ? 'te' : 'en';
-  const labels = copy[lang];
+  let lang = getDocLang();
+  let labels = copy[lang];
   const embedded = root.classList.contains('notes-embedded');
   const query = new URLSearchParams(location.search);
   const story = root.dataset.story || (!embedded && query.get('story')) || '';
@@ -172,11 +249,29 @@
   const sessionDrafts = Object.create(null);
   const guestDraftKey = 'desi-note-drafts:guest';
   const guestTransfer = 'desi-note-drafts:signin';
-  const numbers = new Intl.NumberFormat(lang === 'te' ? 'te-IN' : 'en-US', {notation:'compact', maximumFractionDigits:1});
-  const locale = lang === 'te' ? 'te-IN' : 'en-US';
-  const localDate = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeStyle:'short'});
-  const shortDate = new Intl.DateTimeFormat(locale, {month:'short', day:'numeric'});
-  const relativeDate = new Intl.RelativeTimeFormat(locale, {numeric:'auto',style:'narrow'});
+  let locale, numbers, localDate, shortDate, relativeDate;
+  function syncLocale() {
+   lang = getDocLang();
+   labels = copy[lang];
+   locale = lang === 'te' ? 'te-IN' : 'en-US';
+   numbers = new Intl.NumberFormat(locale, {notation:'compact', maximumFractionDigits:1});
+   localDate = new Intl.DateTimeFormat(locale, {dateStyle:'medium', timeStyle:'short'});
+   shortDate = new Intl.DateTimeFormat(locale, {month:'short', day:'numeric'});
+   relativeDate = new Intl.RelativeTimeFormat(locale, {numeric:'auto',style:'narrow'});
+  }
+  function syncEmbeddedHeading() {
+   const heading = root.querySelector('.notes-widget-heading');
+   if (!heading) return;
+   const h2 = heading.querySelector('h2');
+   const link = heading.querySelector('a');
+   if (h2) h2.textContent = lang === 'te' ? 'బర్డ్‌లో ఈ కథనంపై చర్చ' : 'Discuss on Bird';
+   if (link) {
+    link.textContent = lang === 'te' ? 'చర్చ తెరవండి' : 'Open discussion';
+    if (story) link.href = '/bird?story=' + encodeURIComponent(story) + (lang === 'te' ? '&lang=te' : '');
+   }
+  }
+  syncLocale();
+  syncEmbeddedHeading();
   function noteTime(date) {
    const minutes = Math.max(0, Math.floor((Date.now() - date) / 60000));
    if (!minutes) return lang === 'te' ? 'ఇప్పుడే' : 'Now';
@@ -196,7 +291,7 @@
   let activeComposer = null;
   let sequence = 0;
   const noteUrl = id => '/bird' + (id ? '/' + id : '') + (lang === 'te' ? '?lang=te' : '');
-  const signIn = '/signin-with-chatgpt?return_to=' + encodeURIComponent(location.pathname + location.search + location.hash);
+  const signIn = '/login?return_to=' + encodeURIComponent(location.pathname + location.search + location.hash);
   const loginLink = key => `<a class="notes-primary" href="${esc(signIn)}" target="_top">${labels[key]}</a>`;
   const storyLink = context => !context ? '' : `<a class="notes-story" href="${esc(context.href + (context.regional && lang === 'te' ? '?lang=te' : ''))}">
     <span>${esc(labels.categories[context.category] ?? labels.read)}</span><strong>${esc(context.title[lang === 'te' ? 1 : 0])}</strong></a>`;
@@ -204,8 +299,9 @@
   const errors = {invalid:'invalid', place:'placeError', name:'nameError', storage:'storage', later:'later', missing:'missing', forbidden:'forbidden', photo:'photoError', photoAlt:'photoAltError', replyPolicy:'restricted'};
 
   async function api(url, payload) {
+   const csrf = window.desiAuth?.getCsrfToken?.();
    const response = await fetch(url, payload ? {
-    method:'POST', body:JSON.stringify(payload), headers:{'Content-Type':'application/json'},
+    method:'POST', body:JSON.stringify(payload), headers:{'Content-Type':'application/json', ...(csrf ? {'X-CSRF-Token': csrf} : {})},
    } : undefined);
    const result = await response.json().catch(() => ({}));
    if (!response.ok) throw new Error(result.error ?? 'storage');
@@ -278,22 +374,22 @@
    const details = note.area || '';
    const action = (key, symbol, label, value, selected) => `<button type="button" class="notes-action" data-action="${key}" aria-label="${labels[label]}"
      ${typeof selected === 'boolean' ? `aria-pressed="${selected}"` : ''} ${key === 'reply' && !note.canReply ? 'disabled' : ''}
-      title="${key === 'reply' && !note.canReply ? labels.restricted : labels[label]}">${icon(symbol)}${count(value)}</button>`;
+      title="${key === 'reply' && !note.canReply ? labels.restricted : labels[label]}"><span class="notes-icon-halo">${icon(selected ? `${symbol}Active` : symbol)}</span>${count(value)}</button>`;
    const noteReports = data?.reports?.[note.id] ?? [];
-   const reportMenu = (view !== 'reports') ? `<details class="notes-menu"><summary aria-label="${labels.more}" title="${labels.more}">···</summary>
+   const reportMenu = (view !== 'reports') ? `<details class="notes-menu"><summary aria-label="${labels.more}" title="${labels.more}">${icon('more')}</summary>
     <div class="notes-menu-sheet"><span>${labels.report}</span>${reasons.map(reason => `<button type="button" data-action="report" data-reason="${reason}">${labels[reason]}</button>`).join('')}
     ${note.canDelete ? `<button type="button" data-action="delete">${labels.remove}</button>` : ''}</div></details>` : '';
-   const boost = `<details class="notes-boost"><summary class="notes-action" aria-label="${labels.repost}" title="${labels.repost}" data-active="${note.reposted}">${icon('repost')}${count(note.reposts)}</summary>
+   const boost = `<details class="notes-boost"><summary class="notes-action" data-action="boost" aria-label="${labels.repost}" title="${labels.repost}" data-active="${note.reposted}"><span class="notes-icon-halo">${icon('repost')}</span>${count(note.reposts)}</summary>
      <div class="notes-menu-sheet"><button type="button" data-action="repost" aria-pressed="${note.reposted}">${note.reposted ? labels.undo : labels.repost}</button>
      <button type="button" data-action="quote">${labels.quote}</button></div></details>`;
    return `<article class="notes-card${isThread ? ' notes-root' : ''}" data-note="${note.id}">
     ${note.bumped && !embedded && !isThread && !thread && !story && !view ? `<p class="notes-reposted"><span aria-hidden="true">⇄</span> ${labels.boosted}</p>` : ''}
     <div class="notes-card-grid"><div class="notes-avatar" aria-hidden="true">${esc(initials)}</div><div class="notes-card-content">
-      <header class="notes-byline"><strong>${esc(note.author)}</strong><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}" title="${esc(localDate.format(date))}">${noteTime(date)}</time></a>${reportMenu}</header>
+      <header class="notes-byline"><strong>${esc(note.author)}</strong><span class="notes-handle">${esc(authorHandle(note.author))}</span><span class="notes-dot" aria-hidden="true">·</span><a href="${url}" aria-label="${labels.follow}"><time datetime="${date.toISOString()}" title="${esc(localDate.format(date))}">${noteTime(date)}</time></a>${reportMenu}</header>
       ${details ? `<p class="notes-place">${esc(details)}</p>` : ''}${note.body ? `<p class="notes-body" dir="auto">${noteBody(note.body)}</p>` : ''}
       ${note.photo ? `<img class="notes-photo" src="${esc(note.photo.url)}" alt="${esc(note.photo.alt)}" loading="lazy">` : ''}
       ${!story && note.story ? storyLink(note.story) : ''}
-      ${note.quote ? `<a class="notes-quote" href="${noteUrl(note.quote.id)}"><strong>${esc(note.quote.author)}</strong><span dir="auto">${esc(note.quote.body)}</span></a>` : ''}
+      ${note.quote ? `<a class="notes-quote" href="${noteUrl(note.quote.id)}"><span class="notes-quote-author"><strong>${esc(note.quote.author)}</strong> <span class="notes-handle">${esc(authorHandle(note.quote.author))}</span></span><span dir="auto">${esc(note.quote.body)}</span></a>` : ''}
       ${isThread && note.parent ? `<a class="notes-parent" href="${noteUrl(note.parent)}">${labels.parent}</a>` : ''}
       ${view === 'reports' ? `<div class="notes-report-controls"><p>${noteReports.map(report => `${labels[report.reason]} · ${report.count}`).join(' / ')}</p>
         <button type="button" data-action="dismiss">${labels.dismiss}</button><button type="button" data-action="delete">${labels.remove}</button></div>` :
@@ -324,7 +420,8 @@
    const showBack = !embedded && (story || thread || view);
    const showTools = !embedded && !story && !thread && !view;
    const tools = root.querySelector('.notes-page-tools');
-   if (tools && !tools.firstChild && showTools) {
+   if (tools && showTools && (!tools.firstChild || tools.dataset.lang !== lang)) {
+    tools.dataset.lang = lang;
     tools.innerHTML = `<button class="notes-icon-button" type="button" data-action="saved" aria-label="${labels.saved}" title="${labels.saved}">${icon('bookmark')}</button>
      ${data.viewer.moderator ? `<button class="notes-secondary" type="button" data-action="moderate">${labels.reports}</button>` : ''}`;
    }
@@ -621,7 +718,12 @@
     remember();
     if (!data.viewer.signedIn) {
      try { sessionStorage.setItem(guestTransfer, draft.id); } catch {}
-     location.assign(signIn);
+     if (window.desiAuth?.openSignIn) {
+      dialog.close();
+      window.desiAuth.openSignIn({ returnTo: location.pathname + location.search + location.hash, reason: labels.signIn });
+     } else {
+      location.assign(signIn);
+     }
      return;
     }
     pending = true;
@@ -705,7 +807,11 @@
    } else if (action === 'thread-reply' && data.thread?.canReply) {
     launch('reply', data.thread);
    } else if (action === 'saved') {
-    if (!data.viewer.signedIn) { location.assign(signIn); return; }
+    if (!data.viewer.signedIn) {
+     if (window.desiAuth?.openSignIn) window.desiAuth.openSignIn({ returnTo: location.pathname + location.search + location.hash, reason: labels.signIn });
+     else location.assign(signIn);
+     return;
+    }
     view = 'saved';
     await refresh();
    } else if (action === 'moderate') {
@@ -732,7 +838,11 @@
      if (error.name !== 'AbortError') window.prompt(labels.shareTitle, url);
     }
    } else if (id && ['like','repost','bookmark','report','delete','dismiss'].includes(action)) {
-    if (!data.viewer.signedIn) { location.assign(signIn); return; }
+    if (!data.viewer.signedIn) {
+     if (window.desiAuth?.openSignIn) window.desiAuth.openSignIn({ returnTo: location.pathname + location.search + location.hash, reason: labels.signIn });
+     else location.assign(signIn);
+     return;
+    }
     if (action === 'delete' && !window.confirm(labels.confirm)) return;
     button.disabled = true;
     try {
@@ -751,6 +861,16 @@
     }
    }
   });
+
+  const langObserver = new MutationObserver(mutations => {
+   if (!root.isConnected) { langObserver.disconnect(); return; }
+   if (mutations.some(m => m.attributeName === 'lang') && getDocLang() !== lang) {
+    syncLocale();
+    syncEmbeddedHeading();
+    paint();
+   }
+  });
+  langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   paint();
   refresh();

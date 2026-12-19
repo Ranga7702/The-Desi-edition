@@ -2,52 +2,102 @@ import { accountPage, assets, regionalPhotos, reviewBatch } from './generated-as
 
 const copy = {
   en: {
-    title: 'Sign in',
+    eyebrow: 'THE DESI EDITION',
+    title: 'Happening now.',
+    subtitle: 'Sign in to The Desi Edition.',
     account: 'Your account',
-    home: 'Back to the homepage',
+    accountLead: 'Manage your session and jump back into the conversation.',
+    home: 'Back to homepage',
+    bird: 'Open Bird',
+    editorial: 'Editorial Desk',
     alternate: 'తెలుగు',
-    prompt: 'Sign in with your ChatGPT account to access The Desi Edition.',
-    signedIn: 'Signed in as',
-    signIn: 'Continue with ChatGPT',
+    prompt: 'Sign in with Google, or use your phone number and password.',
+    signedIn: 'Signed in',
+    roleEditor: 'Editor',
+    roleReader: 'Reader',
     signOut: 'Sign out',
+    or: 'or',
+    statusSignedOut: 'Signed out',
+    statusSignedIn: 'Active session',
   },
   te: {
-    title: 'సైన్ ఇన్ చేయండి',
+    eyebrow: 'ది దేశీ ఎడిషన్',
+    title: 'ఇప్పుడే జరుగుతోంది.',
+    subtitle: 'ది దేశీ ఎడిషన్‌లో సైన్ ఇన్ చేయండి.',
     account: 'మీ ఖాతా',
-    home: 'ముఖపుటకు తిరిగి వెళ్లండి',
+    accountLead: 'మీ సెషన్‌ను నిర్వహించి చర్చలోకి తిరిగి వెళ్లండి.',
+    home: 'ముఖపుటకు వెళ్లండి',
+    bird: 'బర్డ్ తెరవండి',
+    editorial: 'ఎడిటోరియల్ డెస్క్',
     alternate: 'English',
-    prompt: 'ది దేశీ ఎడిషన్‌ను చూడటానికి మీ ChatGPT ఖాతాతో సైన్ ఇన్ చేయండి.',
-    signedIn: 'ఈ ఖాతాతో సైన్ ఇన్ చేశారు',
-    signIn: 'ChatGPTతో కొనసాగండి',
-    signOut: 'సైన్ అవుట్ చేయండి',
+    prompt: 'Googleతో కొనసాగండి, లేదా మీ ఫోన్ నంబర్ మరియు పాస్‌వర్డ్‌తో సైన్ ఇన్ చేయండి.',
+    signedIn: 'సైన్ ఇన్ చేశారు',
+    roleEditor: 'ఎడిటర్',
+    roleReader: 'పాఠకుడు',
+    signOut: 'సైన్ అవుట్',
+    or: 'లేదా',
+    statusSignedOut: 'సైన్ అవుట్‌లో ఉన్నారు',
+    statusSignedIn: 'యాక్టివ్ సెషన్',
   },
 };
 
-const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const birdPagePath = /^\/(bird|notes)(\/|\/[a-f0-9-]{36})?$/;
 
-function renderAccount(request, url) {
+async function renderAccount(request, url, env) {
   const lang = url.searchParams.get('lang') === 'te' ? 'te' : 'en';
   const labels = copy[lang];
-  const signedIn = Boolean(request.headers.get('oai-authenticated-user-id'));
-  const email = request.headers.get('oai-authenticated-user-email');
-  const details = signedIn && email
-    ? `<p>${labels.signedIn}<strong class="account-name">${escapeHtml(email)}</strong></p>`
-    : signedIn ? '' : `<p>${labels.prompt}</p>`;
+  const session = await resolveAuthSession(request, env);
+  const returnTo = safeReturnTo(url.searchParams.get('return_to'));
+  const langParams = new URLSearchParams();
+  if (lang === 'en') langParams.set('lang', 'te');
+  if (returnTo) langParams.set('return_to', returnTo);
+  const langLink = '/login' + (langParams.size ? '?' + langParams : '');
+  const backHref = returnTo || (lang === 'te' ? '/?lang=te' : '/');
+  const displayName = session.name || session.maskedEmail || session.maskedPhone || labels.account;
+  const initial = [...displayName.replace(/^@/, '')][0]?.toUpperCase() || 'D';
+  const subLabel = session.maskedEmail || session.maskedPhone || labels.signedIn;
+
+  const accountDetails = session.signedIn
+    ? `<div class="x-login-profile">
+        <div class="x-avatar-lg" aria-hidden="true">${escapeHtml(initial)}</div>
+        <div class="x-login-profile-copy">
+          <div class="x-login-name-row">
+            <strong class="account-name">${escapeHtml(displayName)}</strong>
+            <span class="x-role-badge">${escapeHtml(session.editor ? labels.roleEditor : labels.roleReader)}</span>
+          </div>
+          <p class="x-login-sub">${escapeHtml(subLabel)}</p>
+        </div>
+      </div>
+      <div class="x-login-actions">
+        <button type="button" class="x-pill x-pill-primary" data-open-signout>${escapeHtml(labels.signOut)}</button>
+        <div class="x-divider" role="separator"><span>${escapeHtml(labels.or)}</span></div>
+        <a class="x-pill x-pill-outline" href="${escapeHtml(returnTo || '/bird' + (lang === 'te' ? '?lang=te' : ''))}">${escapeHtml(labels.bird)}</a>
+        ${session.editor ? `<a class="x-pill x-pill-outline" href="/editorial">${escapeHtml(labels.editorial)}</a>` : ''}
+        <a class="x-pill x-pill-ghost" href="${escapeHtml(backHref)}">${escapeHtml(labels.home)}</a>
+      </div>`
+    : `<p class="x-login-subtitle">${escapeHtml(labels.subtitle)}</p>
+      <p class="x-login-copy">${escapeHtml(labels.prompt)}</p>
+      <div id="x-login-mount" data-auth-login-form data-return-to="${escapeHtml(returnTo)}">
+        <noscript><p class="x-login-copy">Enable JavaScript to sign in with Google or your phone number.</p></noscript>
+      </div>`;
+
   const values = {
     LANG: lang,
-    TITLE: signedIn ? labels.account : labels.title,
+    PAGE_TITLE: session.signedIn ? labels.account : labels.subtitle,
+    EYEBROW: labels.eyebrow,
+    STATUS_BADGE: session.signedIn ? labels.statusSignedIn : labels.statusSignedOut,
+    TITLE: session.signedIn ? labels.account : labels.title,
+    LEAD: session.signedIn ? labels.accountLead : '',
     HOME: labels.home,
     OTHER_LANG: lang === 'en' ? 'te' : 'en',
     LANG_LABEL: labels.alternate,
-    LANG_LINK: lang === 'en' ? '/login?lang=te' : '/login',
-    DETAILS: details,
-    ACTION_HREF: signedIn ? '/signout-with-chatgpt' : '/signin-with-chatgpt',
-    ACTION_LABEL: signedIn ? labels.signOut : labels.signIn,
+    LANG_LINK: langLink,
+    BODY: accountDetails,
   };
-  return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key]);
+  return accountPage.replace(/{{([A-Z_]+)}}/g, (_, key) => values[key] ?? '');
 }
 
 function renderHomepageMasthead(body) {
@@ -59,8 +109,11 @@ function renderHomepageMasthead(body) {
 }
 
 export default {
-  fetch(request, env = {}) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/session' || url.pathname.startsWith('/api/auth/')) {
+      return handleAuthApi(request, url, env);
+    }
     if (url.pathname === '/api/notes') return notesApi(request, url, env);
     if (url.pathname === '/api/analytics/view') return recordAnalyticsView(request, url, env);
     if (url.pathname === '/admin/analytics' || url.pathname === '/admin/analytics/') return serveAnalyticsDashboard(request, url, env);
@@ -76,8 +129,13 @@ export default {
     const reviewPage = ['/editorial/review', '/editorial/review/', '/editorial-review.html'].includes(url.pathname);
     const isEditorial = reviewPage || ['/editorial', '/editorial/', '/editorial.html'].includes(url.pathname);
     if (isEditorial) {
-      if (!signedIn(request)) return Response.redirect(new URL('/login', url), 302);
-      if (!isEditor(request, env)) return new Response('Editorial access is required.', { status: 403 });
+      const session = await resolveAuthSession(request, env);
+      if (!session.signedIn) {
+        const loginUrl = new URL('/login', url);
+        loginUrl.searchParams.set('return_to', url.pathname + url.search);
+        return Response.redirect(loginUrl, 302);
+      }
+      if (!session.editor) return new Response('Editorial access is required.', { status: 403 });
       url.pathname = reviewPage ? '/editorial-review.html' : '/editorial.html';
     }
 
@@ -99,7 +157,7 @@ export default {
       return renderRegionalNews(url, env, head);
     }
     if (url.pathname === '/login' || url.pathname === '/login/') {
-      return new Response(head ? null : renderAccount(request, url), {
+      return new Response(head ? null : await renderAccount(request, url, env), {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'private, no-store',
@@ -132,11 +190,7 @@ const json = (data, status = 200) => Response.json(data, {
   status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
 });
 
-const signedIn = request => Boolean(request.headers.get('oai-authenticated-user-id'));
-function isEditor(request, env) {
-  const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
-  return Boolean(signedIn(request) && email && email === env.DESI_EDITOR_EMAIL);
-}
+// Auth helpers are resolved via worker/auth.mjs (resolveAuthSession, isEditorRequest).
 const boundedText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
 function sourceLink(value) {
@@ -180,8 +234,9 @@ function validDraft(draft, sourceCount) {
 }
 
 async function handleEditorial(request, url, env) {
-  if (!signedIn(request)) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
-  if (!isEditor(request, env)) return json({ error: 'Editorial access is required.' }, 403);
+  const session = await resolveAuthSession(request, env);
+  if (!session.signedIn) return json({ error: 'Sign in to use the Editorial Desk.' }, 401);
+  if (!session.editor) return json({ error: 'Editorial access is required.' }, 403);
 
   const path = url.pathname.slice('/api/editorial/'.length);
   if (path === 'review-batch' && request.method === 'GET') return json(reviewBatch);
