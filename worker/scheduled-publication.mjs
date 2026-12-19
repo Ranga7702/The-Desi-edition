@@ -152,7 +152,7 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   const scope = hourly ? 'run_hour = ?' : 'edition_day = ? AND run_hour IS NULL';
   const slot = hourly ? hour : day;
   const legacySourceCount = hourly ? 0 : legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length;
-  const editionLimit = releaseTogether ? 100 : 70;
+  const editionLimit = releaseTogether ? 105 : 70;
   const limit = hourly ? hourlyStoryLimit : Math.max(0, editionLimit - legacySourceCount);
   const countSql = `SELECT count(*) AS total FROM scheduled_news WHERE ${scope}`;
   if (releaseTogether) {
