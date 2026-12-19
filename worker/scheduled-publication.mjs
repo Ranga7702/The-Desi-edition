@@ -94,17 +94,18 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   const now = currentNewsHour();
   const hourly = !sourceReport || payload.hour !== undefined;
   const releaseTogether = sourceReport && !hourly && payload.releaseTogether === true;
+  const batchLimit = releaseTogether ? 35 : 5;
   const hour = hourly ? (payload.hour ?? now) : null;
   if (hourly && (!Number.isInteger(hour) || hour < now - 1 || hour > now)) {
     return automationError('Use the hour returned by the publication status endpoint.', 400);
   }
-  const articles = await normalizeDrafts(stories, day, imported, releaseTogether ? hourlyStoryLimit : 5);
+  const articles = await normalizeDrafts(stories, day, imported, batchLimit);
   if (!articles?.length || !articles.every((article, i) => {
     const story = stories[i];
     return validStoryBody(article.body) && [article.title, article.summary, article.why].every(pair => containsTelugu(pair[1]))
       && typeof story.featured === 'boolean' && (sourceReport || boundedText(story.verificationNote, 700))
       && (!story.location || (article.cat === 1 && article.location));
-  })) return automationError(releaseTogether ? 'Send up to 30 complete bilingual reports with source links.'
+  })) return automationError(releaseTogether ? `Send up to ${batchLimit} complete bilingual reports with source links.`
     : sourceReport ? 'Send up to five complete bilingual reports with source links.'
     : 'Send up to five complete bilingual, source-checked stories with photos.', 400);
 
@@ -151,7 +152,8 @@ async function publishScheduledStories(env, payload, imported, sourceReport = fa
   const scope = hourly ? 'run_hour = ?' : 'edition_day = ? AND run_hour IS NULL';
   const slot = hourly ? hour : day;
   const legacySourceCount = hourly ? 0 : legacy.filter(article => article.sourceReport && article.scheduledEdition === day).length;
-  const limit = hourly ? hourlyStoryLimit : Math.max(0, 70 - legacySourceCount);
+  const editionLimit = releaseTogether ? 100 : 70;
+  const limit = hourly ? hourlyStoryLimit : Math.max(0, editionLimit - legacySourceCount);
   const countSql = `SELECT count(*) AS total FROM scheduled_news WHERE ${scope}`;
   if (releaseTogether) {
     const records = pending.map(({ article, original }) => ({
